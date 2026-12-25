@@ -601,6 +601,8 @@ func (a *App) run(c Cmd) error {
 		}
 		e.F = Feed{State: "wait"}
 		poke = true
+	case "discord": // 평소 쓰는 브라우저로 연다. 프로그램 창은 로그인이 따로라서 쓰지 않는다
+		openBrowser("https://discord.com/channels/@me")
 	case "notesSeen":
 		a.Cfg.SeenVer = version
 		return a.save("config.json", a.Cfg)

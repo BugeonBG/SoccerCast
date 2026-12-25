@@ -123,6 +123,7 @@ a{color:var(--lk)}
 #pl div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0}
 #pl div:last-child{border:0}#pl span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pl .out,#pl .lose{color:var(--mut);text-decoration:line-through}#pl .win,#pl .now{color:var(--ok);font-weight:700}
+#fbT{display:block;width:100%;font:inherit;line-height:1.6;color:var(--fg);background:var(--in);border:1px solid var(--line);border-radius:6px;padding:12px 13px;resize:vertical;min-height:150px}textarea:focus-visible{outline:3px solid #2F62D9;outline-offset:2px}
 /* 패치노트 */
 .nt details{border-top:1px solid var(--line);padding:10px 0}.nt details:first-child{border-top:0;padding-top:0}.nt summary{cursor:pointer;font-weight:700;font-size:17px}.nt summary span,.nt h4 span{font-weight:500;font-size:14px;color:var(--mut);margin-left:10px}
 .nt h4{font-size:18px;font-weight:800;margin-top:18px}.nt h4:first-child{margin-top:0}
@@ -145,7 +146,7 @@ a{color:var(--lk)}
 <header><div id="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1A2036"/><path d="M18 10h16L24 54H8z" fill="#0F86AC"/><path d="M40 10h16L46 54H30z" fill="#E4572E"/></svg>SoccerCast</div><h1 id="ttl">축구 입중계</h1><b id="tag" hidden>시험용</b><div id="feed" role="status"><i></i><span></span></div>
 <button onclick="openPick()" class="pri">경기 선택</button><button onclick="window.open('guide')">사용법</button></header>
 <main>
-<nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="color"><b>색상</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="save"><b>설정 저장</b><small></small></button><button data-n="set"><b>설정</b><small></small></button></nav>
+<nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="color"><b>색상</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="save"><b>설정 저장</b><small></small></button><button data-n="set"><b>설정</b><small></small></button><button data-n="ask"><b>문의와 의견</b><small>디스코드 sugarvine0118</small></button></nav>
 <div id="body">
 <div class="tab" data-t="test" hidden><div class="hd"><h2>다시보기 시험</h2><button id="tCopy">결과 복사</button></div>
  <section class="box"><h3>준비</h3><ol class="ck" id="tc"></ol></section>
@@ -207,6 +208,14 @@ a{color:var(--lk)}
   <form class="url" id="psF" style="margin:0"><input id="psN" maxlength="20" placeholder="예: 평소 방송" aria-label="저장할 이름"><button class="pri">저장</button></form></section>
  <section class="box"><h3>저장한 설정</h3><div id="ps"></div></section>
  <section class="box"><h3>파일로 옮기기</h3><p class="hint">다른 컴퓨터에서 쓰거나 따로 보관할 때 씁니다.</p><div class="row"><button id="psX">파일로 내보내기</button><button id="psI">파일에서 가져오기</button><input type="file" id="psU" accept=".json,application/json" hidden><button class="txt" id="psR" style="margin-left:auto">처음 설정으로 되돌리기</button></div></section></div>
+<div class="tab" data-t="ask" hidden><div class="hd"><h2>문의와 의견</h2></div>
+ <section class="box"><h3>문의는 디스코드 아이디: sugarvine0118</h3><p class="hint">디스코드에서 이 아이디로 친구 추가를 한 뒤 메시지를 보내면 됩니다.</p>
+  <div class="url" style="margin:0"><input readonly id="dcI" value="sugarvine0118" aria-label="디스코드 아이디" style="font-weight:700;font-size:19px"><button id="dcC">아이디 복사</button></div></section>
+ <section class="box"><h3>의견 쓰기</h3><p class="hint">있었으면 하는 기능이나 불편한 점을 적어 주세요. 복사한 뒤 디스코드에 붙여넣어 보냅니다.</p>
+  <div class="seg" id="fbK"><button data-v="기능 요청">기능 요청</button><button data-v="불편한 점">불편한 점</button><button data-v="오류">오류</button><button data-v="기타">기타</button></div>
+  <textarea id="fbT" rows="7" maxlength="1500" aria-label="의견" style="margin-top:12px"></textarea>
+  <div class="opts" style="margin:8px 0 14px"><label><input type="checkbox" id="fbI" checked>프로그램 버전과 연결 상태 함께 넣기</label><span class="hint" id="fbN" style="margin-left:auto"></span></div>
+  <div class="row"><button class="pri" id="fbC">내용 복사</button><button id="fbD">디스코드 열기</button><button class="txt" id="fbX" style="margin-left:auto">지우기</button></div></section></div>
 <div class="tab" data-t="set" hidden><div class="hd"><h2>설정</h2></div>
  <section class="box"><h3>API 키</h3><form onsubmit="saveKey(event,'k2')"><label class="fld"><span id="kS"></span></label><div class="url"><input id="k2" type="password" autocomplete="off" placeholder="새 API 키" aria-label="새 API 키"><button>키 저장</button></div></form><label class="fld"><span>경기 중 데이터 갱신 간격 (카드, 교체까지 받을 때만)</span><select id="iv" aria-describedby="ivh"><option value="0">자동 (남은 횟수에 맞춰 조절)</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option></select></label>
  <p class="hint" style="margin:6px 0 16px">무료 요금제는 하루 100번까지 조회할 수 있어 자동을 권합니다.</p>
@@ -533,6 +542,15 @@ async function saveKey(e,id){e.preventDefault();const k=$('#'+id).value;if(!k.tr
 function openSetText(){$('#kS').textContent=S.feed.hasKey?'API-Football 키가 저장되어 있습니다':'API-Football 키가 없습니다'}
 function fillSet(){openSetText();const put=(q,v)=>{const e=$(q);if(document.activeElement!==e&&e.value!==String(v))e.value=v};put('#iv',S.feed.speed);put('#gS',S.view.goalSec);put('#cS',S.view.cardSec);put('#gB',S.view.goalFx||'cast');put('#lgN',S.league)}
 // 설정은 바꾸는 즉시 저장한다
+// 문의와 의견. 적던 글은 창을 닫아도 남는다
+const FB={k:'기능 요청',t:''};try{Object.assign(FB,JSON.parse(localStorage.feedback||'{}'))}catch{}
+const HINT={'기능 요청':'예: 골이 들어가면 효과음도 나오면 좋겠어요','불편한 점':'예: 교체 선수를 고를 때 이름이 작아서 잘 안 보여요','오류':'언제, 어떤 화면에서, 무엇이 잘못됐는지 적어 주세요. 화면 캡처도 함께 보내면 찾기 쉽습니다','기타':'하고 싶은 말을 적어 주세요'};
+function drawFb(){$$('#fbK button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===FB.k));$('#fbT').placeholder=HINT[FB.k]||'';if($('#fbT').value!==FB.t)$('#fbT').value=FB.t;$('#fbN').textContent=`${FB.t.length} / 1500자`;$('#fbC').disabled=!FB.t.trim();try{localStorage.feedback=JSON.stringify(FB)}catch{}}
+$$('#fbK button').forEach(b=>b.onclick=()=>{FB.k=b.dataset.v;drawFb()});$('#fbT').oninput=e=>{FB.t=e.target.value;drawFb()};$('#fbX').onclick=()=>{if(!FB.t||confirm('적은 내용을 지울까요?')){FB.t='';drawFb()}};drawFb();
+async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}}
+const fbInfo=()=>[`버전 ${S.ver}${S.test?' 시험용':''}`,{api:'실제 경기',replay:'다시보기 시험',demo:'연습 경기',manual:'직접 입력'}[S.mode],`골 알림 ${S.feed.source==='screen'?`화면 읽기(${trk?'연결됨':'연결 안 됨'})`:'데이터'}`,`OBS ${S.obs?'연결됨':'연결 안 됨'}${S.lan.on?', 투컴':''}`,`방송 화면 ${SC[S.view.scene]||''}`,/Windows/.test(navigator.userAgent)?'Windows':'',(navigator.userAgent.match(/(Edg|Chrome)\/\d+/g)||[]).pop()].filter(Boolean).join(' / ');
+$('#fbC').onclick=async()=>{const t=`[SoccerCast ${FB.k}]\n${FB.t.trim()}${$('#fbI').checked?`\n\n(${fbInfo()})`:''}`;toast(await clip(t)?'복사했습니다. 디스코드에서 sugarvine0118 에게 붙여넣어 보내 주세요':'복사하지 못했습니다. 글을 직접 선택해서 복사하세요',0)};
+$('#dcC').onclick=async()=>{if(await clip('sugarvine0118'))toast('디스코드 아이디를 복사했습니다')};$('#fbD').onclick=()=>cmd('discord');
 // 패치노트. 업데이트한 뒤 처음 켰을 때 한 번만 띄운다
 const vn=v=>v.split('.').reduce((a,x)=>a*1000+ +x,0),nItems=n=>`<ul>${n.items.map(i=>`<li><b class="${i.kind==='추가'?'n':''}">${esc(i.kind)}</b><span>${esc(i.text)}</span></li>`).join('')}</ul>`,nDate=d=>d.split('-').map(Number).join('. ')+'.';
 async function notes(){let L;try{L=await api('api/notes')}catch{return}

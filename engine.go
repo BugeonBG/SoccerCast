@@ -70,7 +70,8 @@ type Match struct {
 	FixtureID int     `json:"fixtureId"`
 	League    string  `json:"league"`
 	Kickoff   int64   `json:"kickoff"`
-	Status    string  `json:"status"` // NS 1H HT 2H BT ET1 ET2 P FT INT PST CANC
+	Plan      string  `json:"plan,omitempty"` // 일정에서 고른 경기. 데이터가 열리면 연결한다
+	Status    string  `json:"status"`         // NS 1H HT 2H BT ET1 ET2 P FT INT PST CANC
 	Teams     [2]Team `json:"teams"`
 	Auto      [2]int  `json:"auto"`
 	Offset    [2]int  `json:"offset"`

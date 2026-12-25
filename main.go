@@ -109,10 +109,13 @@ type App struct {
 
 	fxMu    sync.Mutex
 	fxCache map[string]fxEntry
+	Sched   Schedule
+	eplURL  string // 시험용
 }
 type fxEntry struct {
 	at   time.Time
 	data []apiFixture
+	err  error
 }
 
 func newApp(dir, base string) *App {
@@ -128,6 +131,7 @@ func newApp(dir, base string) *App {
 	a.initSeen(fresh)
 	a.load("names.json", a.Names)
 	a.load("presets.json", &a.Presets)
+	a.load("schedule.json", &a.Sched)
 	if a.Names.Teams == nil {
 		a.Names.Teams = map[string]TeamName{}
 	}
@@ -140,7 +144,7 @@ func newApp(dir, base string) *App {
 	}
 	a.E = newEngine(func(kind string, p any) { a.send(kind, p) })
 	a.restore()
-	if testBuild != "" && a.E.M.Mode != "replay" && len(a.E.M.Events) == 0 { // 켜자마자 넣어 둔 경기로 시작한다
+	if testBuild != "" && a.E.M.Mode != "replay" && a.E.M.Plan == "" && len(a.E.M.Events) == 0 { // 켜자마자 넣어 둔 경기로 시작한다
 		a.E.M = newMatch()
 		a.E.M.Mode, a.E.M.FixtureID = "replay", builtinReplay
 	}
@@ -191,7 +195,8 @@ func (a *App) restore() {
 		}
 	}
 	a.E.V = s.V
-	if nowMs()-s.At > 6*3600*1000 || s.M.Mode == "demo" {
+	ahead := (s.M.Plan != "" || s.M.Mode == "api") && s.M.Status == "NS" && (s.M.Kickoff == 0 || nowMs() < s.M.Kickoff+6*3600*1000) // 앞으로 할 경기는 남겨 둔다
+	if nowMs()-s.At > 6*3600*1000 && !ahead || s.M.Mode == "demo" {
 		return
 	}
 	a.E.M, a.E.P = s.M, s.P
@@ -274,7 +279,7 @@ func (a *App) snapshot() map[string]any {
 	f.Remaining, f.Limit = a.API.quota()
 	// JSON으로 만든 뒤 잠금을 푼다 (슬라이스 공유 방지)
 	b, _ := json.Marshal(map[string]any{
-		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "kickoff": m.Kickoff, "status": m.Status,
+		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "kickoff": m.Kickoff, "plan": m.Plan, "status": m.Status,
 		"teams": m.Teams, "score": a.E.scores(), "offset": m.Offset, "pen": m.Pen, "hasPen": m.HasPen,
 		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets, "seenVer": a.Cfg.SeenVer})
 	return map[string]any{"raw": json.RawMessage(b)}
@@ -526,13 +531,13 @@ func (a *App) run(c Cmd) error {
 		if !strings.EqualFold(c.Team.Color, t.Color) { // 직접 고른 색은 유니폼 색으로 덮지 않는다
 			t.Color, t.Base, t.OwnColor = c.Team.Color, "", true
 		}
-		if m.Mode != "api" && m.Mode != "demo" { // 이름을 적어 넣으면 그 팀의 유니폼을 찾는다
+		if m.Mode != "api" && m.Mode != "demo" && m.Plan == "" { // 이름을 적어 넣으면 그 팀의 유니폼을 찾는다
 			if t.KitTeam != "" && t.KitTeam != kitKey(*t) && kitFile.Teams[kitKey(*t)].Home != nil {
 				t.KitSel, t.KitTeam = "auto", ""
 			}
 			e.autoKits(a.Names)
 		}
-		if m.Mode == "api" {
+		if m.Mode == "api" || m.Plan != "" && t.ID != 0 {
 			col := t.Color
 			if t.Base != "" { // 오늘 유니폼 색은 팀 색으로 저장하지 않는다
 				col = a.Names.Teams[strconv.Itoa(t.ID)].Color
@@ -584,6 +589,12 @@ func (a *App) run(c Cmd) error {
 		return err
 	case "league":
 		m.League = clean(c.S, 30)
+	case "epl":
+		if err := a.eplPick(c.S); err != nil {
+			return err
+		}
+		poke = true
+		go a.eplLink(20 * time.Minute)
 	case "manual":
 		e.newGame(newMatch())
 		e.F = Feed{}
@@ -729,6 +740,28 @@ func reply(w http.ResponseWriter, v any, err error) {
 	json.NewEncoder(w).Encode(v)
 }
 
+// 하루치 경기를 받아 둔다. 실패도 잠깐 기억해 횟수를 아낀다
+func (a *App) dayFixtures(date string, maxAge time.Duration) error {
+	a.fxMu.Lock()
+	defer a.fxMu.Unlock()
+	c, ok := a.fxCache[date]
+	if c.err != nil { // 막힌 조회를 되풀이하면 횟수만 줄어든다
+		if maxAge = min(maxAge, 5*time.Minute); errors.As(c.err, new(planError)) {
+			maxAge = max(maxAge, 30*time.Minute)
+		}
+	}
+	if ok && time.Since(c.at) <= maxAge {
+		return c.err
+	}
+	d, err := a.API.fixtures(date)
+	a.fxCache[date] = fxEntry{time.Now(), d, err}
+	if err != nil {
+		return err
+	}
+	a.eplFixes(d)
+	return nil
+}
+
 func (a *App) listFixtures(w http.ResponseWriter, r *http.Request) {
 	date := r.URL.Query().Get("date")
 	if _, err := time.Parse("2006-01-02", date); err != nil {
@@ -739,22 +772,17 @@ func (a *App) listFixtures(w http.ResponseWriter, r *http.Request) {
 		reply(w, nil, errors.New("먼저 API 키를 입력하세요"))
 		return
 	}
-	a.fxMu.Lock()
-	defer a.fxMu.Unlock()
-	c, ok := a.fxCache[date]
 	maxAge := 10 * time.Minute
 	if r.URL.Query().Get("fresh") == "1" {
 		maxAge = 10 * time.Second
 	}
-	if !ok || time.Since(c.at) > maxAge {
-		d, err := a.API.fixtures(date)
-		if err != nil {
-			reply(w, nil, err)
-			return
-		}
-		c = fxEntry{time.Now(), d}
-		a.fxCache[date] = c
+	if err := a.dayFixtures(date, maxAge); err != nil {
+		reply(w, nil, err)
+		return
 	}
+	a.fxMu.Lock()
+	defer a.fxMu.Unlock()
+	c := a.fxCache[date]
 	type row struct {
 		ID      int    `json:"id"`
 		Time    int64  `json:"time"`
@@ -864,6 +892,7 @@ func (a *App) handler() http.Handler {
 	})
 	mux.HandleFunc("GET /api/notes", func(w http.ResponseWriter, r *http.Request) { reply(w, patchNotes(), nil) })
 	mux.HandleFunc("GET /api/fixtures", a.listFixtures)
+	mux.HandleFunc("GET /api/epl", a.eplList)
 	mux.HandleFunc("GET /updating", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
@@ -1012,6 +1041,7 @@ func main() {
 		}
 	}
 	go a.feed.loop()
+	go a.eplLoop()
 	go a.saver()
 	go a.saveOnExit()
 	if testBuild != "" {

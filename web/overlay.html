@@ -297,7 +297,7 @@ const two=n=>String(n).padStart(2,'0');
 function clock(){ // {word} 또는 {main, add}
  if(!S)return{word:''};
  const cap=CAP[S.status];
- if(!cap){ if(S.status==='NS'&&S.kickoff&&S.mode==='api'){const d=new Date(S.kickoff);return{word:`${two(d.getHours())}:${two(d.getMinutes())} 시작`}} return{word:WORD[S.status]||''} }
+ if(!cap){ if(S.status==='NS'&&S.kickoff&&(S.mode==='api'||S.plan)){const d=new Date(S.kickoff);return{word:`${two(d.getHours())}:${two(d.getMinutes())} 시작`}} return{word:WORD[S.status]||''} }
  let ms=S.clock.baseMs+(S.clock.running?(Date.now()+skew-S.clock.anchor)*S.rate:0);ms=Math.max(0,ms);
  const mode=S.view.clockMode, c=cap[1]*60000;
  const f=t=>{const s=Math.floor(t/1000);return `${two(Math.floor(s/60))}:${two(s%60)}`};

@@ -105,6 +105,9 @@ type APIClient struct {
 	mu        sync.Mutex
 	Remaining int
 	Limit     int
+	days      map[int]string // 경기가 들어 있던 날짜
+	noID      time.Time      // 경기 번호로 조회하는 것이 막힌 때
+	lineups   map[int][]apiLineup
 }
 
 func newAPI(base, key string) *APIClient {
@@ -170,13 +173,18 @@ func apiErrors(raw json.RawMessage) error {
 		case k == "rateLimit":
 			return errors.New("조회가 너무 잦아 잠시 막혔습니다. 곧 다시 시도합니다")
 		case k == "plan":
-			return errors.New("지금 요금제로는 이 경기를 볼 수 없습니다. 서버 안내: " + v)
+			return planError("지금 요금제로는 이 경기를 볼 수 없습니다. 서버 안내: " + v)
 		default:
 			return errors.New("데이터 서버 안내: " + v)
 		}
 	}
 	return nil
 }
+
+// 요금제 때문에 막힌 조회
+type planError string
+
+func (e planError) Error() string { return string(e) }
 
 func (c *APIClient) account() (plan string, used, limit int, err error) {
 	var r struct {
@@ -206,13 +214,91 @@ func (c *APIClient) quota() (remaining, limit int) {
 func (c *APIClient) fixtures(date string) ([]apiFixture, error) {
 	var r []apiFixture
 	err := c.get("/fixtures", url.Values{"date": {date}, "timezone": {"Asia/Seoul"}}, &r)
+	for _, f := range r {
+		c.know(f.Fixture.ID, date)
+	}
 	return r, err
+}
+
+// 요금제 때문에 경기 번호로 볼 수 없으면 하루치 목록에서 찾고, 라인업과 기록은 따로 받는다
+func (c *APIClient) byDay(id int, day string) (apiFixture, error) {
+	l, err := c.fixtures(day)
+	if err != nil {
+		return apiFixture{}, err
+	}
+	for _, f := range l {
+		if f.Fixture.ID != id {
+			continue
+		}
+		sid := url.Values{"fixture": {strconv.Itoa(id)}}
+		ev := []apiEvent{}
+		if s := mapStatus(f.Fixture.Status.Short, ip(f.Fixture.Status.Elapsed)); s != "NS" && s != "PST" && s != "CANC" {
+			if err := c.get("/fixtures/events", sid, &ev); err != nil {
+				return f, err
+			}
+		}
+		f.Events = &ev
+		c.mu.Lock()
+		lu := c.lineups[id]
+		c.mu.Unlock()
+		if len(lu) < 2 && time.Until(time.Unix(f.Fixture.Timestamp, 0)) < 75*time.Minute {
+			if err := c.get("/fixtures/lineups", sid, &lu); err != nil {
+				return f, err
+			}
+			c.mu.Lock()
+			c.lineups[id] = lu
+			c.mu.Unlock()
+		}
+		f.Lineups = &lu
+		return f, nil
+	}
+	return apiFixture{}, errors.New("선택한 경기를 찾을 수 없습니다")
+}
+
+// 경기가 열리는 날짜를 알려 둔다
+func (c *APIClient) know(id int, day string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.days == nil {
+		c.days, c.lineups = map[int]string{}, map[int][]apiLineup{}
+	}
+	c.days[id] = day
+}
+
+// 무료 키는 어제부터 내일까지(UTC)만 날짜로 조회된다
+func (c *APIClient) open(day string, now time.Time) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.Limit >= 1000 {
+		return true
+	}
+	u := now.UTC()
+	return day >= u.AddDate(0, 0, -1).Format("2006-01-02") && day <= u.AddDate(0, 0, 1).Format("2006-01-02")
+}
+
+func (c *APIClient) byDayOnly() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return time.Since(c.noID) < 12*time.Hour
 }
 
 func (c *APIClient) fixture(id int) (apiFixture, error) {
 	var r []apiFixture
 	sid := strconv.Itoa(id)
+	c.mu.Lock()
+	day, blocked := c.days[id], time.Since(c.noID) < 12*time.Hour
+	c.mu.Unlock()
+	if day != "" && blocked {
+		return c.byDay(id, day)
+	}
 	if err := c.get("/fixtures", url.Values{"id": {sid}}, &r); err != nil {
+		var pe planError
+		if day != "" && errors.As(err, &pe) {
+			c.mu.Lock()
+			c.noID = time.Now()
+			c.mu.Unlock()
+			return c.byDay(id, day)
+		}
 		return apiFixture{}, err
 	}
 	if len(r) == 0 {

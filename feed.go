@@ -24,7 +24,7 @@ func (f *Feeder) loop() {
 	for {
 		a := f.app
 		a.E.mu.Lock()
-		mode, id := a.E.M.Mode, a.E.M.FixtureID
+		mode, id, kick := a.E.M.Mode, a.E.M.FixtureID, a.E.M.Kickoff
 		pref := a.Cfg.Interval
 		level := "all"
 		if mode == "api" || mode == "replay" {
@@ -52,6 +52,9 @@ func (f *Feeder) loop() {
 		} else if a.API.Key == "" {
 			err = errors.New("API 키가 없습니다. 설정에서 키를 입력하세요")
 		} else {
+			if kick > 0 {
+				a.API.know(id, kstDay(kick))
+			}
 			fx, err = a.API.fixture(id)
 		}
 
@@ -81,7 +84,11 @@ func (f *Feeder) loop() {
 			fails = 0
 			s := convert(fx)
 			a.E.apply(s, a.Names, level)
-			wait = nextPoll(s, F.Remaining, F.Limit, pref, time.Now())
+			rem := F.Remaining
+			if mode == "api" && a.API.byDayOnly() { // 한 번 갱신에 두 번 조회한다
+				rem /= 2
+			}
+			wait = nextPoll(s, rem, F.Limit, pref, time.Now())
 			F.State, F.Message, F.LastOK = "ok", "", nowMs()
 			if s.Status == "NS" {
 				F.State = "wait"
@@ -183,6 +190,8 @@ func nextPoll(s Snapshot, remaining, limit, pref int, now time.Time) time.Durati
 		until := time.UnixMilli(s.Kickoff).Sub(now)
 		hasXI := len(s.Teams[0].XI) > 0
 		switch {
+		case until > 4*time.Hour:
+			return min(until-3*time.Hour, 6*time.Hour)
 		case until > 70*time.Minute:
 			return min(until-65*time.Minute, time.Hour)
 		case !hasXI && until > 9*time.Minute:

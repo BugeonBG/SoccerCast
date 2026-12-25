@@ -62,7 +62,7 @@ func (a *App) lanHandler(key string) http.Handler {
 	full := a.handler()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p, ok := strings.CutPrefix(r.URL.Path, "/"+key+"/")
-		if !ok || r.Method != "GET" || !nearby(r.RemoteAddr) || !(p == "overlay" || p == "stream" || strings.HasPrefix(p, "fonts/") && !strings.Contains(p, "..")) {
+		if !ok || r.Method != "GET" || !nearby(r.RemoteAddr) || !(p == "overlay" || p == "stream" || p == "kit.js" || strings.HasPrefix(p, "fonts/") && !strings.Contains(p, "..")) {
 			http.Error(w, "forbidden", 403)
 			return
 		}

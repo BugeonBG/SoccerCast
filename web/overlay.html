@@ -123,6 +123,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .shirt{display:block;width:100%;height:100%;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}
 .jr{position:relative;width:var(--j);height:calc(var(--j)*.92);margin:0 auto}
 .jr .num{position:absolute;left:0;right:0;top:51%;transform:translateY(-50%);text-align:center;font-size:calc(var(--j)*.46);line-height:1;letter-spacing:-.5px;color:var(--jt)}
+.jr .num.eg{-webkit-text-stroke:calc(var(--j)*.085) var(--je);paint-order:stroke fill}
 .jr .bl{position:absolute;right:calc(var(--j)*-.03);bottom:calc(var(--j)*-.05);display:flex;flex-direction:column-reverse;align-items:center}
 .ball{display:block;width:calc(var(--j)*.37);height:calc(var(--j)*.37);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}.jr .ball+.ball{margin-bottom:calc(var(--j)*-.05)}.pl .jr .bl{bottom:calc(var(--j)*.04)}
 .jr .bl b{font:800 calc(var(--j)*.2)/1.25 Pret;background:#fff;color:#1A2036;border-radius:20px;padding:0 6px;margin-bottom:2px}
@@ -278,6 +279,7 @@ body.gr{background:#00FF00}
  <div id="cast"></div>
  <canvas id="cf" width="1920" height="1080"></canvas>
 </div>
+<script src="kit.js"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s), q=new URLSearchParams(location.search);
 if(q.get('bg')==='green')document.body.classList.add('gr');
@@ -374,7 +376,7 @@ const balls=n=>'<svg class="ball"><use href="#ball"/></svg>'.repeat(Math.min(n,3
 const mixc=(a,b,k)=>{const f=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=f(a),B=f(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const dist=(a,b)=>[1,3,5].reduce((s,i)=>s+Math.abs(parseInt(a.slice(i,i+2),16)-parseInt(b.slice(i,i+2),16)),0);
 // 골키퍼는 두 팀 색과 가장 다른 색을 입힌다
-const keeper=i=>{const c=S.teams.map(t=>t.color);return['#4E9F3D','#E8A317','#2AA5B8','#8E5BB5'].map((k,n)=>[k,Math.min(dist(k,c[0]),dist(k,c[1])*1)-n*12]).sort((a,b)=>b[1]-a[1])[i?1:0][0]};
+const keeper=i=>{if(S.teams[i].kit?.gk)return S.teams[i].kit.gk;const c=S.teams.map(t=>t.color);return['#4E9F3D','#E8A317','#2AA5B8','#8E5BB5'].map((k,n)=>[k,Math.min(dist(k,c[0]),dist(k,c[1])*1)-n*12]).sort((a,b)=>b[1]-a[1])[i?1:0][0]};
 const BODY='M33 6Q50 17 67 6L76 11Q73 45 76 84Q50 91 24 84Q27 45 24 11Z',SLV='M69 9L91 24Q97 29 95 37L90 49Q82 52 74 45L72 40Z',OUT='M33 6Q50 17 67 6L76 11L91 24Q97 29 95 37L90 49Q82 52 74.500 46Q74 66 76 84Q50 91 24 84Q26 66 25.500 46Q18 52 10 49L5 37Q3 29 9 24L24 11Z';
 // 옷 모양은 종류마다 조금씩 다르다. b 몸통, sl 소매, cf 소매 끝, co 깃
 function shirt(c,kind='shirt'){const lt=txt(c)===ink,K='#1A2036',flat=kind==='white'||kind==='sticker';let b=c,sl=lt?mixc(c,K,.1):'#F4F4F6',cf=lt?K:mixc(c,'#000000',.12),co=lt?K:'#F4F4F6',deco='',back='';
@@ -392,8 +394,8 @@ const glow=c=>{let k=0;while(lumi(mixc(c,'#FFFFFF',k))<.46&&k<.7)k+=.05;return m
 // 분필로 그린 원. 선수마다 조금씩 다르게 어긋난다
 function chalkO(c,n,gk){const a=(n*37)%360,o=(n%5)-2;return`<svg class="tk" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-linecap="round" transform="rotate(${a} 50 50)"><path d="M50 ${9+o}C76 8 92 27 91 50S74 92 50 91 8 74 9 49 25 ${10-o} 56 7" stroke-width="5"/><path d="M47 13C72 11 88 29 88 52S70 89 47 88" stroke-width="2.200" opacity=".6"/>${gk?'<circle cx="50" cy="50" r="33" stroke-width="2.600" stroke-dasharray="9 7"/>':''}</g></svg>`}
 const STY=()=>S.view.style||'shirt';
-function jr(i,p,k){const st=STY(),gk=p.row===1,c=gk?keeper(i):S.teams[i].color,art=SHIRTS.includes(st)?shirt(c,st):st==='chalk'?chalkO(mixc(S.teams[i].color,'#FFFFFF',lumi(S.teams[i].color)<.25?.62:.45),(p.num||1)+i*3,gk):'<div class="tk"></div>';
- return`<div class="jr s-${st}" style="--jt:${st==='vivid'?(lumi(c)>.6?c:onWhite(c)):txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div>`}
+function jr(i,p,k){const st=STY(),gk=p.row===1,c=gk?keeper(i):S.teams[i].color,kt=SHIRTS.includes(st)&&S.teams[i].kit?gk?KIT.plain(c):S.teams[i].kit:null,eg=kt?KIT.edge(kt):'',art=kt?KIT.svg(kt,st):SHIRTS.includes(st)?shirt(c,st):st==='chalk'?chalkO(mixc(S.teams[i].color,'#FFFFFF',lumi(S.teams[i].color)<.25?.62:.45),(p.num||1)+i*3,gk):'<div class="tk"></div>';
+ return`<div class="jr s-${st}" style="${eg?`--je:${eg};`:''}--jt:${kt?kt.num:st==='vivid'?(lumi(c)>.6?c:onWhite(c)):txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num${eg?' eg':''}">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div>`}
 let jersey=true;
 function lineup(){
  jersey=STY()!=='band'&&STY()!=='list';

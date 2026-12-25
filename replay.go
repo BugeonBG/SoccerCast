@@ -151,7 +151,7 @@ func (e *Engine) replaySeek(full Snapshot, names *Names, sec int, st string) {
 	e.apply(s, names, "all")
 	for i := range m.Teams {
 		if m.Teams[i].ID == keep[i].ID && keep[i].Name != "" {
-			m.Teams[i].Name, m.Teams[i].Short, m.Teams[i].Color = keep[i].Name, keep[i].Short, keep[i].Color
+			m.Teams[i].Name, m.Teams[i].Short, m.Teams[i].Color, m.Teams[i].Base = keep[i].Name, keep[i].Short, keep[i].Color, keep[i].Base
 		}
 	}
 	e.setClock(int64(sec)*1000, false)

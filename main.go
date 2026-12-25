@@ -362,6 +362,7 @@ type Cmd struct {
 	Swap    bool         `json:"swap"`
 	Preds   []Prediction `json:"preds"`
 	Presets []Preset     `json:"presets"`
+	Kit     *Kit         `json:"kit"`
 }
 
 var colorStates = map[string]bool{"NS": true, "1H": true, "HT": true, "2H": true, "BT": true, "ET1": true, "ET2": true, "P": true, "FT": true, "INT": true}
@@ -521,9 +522,22 @@ func (a *App) run(c Cmd) error {
 		if !hexRe.MatchString(c.Team.Color) {
 			return errors.New("팀 색이 올바르지 않습니다")
 		}
-		t.Name, t.Short, t.Color = name, short, c.Team.Color
+		t.Name, t.Short = name, short
+		if !strings.EqualFold(c.Team.Color, t.Color) { // 직접 고른 색은 유니폼 색으로 덮지 않는다
+			t.Color, t.Base, t.OwnColor = c.Team.Color, "", true
+		}
+		if m.Mode != "api" && m.Mode != "demo" { // 이름을 적어 넣으면 그 팀의 유니폼을 찾는다
+			if t.KitTeam != "" && t.KitTeam != kitKey(*t) && kitFile.Teams[kitKey(*t)].Home != nil {
+				t.KitSel, t.KitTeam = "auto", ""
+			}
+			e.autoKits(a.Names)
+		}
 		if m.Mode == "api" {
-			a.Names.Teams[strconv.Itoa(t.ID)] = TeamName{t.Name, t.Short, t.Color}
+			col := t.Color
+			if t.Base != "" { // 오늘 유니폼 색은 팀 색으로 저장하지 않는다
+				col = a.Names.Teams[strconv.Itoa(t.ID)].Color
+			}
+			a.Names.Teams[strconv.Itoa(t.ID)] = TeamName{t.Name, t.Short, col}
 			return a.save("names.json", a.Names)
 		}
 	case "lineup":
@@ -538,7 +552,13 @@ func (a *App) run(c Cmd) error {
 		if c.View == nil {
 			return errors.New("화면 설정이 없습니다")
 		}
+		sync := e.V.NoKitColor != c.View.NoKitColor
 		e.V = c.View.valid()
+		if sync {
+			e.kitColors()
+		}
+	case "kit", "kitSave", "kitReset":
+		return a.kitCmd(c)
 	case "presetSave":
 		return a.presetSave(c.S)
 	case "presetDel":
@@ -827,7 +847,7 @@ func (a *App) handler() http.Handler {
 		fmt.Fprintf(w, guideHTML, html.EscapeString(string(b)), html.EscapeString(string(l)))
 	})
 	mux.Handle("GET /fonts/", static)
-	for _, f := range []string{"recog.js", "scan.js", "model.json"} {
+	for _, f := range []string{"recog.js", "scan.js", "model.json", "kit.js"} {
 		mux.HandleFunc("GET /"+f, func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Cache-Control", "no-cache")
 			static.ServeHTTP(w, r)
@@ -836,6 +856,11 @@ func (a *App) handler() http.Handler {
 	mux.HandleFunc("GET /stream", a.stream)
 	mux.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
 		reply(w, map[string]string{"app": appTitle(), "ver": version}, nil)
+	})
+	mux.HandleFunc("GET /api/kits", func(w http.ResponseWriter, r *http.Request) {
+		a.E.mu.Lock()
+		defer a.E.mu.Unlock()
+		reply(w, map[string]any{"season": kitFile.Season, "teams": kitFile.Teams, "user": a.Names.Kits, "keys": [2]string{kitKey(a.E.M.Teams[0]), kitKey(a.E.M.Teams[1])}}, nil)
 	})
 	mux.HandleFunc("GET /api/notes", func(w http.ResponseWriter, r *http.Request) { reply(w, patchNotes(), nil) })
 	mux.HandleFunc("GET /api/fixtures", a.listFixtures)

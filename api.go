@@ -302,7 +302,10 @@ func convert(f apiFixture) Snapshot {
 			i := side(l.Team.ID)
 			t := &s.Teams[i]
 			t.Formation, t.Coach = sp(l.Formation), sp(l.Coach.Name)
-			t.Color = lineupColor(l.Team.Colors)
+			t.Kit = lineupKit(l.Team.Colors)
+			if t.Kit != nil {
+				t.Color = t.Kit.Body
+			}
 			conv := func(in []apiLineupPlayer) []Player {
 				out := []Player{}
 				for _, p := range in {
@@ -417,16 +420,26 @@ func varText(d string) string {
 
 var hexRe = regexp.MustCompile(`^#?[0-9a-fA-F]{6}$`)
 
-func lineupColor(raw json.RawMessage) string {
+// 라인업 데이터의 색: primary 는 옷, number 는 등번호, border 는 테두리
+func lineupKit(raw json.RawMessage) *Kit {
+	type set struct {
+		Primary string `json:"primary"`
+		Number  string `json:"number"`
+		Border  string `json:"border"`
+	}
 	var c struct {
-		Player struct {
-			Primary string `json:"primary"`
-		} `json:"player"`
+		Player     set `json:"player"`
+		Goalkeeper set `json:"goalkeeper"`
 	}
-	if json.Unmarshal(raw, &c) != nil || !hexRe.MatchString(c.Player.Primary) {
-		return ""
+	if json.Unmarshal(raw, &c) != nil || upHex(c.Player.Primary) == "" {
+		return nil
 	}
-	return "#" + strings.ToUpper(strings.TrimPrefix(c.Player.Primary, "#"))
+	k := Kit{Body: upHex(c.Player.Primary), Num: upHex(c.Player.Number), Trim: upHex(c.Player.Border), GK: upHex(c.Goalkeeper.Primary)}
+	if k.Num == "" {
+		return &k
+	}
+	k, _ = k.valid()
+	return &k
 }
 
 func safeLogo(u string) string {

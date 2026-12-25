@@ -489,7 +489,7 @@ func TestReplay(t *testing.T) {
 	tick := func() { e.replayTick(full, names, "all") }
 	tick()
 	r := e.M.Replay
-	if len(r.Goals) != 5 || e.M.Teams[0].Color != "#D5121E" || e.M.Teams[1].Color != "#1F4FC4" || len(e.M.Teams[1].XI) != 11 {
+	if len(r.Goals) != 5 || e.M.Teams[0].KitVar != "home" || e.M.Teams[1].KitVar != "away" || e.M.Teams[1].Color != e.M.Teams[1].Kit.Body || len(e.M.Teams[1].XI) != 11 {
 		t.Fatalf("%+v", r.Goals)
 	}
 	for _, x := range append(append([]Player{}, e.M.Teams[0].XI...), append(e.M.Teams[0].Bench, append(e.M.Teams[1].XI, e.M.Teams[1].Bench...)...)...) {
@@ -559,7 +559,7 @@ func TestLanOnlyOverlay(t *testing.T) {
 		m, p, r string
 		want    int
 	}{
-		{"GET", "/abc/overlay", "192.168.0.9:5000", 200}, {"GET", "/abc/fonts/pretendard.woff2", "10.0.0.2:5000", 200},
+		{"GET", "/abc/overlay", "192.168.0.9:5000", 200}, {"GET", "/abc/fonts/pretendard.woff2", "10.0.0.2:5000", 200}, {"GET", "/abc/kit.js", "10.0.0.2:5000", 200}, {"GET", "/abc/kits.json", "10.0.0.2:5000", 403}, {"GET", "/abc/api/kits", "10.0.0.2:5000", 403},
 		{"GET", "/overlay", "192.168.0.9:5000", 403}, {"GET", "/abd/overlay", "192.168.0.9:5000", 403}, {"GET", "/abc/overlay", "8.8.8.8:5000", 403},
 		{"GET", "/abc/", "192.168.0.9:5000", 403}, {"POST", "/abc/api/cmd", "192.168.0.9:5000", 403}, {"GET", "/abc/api/fixtures", "192.168.0.9:5000", 403},
 		{"POST", "/abc/overlay", "192.168.0.9:5000", 403}, {"GET", "/abc/fonts/../api/ping", "192.168.0.9:5000", 403}, {"GET", "/abc/guide", "192.168.0.9:5000", 403}, {"GET", "/", "192.168.0.9:5000", 403},

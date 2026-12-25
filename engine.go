@@ -31,6 +31,14 @@ type Team struct {
 	Coach     string   `json:"coach"`
 	XI        []Player `json:"xi"`
 	Bench     []Player `json:"bench"`
+	Kit       *Kit     `json:"kit,omitempty"`      // 지금 입힌 유니폼. 없으면 팀 색으로 그린다
+	KitSel    string   `json:"kitSel,omitempty"`   // 고른 방식: auto, home, away, third, custom, none
+	KitVar    string   `json:"kitVar,omitempty"`   // 자동으로 정해진 것: home, away, third
+	KitHow    string   `json:"kitHow,omitempty"`   // data: 데이터의 색으로, guess: 예상으로
+	KitTeam   string   `json:"kitTeam,omitempty"`  // 유니폼을 가져온 팀
+	KitRaw    *Kit     `json:"kitRaw,omitempty"`   // 라인업 데이터에 들어 있던 색
+	OwnColor  bool     `json:"ownColor,omitempty"` // 팀 색을 직접 골랐다
+	Base      string   `json:"base,omitempty"`     // 유니폼에 맞추기 전의 팀 색
 }
 
 // Kind: goal, pen, own, penmiss, yellow, red, sub, var
@@ -103,11 +111,12 @@ type View struct {
 	SideTeam  string `json:"sideTeam"`  // 옆 라인업에 보일 팀: auto(번갈아), home, away, both
 	Style     string `json:"style"`     // 라인업 모양: 유니폼 shirt(기본), night(야간 경기장), vivid(팀 컬러), white(화이트), locker(라커룸), sticker(스티커), 그 밖에 list(명단), card(선수 카드), chalk(전술판), neon(네온), clear(투명), band(사선 띠)
 	// 색. 비어 있으면 기본색
-	Bg     string `json:"bg"`     // 프로그램 배경
-	Accent string `json:"accent"` // 프로그램의 고른 메뉴와 주요 버튼
-	Plate  string `json:"plate"`  // 방송 화면의 밝은 칸
-	Dark   string `json:"dark"`   // 방송 화면의 진한 칸
-	Grass  string `json:"grass"`  // 전체 라인업의 잔디
+	Bg         string `json:"bg"`                   // 프로그램 배경
+	Accent     string `json:"accent"`               // 프로그램의 고른 메뉴와 주요 버튼
+	Plate      string `json:"plate"`                // 방송 화면의 밝은 칸
+	Dark       string `json:"dark"`                 // 방송 화면의 진한 칸
+	Grass      string `json:"grass"`                // 전체 라인업의 잔디
+	NoKitColor bool   `json:"noKitColor,omitempty"` // 팀 색을 유니폼에 맞추지 않는다
 }
 
 type Feed struct {
@@ -402,7 +411,16 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 	for i := range s.Teams {
 		t := &m.Teams[i]
 		n := s.Teams[i]
+		if t.ID != n.ID {
+			t.Kit, t.KitSel, t.KitVar, t.KitHow, t.KitTeam, t.KitRaw, t.Base, t.OwnColor = nil, "", "", "", "", nil, "", false
+		}
+		if n.Kit != nil {
+			t.KitRaw = n.Kit
+		} else if len(n.XI) > 0 && n.Color != "" {
+			t.KitRaw = &Kit{Body: n.Color}
+		}
 		if first || t.ID != n.ID {
+			t.Base = ""
 			nt := names.team(n.ID, n.Orig)
 			t.ID, t.Orig, t.Name, t.Short = n.ID, n.Orig, nt.Name, nt.Short
 			t.Color = nt.Color
@@ -412,14 +430,15 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 		}
 		t.Logo = n.Logo
 		if len(n.XI) > 0 && !m.LineupEdit[i] {
-			if (first || len(t.XI) == 0) && n.Color != "" && names.team(n.ID, n.Orig).Color == "" {
+			if (first || len(t.XI) == 0) && t.Base == "" && n.Color != "" && names.team(n.ID, n.Orig).Color == "" {
 				t.Color = n.Color
 			}
 			t.Formation, t.Coach = n.Formation, n.Coach
 			t.XI, t.Bench = localize(n.XI, names), localize(n.Bench, names)
 		}
 	}
-	if len(s.Teams[0].XI) > 0 && len(s.Teams[1].XI) > 0 && tooClose(m.Teams[0].Color, m.Teams[1].Color) {
+	e.autoKits(names)
+	if len(s.Teams[0].XI) > 0 && len(s.Teams[1].XI) > 0 && (m.Teams[1].Kit == nil || e.V.NoKitColor) && tooClose(m.Teams[0].Color, m.Teams[1].Color) {
 		m.Teams[1].Color = alternate(m.Teams[0].Color)
 	}
 

@@ -143,13 +143,18 @@ a{color:var(--lk)}
 #ps>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}#ps>div:first-child{border-top:0}
 #ps .c{display:flex;border-radius:6px;overflow:hidden;border:1px solid rgba(128,120,105,.5)}#ps .c i{width:17px;height:34px}
 #ps b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ps small{display:block;color:var(--mut);font-size:14px}
+/* 유니폼 */
+.kt{min-width:0}.kt h3{margin-bottom:2px}.kt .st{min-height:48px}.kc label[hidden]{display:none!important}.kt .sv{width:auto}.kt .pv{display:flex;justify-content:center;gap:10px;align-items:flex-end;background:#33413B;border-radius:8px;padding:14px 8px 10px;margin:8px 0 12px}
+.jx{position:relative;width:var(--w);height:calc(var(--w)*.92);flex:none}.jx svg{display:block;width:100%;height:100%;overflow:visible}.jx .num{position:absolute;left:0;right:0;top:51%;transform:translateY(-50%);text-align:center;font-size:calc(var(--w)*.46);line-height:1}.jx .eg{-webkit-text-stroke:calc(var(--w)*.085) var(--je);paint-order:stroke fill}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.kv button{padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;font-size:15px;white-space:normal}.kv button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}.kv .a{font-size:14px;height:41px;display:grid;place-items:center;text-align:center;line-height:1.3}
+.kt details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.kt summary{cursor:pointer;font-weight:700;padding:4px 0}.kc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:10px 0}.kc label{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:15px}.kc .w{grid-column:1/-1;grid-template-columns:90px minmax(0,1fr)}.kc input[type=color]{width:52px}
 @media(max-width:560px){.cl{grid-template-columns:minmax(0,1fr) 58px auto}.cl .hx{display:none}#ps>div{grid-template-columns:auto minmax(0,1fr) auto}#ps .txt{grid-row:2}}
 </style></head><body>
 <div id="dead" role="alert">프로그램과 연결이 끊겼습니다. 프로그램 창이 켜져 있는지 확인하세요. 다시 켜면 자동으로 연결됩니다.</div>
 <header><div id="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1A2036"/><path d="M18 10h16L24 54H8z" fill="#0F86AC"/><path d="M40 10h16L46 54H30z" fill="#E4572E"/></svg>SoccerCast</div><h1 id="ttl">축구 입중계</h1><b id="tag" hidden>시험용</b><div id="feed" role="status"><i></i><span></span></div>
 <button onclick="openPick()" class="pri">경기 선택</button><button onclick="window.open('guide')">사용법</button></header>
 <main>
-<nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="color"><b>색상</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="save"><b>설정 저장</b><small></small></button><button data-n="set"><b>설정</b><small></small></button><button data-n="ask"><b>문의와 의견</b><small>디스코드로 받습니다</small></button></nav>
+<nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="kit"><b>유니폼</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="color"><b>색상</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="save"><b>설정 저장</b><small></small></button><button data-n="set"><b>설정</b><small></small></button><button data-n="ask"><b>문의와 의견</b><small>디스코드로 받습니다</small></button></nav>
 <div id="body">
 <div class="tab" data-t="test" hidden><div class="hd"><h2>다시보기 시험</h2><button id="tCopy">결과 복사</button></div>
  <section class="box"><h3>준비</h3><ol class="ck" id="tc"></ol></section>
@@ -176,6 +181,9 @@ a{color:var(--lk)}
  <section class="box" id="alertDemo"><p>연습 경기에서는 골이 저절로 들어갑니다. 실제 경기를 고르면 여기서 중계 창을 연결합니다.</p></section></div>
 <div class="tab" data-t="lineup" hidden><div class="hd"><h2>라인업</h2><span class="hint" id="luS"></span><button id="luB" class="pri" onclick="saveLu()" disabled>라인업 저장</button></div>
  <section class="box"><p class="hint" style="margin-bottom:12px">한글 이름으로 고쳐 저장하면 다음 경기에도 그대로 나옵니다. 이름 칸에 여러 줄을 붙여넣으면 아래로 차례대로 채워집니다. 선발은 골키퍼부터, 각 줄의 왼쪽 선수부터 적으세요.</p><div class="lu" id="lu"></div></section></div>
+<div class="tab" data-t="kit" hidden><div class="hd"><h2>유니폼</h2><span class="hint" id="kitS"></span></div>
+ <section class="box"><p class="hint" style="margin-bottom:14px">오늘 입고 나온 유니폼을 고르면 라인업에 바로 나옵니다. 프리미어리그 20팀의 유니폼이 들어 있고, 다른 팀은 색을 직접 고르면 됩니다.</p><div class="lu" id="kits"></div>
+  <div class="opts" style="margin-top:16px"><label><input type="checkbox" id="oKitC">점수판과 라인업의 팀 색도 유니폼에 맞추기</label></div></section></div>
 <div class="tab" data-t="pred" hidden><div class="hd"><h2>승부 예측</h2><span class="hint" id="pn"></span></div>
  <section class="box"><form id="pf"><textarea id="pi" rows="1" aria-label="예측 입력" placeholder="닉네임 2:1  또는  닉네임 홈승"></textarea></form>
   <p class="hint" id="pp" style="margin:6px 0 10px" role="status"></p>
@@ -265,6 +273,7 @@ a{color:var(--lk)}
 
 
 <div id="toast" role="status" popover="manual"></div>
+<script src="kit.js"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -335,13 +344,13 @@ function renderNav(){const v=S.view,R=S.replay,on=!!trk,ok=scan?.st==='ok',xi=S.
  put('game',`${ST[S.status]||''} ${S.score.join(' : ')}`);
  if(S.mode==='demo')put('alert','연습 경기');else if(S.feed.source!=='screen')put('alert','데이터로 받는 중','ok');else put('alert',!on?'중계 창 연결 안 됨':ok?'점수 읽는 중':'점수가 안 보임',on&&ok?'ok':'warn');
  put('lineup',xi===2?'두 팀 모두 있음':xi?'한 팀만 있음':'아직 없음');
- put('pred',S.preds.length?`${S.preds.length}개 받음${S.predClosed?', 마감':''}`:'받은 예측 없음');
+ put('kit',S.teams.some(t=>t.kit)?S.teams.map(t=>t.kit?KV[t.kitVar]||'직접':'팀 색').join(', '):'팀 색으로 나옴');put('pred',S.preds.length?`${S.preds.length}개 받음${S.predClosed?', 마감':''}`:'받은 예측 없음');
  put('look',SC[v.scene]||'');put('obs',S.obs?'연결됨':'연결 안 됨',S.obs?'ok':'warn');{const f=SW.find(x=>x[1]===(v.bg||'').toUpperCase());put('color',f?f[0]:'직접 고른 색');const n=(S.presets||[]).length;put('save',n?`${n}개 저장됨`:'저장한 설정 없음')}put('set',S.ver&&/^\d/.test(S.ver)?'버전 '+S.ver:S.ver||'');
  $('#obsS').textContent=S.obs?'OBS가 방송 화면을 열고 있습니다':'아직 OBS가 연결되지 않았습니다';
  $('#lookT').textContent=`지금 화면: ${SC[v.scene]||''}`;$('#lookN').textContent=v.scene==='off'?'방송에 아무것도 나가지 않습니다. 오른쪽에서 화면을 고르세요.':'오른쪽에서 화면을 바꾸면 그 화면에 맞는 설정이 나옵니다.';
 }
 function render(){
- const r=document.documentElement.style,v=S.view;if(!picking)theme(v.bg,v.accent);renderColor();renderSaved();
+ const r=document.documentElement.style,v=S.view;if(!picking)theme(v.bg,v.accent);renderColor();renderSaved();renderKit();
  S.teams.forEach((t,i)=>{r.setProperty(i?'--a':'--h',t.color);r.setProperty(i?'--at':'--ht',txt(t.color))});
  renderNav();$('#ttl').textContent=S.synced||S.teams[0].name!=='홈팀'?`${S.teams[0].name} 대 ${S.teams[1].name}`:'축구 입중계';
  $$('#scene button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v.scene));
@@ -603,6 +612,39 @@ $$('.cl').forEach(d=>{const k=d.dataset.c,[pk,hx]=$$('input',d);
  $('button',d).onclick=()=>go('')});
 function renderColor(){const v=S.view;$$('#sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.bg||'').toUpperCase()));
  $$('.cl').forEach(d=>{const k=d.dataset.c,[pk,hx]=$$('input',d),c=(v[k]||k==='accent'&&getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||DEF[k]).toUpperCase();if(document.activeElement!==pk||!picking)pk.value=c;if(document.activeElement!==hx)hx.value=c;$('button',d).disabled=!v[k]})}
+// 유니폼
+const KV={home:'홈',away:'원정',third:'서드'},KC=[['body','몸통'],['sleeve','소매'],['trim','깃과 소매 끝'],['num','등번호'],['col2','무늬 색'],['gk','골키퍼']];
+let KD=null,kBusy=false,kNeed='',kKey=['',''],kFrom=['home','away'];
+const jx=(k,n,w)=>{const g=KIT.edge(k);return`<div class="jx" style="--w:${w}px;--je:${g}">${KIT.svg(k)}<div class="num${g?' eg':''}" style="color:${k.num}">${n}</div></div>`};
+async function loadKits(id){if(kBusy)return;kBusy=true;try{KD=await(await fetch('api/kits')).json();kNeed=id;kKey=['','']}catch{}kBusy=false;if(KD)renderKit()}
+$('#kits').innerHTML=[0,1].map(i=>`<div class="kt" data-i="${i}"><h3></h3><p class="hint st"></p><label class="fld tk"><span>유니폼을 가져올 팀</span><select></select></label><div class="pv"></div><div class="kv"></div><button class="txt no" style="margin-top:6px">유니폼 빼고 팀 색으로만 그리기</button>
+ <details><summary>색과 무늬 직접 고르기</summary><div class="kc"><label class="w"><span>무늬</span><select class="pt">${KIT.PATS.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label>${KC.map(([k,n])=>`<label data-k="${k}"><span>${n}</span><input type="color"></label>`).join('')}</div>
+ <div class="row"><select class="sv" aria-label="저장할 자리">${Object.entries(KV).map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select><button class="pri do">유니폼으로 저장</button><button class="txt rs">원래 유니폼으로</button></div><p class="hint" style="margin-top:8px">저장하면 이 팀의 다음 경기에도 같은 유니폼이 나옵니다.</p></details></div>`).join('');
+const kSet=(t,key)=>{const a=KD?.teams[key]||{},u=KD?.user?.[key]||{};return{home:u.home||a.home,away:u.away||a.away,third:u.third||a.third}};
+const kNow=t=>({...(t.kit||KIT.plain(t.color))});
+const kGk=(t,i)=>{if(t.kit?.gk)return t.kit.gk;const c=S.teams.map(t=>t.color),D=(a,b)=>[1,3,5].reduce((s,j)=>s+Math.abs(parseInt(a.slice(j,j+2),16)-parseInt(b.slice(j,j+2),16)),0);return['#4E9F3D','#E8A317','#2AA5B8','#8E5BB5'].map((k,n)=>[k,Math.min(D(k,c[0]),D(k,c[1]))-n*12]).sort((a,b)=>b[1]-a[1])[i?1:0][0]};
+$$('.kt').forEach(d=>{const i=+d.dataset.i,T=()=>S.teams[i],key=()=>T().kitTeam||$('.tk select',d).value||KD?.keys[i]||'';let w;
+ const send=()=>{clearTimeout(w);const t=T(),k=kNow(t);k.pat=$('.pt',d).value;$$('[data-k] input',d).forEach(x=>{if(x.dataset.on||x.closest('label').dataset.k!=='gk')k[x.closest('label').dataset.k]=x.value.toUpperCase()});if(!k.pat)delete k.col2;return cmd('kit',{side:i,s:'custom',key:key(),kit:k})};
+ $('.kv',d).onclick=e=>{const b=e.target.closest('button');if(!b)return;if(KV[b.dataset.v])kFrom[i]=b.dataset.v;cmd('kit',{side:i,s:b.dataset.v,key:b.dataset.v==='auto'?'':key()})};
+ $('.no',d).onclick=()=>cmd('kit',{side:i,s:'none'});
+ $('.tk select',d).onchange=e=>{const v=e.target.value;if(v)cmd('kit',{side:i,s:i?'away':'home',key:v})};
+ $('.pt',d).onchange=send;$$('[data-k] input',d).forEach(x=>{x.oninput=()=>{x.dataset.on=1;clearTimeout(w);w=setTimeout(send,200)};x.onchange=()=>{x.dataset.on=1;send()}});
+ $('.sv',d).onchange=e=>{kFrom[i]=e.target.value;kKey[i]='';renderKit()};
+ $('.do',d).onclick=async()=>{const v=$('.sv',d).value;if(!key())return toast('팀 이름을 먼저 입력하세요',1);if(await cmd('kitSave',{side:i,s:v,key:key(),kit:kNow(T())})){toast(`${T().name} ${KV[v]} 유니폼으로 저장했습니다`);await loadKits(kNeed)}};
+ $('.rs',d).onclick=async()=>{const v=$('.sv',d).value;if(await cmd('kitReset',{side:i,s:v,key:key()})){toast('원래 유니폼으로 되돌렸습니다');await loadKits(kNeed)}}});
+$('#oKitC').onchange=e=>setView({noKitColor:!e.target.checked});
+function renderKit(){$('#oKitC').checked=!S.view.noKitColor;const id=JSON.stringify(S.teams.map(t=>[t.orig,t.name]));if(id!==kNeed||!KD){loadKits(id);if(!KD)return}
+ $('#kitS').textContent=KD.season+' 시즌';
+ S.teams.forEach((t,i)=>{const d=$(`.kt[data-i="${i}"]`),own=KD.keys[i],key=t.kitTeam||own,epl=!!KD.teams[own],s=kSet(t,key),k=JSON.stringify([t,S.teams[1-i].color,key,KD.keys,kFrom[i]]);if(k===kKey[i])return;kKey[i]=k;
+  const n=kNow(t),g=kGk(t,i),sel=t.kitSel||'auto',v=t.kitVar;$('h3',d).textContent=t.name;if(KV[sel])kFrom[i]=sel;else if(KV[v])kFrom[i]=v;
+  $('.st',d).textContent=!t.kit?'유니폼 없이 팀 색으로 나오고 있습니다.':t.kitHow==='data'?v?`라인업 데이터의 색에 맞춰 ${KV[v]} 유니폼으로 골랐습니다.`:'라인업 데이터에 있는 색입니다.':t.kitHow==='guess'?`${KV[v]} 유니폼으로 예상했습니다. 중계 화면과 다르면 바꾸세요.`:sel==='custom'?'직접 고른 색입니다.':`${KV[sel]||''} 유니폼입니다.`;
+  $('.tk',d).hidden=epl;const q=$('.tk select',d);if(!epl){const h='<option value="">고르지 않음</option>'+Object.entries(KD.teams).map(([a,b])=>`<option value="${esc(a)}">${esc(b.name)}</option>`).join('');if(q.innerHTML.length<50)q.innerHTML=h;q.value=KD.teams[t.kitTeam]?t.kitTeam:''}else q.value='';
+  $('.pv',d).innerHTML=jx(n,10,124)+jx(KIT.plain(g),1,84);
+  $('.kv',d).innerHTML=`<button data-v="auto" aria-pressed="${sel==='auto'&&!!t.kit}"><span class="a">데이터에<br>맞춰</span>자동</button>`+Object.keys(KV).map(x=>`<button data-v="${x}" aria-pressed="${!!t.kit&&sel===x}" ${s[x]?'':'disabled'}>${s[x]?jx(s[x],'',44):'<span class="a">없음</span>'}${KV[x]}</button>`).join('');
+  $('.no',d).disabled=!t.kit;
+  if(document.activeElement!==$('.pt',d))$('.pt',d).value=n.pat||'';
+  $$('[data-k] input',d).forEach(x=>{const f=x.closest('label').dataset.k;if(f==='col2')x.closest('label').hidden=!n.pat;if(f==='gk'){if(t.kit?.gk)x.dataset.on=1;else delete x.dataset.on}if(document.activeElement!==x)x.value=(f==='gk'?g:n[f]||n.num).toLowerCase()});
+  $('.sv',d).value=kFrom[i];const u=KD.user?.[key]?.[kFrom[i]];$('.rs',d).hidden=!u;$('.rs',d).textContent=KD.teams[key]?'원래 유니폼으로':'저장한 것 지우기'})}
 // 설정 저장
 let psK='';const when=t=>{const d=new Date(t);return`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}. ${two(d.getHours())}:${two(d.getMinutes())}`};
 function renderSaved(){const L=S.presets||[],k=JSON.stringify(L);if(k===psK)return;psK=k;$('#psX').disabled=!L.length;

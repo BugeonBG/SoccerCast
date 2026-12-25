@@ -16,6 +16,7 @@ type TeamName struct {
 type Names struct {
 	Teams   map[string]TeamName `json:"teams"`
 	Players map[string]string   `json:"players"`
+	Kits    map[string]KitSet   `json:"kits,omitempty"` // 사용자가 고친 유니폼
 }
 
 func (n *Names) team(id int, orig string) TeamName {

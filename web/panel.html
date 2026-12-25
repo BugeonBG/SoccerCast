@@ -183,6 +183,7 @@ a{color:var(--lk)}
 <div class="tab" data-t="look" hidden><div class="hd"><h2>화면 꾸미기</h2></div>
  <section class="box"><h3 id="lookT"></h3><p class="hint" id="lookN"></p><div class="seg" id="lside" style="margin-top:10px"><button data-v="both">양 팀</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
   <div class="seg" id="steam" style="margin-top:10px"><button data-v="both">양쪽에 한 팀씩</button><button data-v="auto">두 팀 번갈아</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
+  <div class="seg" id="lsty" style="margin-top:10px"><button data-v="shirt">유니폼과 경기장</button><button data-v="band">사선 띠</button></div>
   <div class="opts" id="sopt"><label id="lRight"><input type="checkbox" id="oRight">오른쪽에 두기</label><label><input type="checkbox" id="oBug">점수판 함께 표시</label><label><input type="checkbox" id="oFlip">선수 좌우 뒤집기</label></div>
   <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div></section>
  <section class="box"><h3>알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
@@ -345,7 +346,7 @@ function render(){
  $$('#scene button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v.scene));
  $$('#lside button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v.lineup));
  $('#lside').style.display=v.scene==='lineup'?'':'none';
- $('#steam').style.display=v.scene==='side'?'':'none';$$('#steam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.sideTeam||'both')));$('#lRight').style.display=v.sideTeam==='both'?'none':'';
+ $('#lsty').style.display=v.scene==='side'||v.scene==='lineup'?'':'none';$$('#lsty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.style||'shirt')));$('#steam').style.display=v.scene==='side'?'':'none';$$('#steam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.sideTeam||'both')));$('#lRight').style.display=v.sideTeam==='both'?'none':'';
  $('#sopt').style.display=v.scene==='side'?'':'none';$('#lCam').style.display=v.scene==='board'?'':'none';$('#lLogo').style.display=v.scene==='side'||v.scene==='lineup'?'':'none';$('#oRight').checked=v.right;$('#oBug').checked=!v.hideBug;$('#oLogo').checked=!v.hideLogo;$('#oFlip').checked=v.flip;
  $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oMin').checked=v.clockMode==='min';
  $('#ck .st').textContent=ST[S.status]||'';
@@ -374,7 +375,7 @@ function render(){
 const setView=x=>cmd('view',{view:{...S.view,...x}});
 $$('#scene button').forEach(b=>b.onclick=()=>setView({scene:b.dataset.v}));
 $$('#lside button').forEach(b=>b.onclick=()=>setView({lineup:b.dataset.v}));
-$$('#steam button').forEach(b=>b.onclick=()=>setView({sideTeam:b.dataset.v}));$('#oRight').onchange=e=>setView({right:e.target.checked});$('#oBug').onchange=e=>setView({hideBug:!e.target.checked});$('#oLogo').onchange=e=>setView({hideLogo:!e.target.checked});$('#oFlip').onchange=e=>setView({flip:e.target.checked});
+$$('#lsty button').forEach(b=>b.onclick=()=>setView({style:b.dataset.v}));$$('#steam button').forEach(b=>b.onclick=()=>setView({sideTeam:b.dataset.v}));$('#oRight').onchange=e=>setView({right:e.target.checked});$('#oBug').onchange=e=>setView({hideBug:!e.target.checked});$('#oLogo').onchange=e=>setView({hideLogo:!e.target.checked});$('#oFlip').onchange=e=>setView({flip:e.target.checked});
 $('#oCam').onchange=e=>setView({cam:e.target.checked});$('#oAl').onchange=e=>setView({alerts:e.target.checked});$('#oMin').onchange=e=>setView({clockMode:e.target.checked?'min':'full'});
 
 // 라인업

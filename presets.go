@@ -20,7 +20,7 @@ const maxPresets = 30
 var hexColor = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
 
 func defaultView() View {
-	return View{Scene: "side", SideTeam: "both", Lineup: "both", Cam: true, ClockMode: "full", GoalFx: "cast", Alerts: true, GoalSec: 8, CardSec: 6}
+	return View{Scene: "side", SideTeam: "both", Lineup: "both", Cam: true, ClockMode: "full", GoalFx: "cast", Alerts: true, GoalSec: 8, CardSec: 6, Style: "shirt"}
 }
 
 // 잘못된 값은 기본값으로 바꾼다
@@ -35,6 +35,7 @@ func (v View) valid() View {
 	}
 	v.GoalSec, v.CardSec = min(max(v.GoalSec, 3), 20), min(max(v.CardSec, 3), 20)
 	pick(&v.GoalFx, "cast", "big", "small")
+	pick(&v.Style, "shirt", "band")
 	pick(&v.Scene, "side", "pred", "bug", "board", "lineup", "off")
 	pick(&v.Lineup, "both", "home", "away")
 	pick(&v.SideTeam, "both", "auto", "home", "away")

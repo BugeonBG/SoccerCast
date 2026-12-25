@@ -35,7 +35,7 @@ func (v View) valid() View {
 	}
 	v.GoalSec, v.CardSec = min(max(v.GoalSec, 3), 20), min(max(v.CardSec, 3), 20)
 	pick(&v.GoalFx, "cast", "big", "small")
-	pick(&v.Style, "shirt", "band")
+	pick(&v.Style, "shirt", "band", "list", "card", "chalk", "neon", "clear")
 	pick(&v.Scene, "side", "pred", "bug", "board", "lineup", "off")
 	pick(&v.Lineup, "both", "home", "away")
 	pick(&v.SideTeam, "both", "auto", "home", "away")

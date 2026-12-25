@@ -126,6 +126,7 @@ a{color:var(--lk)}
 #pl .out,#pl .lose{color:var(--mut);text-decoration:line-through}#pl .win,#pl .now{color:var(--ok);font-weight:700}
 #dcT{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spo{font-size:18px;font-weight:700;min-width:148px;min-height:36px;padding:4px 10px}.spo[aria-expanded=false]{background:#3A3D45;color:#fff;font-size:14px;font-weight:600}.spo[aria-expanded=false]:hover{background:#50545E}.spo[aria-expanded=true]{user-select:text}
 #fbT{display:block;width:100%;font:inherit;line-height:1.6;color:var(--fg);background:var(--in);border:1px solid var(--line);border-radius:6px;padding:12px 13px;resize:vertical;min-height:150px}textarea:focus-visible{outline:3px solid #2F62D9;outline-offset:2px}
+#lsty>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}#lsty button{background:none;padding:6px 4px;display:grid;gap:5px;justify-items:center;font-size:15px}#lsty button:hover{background:var(--p2)}#lsty svg{width:100%;max-width:92px;display:block}#lsty button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
 /* 패치노트 */
 .nt details{border-top:1px solid var(--line);padding:10px 0}.nt details:first-child{border-top:0;padding-top:0}.nt summary{cursor:pointer;font-weight:700;font-size:17px}.nt summary span,.nt h4 span{font-weight:500;font-size:14px;color:var(--mut);margin-left:10px}
 .nt h4{font-size:18px;font-weight:800;margin-top:18px}.nt h4:first-child{margin-top:0}
@@ -183,7 +184,7 @@ a{color:var(--lk)}
 <div class="tab" data-t="look" hidden><div class="hd"><h2>화면 꾸미기</h2></div>
  <section class="box"><h3 id="lookT"></h3><p class="hint" id="lookN"></p><div class="seg" id="lside" style="margin-top:10px"><button data-v="both">양 팀</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
   <div class="seg" id="steam" style="margin-top:10px"><button data-v="both">양쪽에 한 팀씩</button><button data-v="auto">두 팀 번갈아</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
-  <div class="seg" id="lsty" style="margin-top:10px"><button data-v="shirt">유니폼과 경기장</button><button data-v="band">사선 띠</button></div>
+  <div id="lsty"><p class="hint" style="margin:14px 0 8px">라인업 모양</p><div></div></div>
   <div class="opts" id="sopt"><label id="lRight"><input type="checkbox" id="oRight">오른쪽에 두기</label><label><input type="checkbox" id="oBug">점수판 함께 표시</label><label><input type="checkbox" id="oFlip">선수 좌우 뒤집기</label></div>
   <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div></section>
  <section class="box"><h3>알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
@@ -346,7 +347,7 @@ function render(){
  $$('#scene button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v.scene));
  $$('#lside button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v.lineup));
  $('#lside').style.display=v.scene==='lineup'?'':'none';
- $('#lsty').style.display=v.scene==='side'||v.scene==='lineup'?'':'none';$$('#lsty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.style||'shirt')));$('#steam').style.display=v.scene==='side'?'':'none';$$('#steam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.sideTeam||'both')));$('#lRight').style.display=v.sideTeam==='both'?'none':'';
+ $$('#lsty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.style||'shirt')));$('#steam').style.display=v.scene==='side'?'':'none';$$('#steam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.sideTeam||'both')));$('#lRight').style.display=v.sideTeam==='both'?'none':'';
  $('#sopt').style.display=v.scene==='side'?'':'none';$('#lCam').style.display=v.scene==='board'?'':'none';$('#lLogo').style.display=v.scene==='side'||v.scene==='lineup'?'':'none';$('#oRight').checked=v.right;$('#oBug').checked=!v.hideBug;$('#oLogo').checked=!v.hideLogo;$('#oFlip').checked=v.flip;
  $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oMin').checked=v.clockMode==='min';
  $('#ck .st').textContent=ST[S.status]||'';
@@ -375,6 +376,16 @@ function render(){
 const setView=x=>cmd('view',{view:{...S.view,...x}});
 $$('#scene button').forEach(b=>b.onclick=()=>setView({scene:b.dataset.v}));
 $$('#lside button').forEach(b=>b.onclick=()=>setView({lineup:b.dataset.v}));
+// 라인업 모양을 작은 그림으로 보여 준다
+{const P=[[45,15],[25,32],[45,32],[65,32],[33,48],[57,48],[18,64],[36,64],[54,64],[72,64],[45,80]],R='#D8202C',dot=(f)=>P.map(([x,y])=>f(x,y)).join(''),pitch=(c,o=.6)=>`<g fill="none" stroke="${c}" stroke-opacity="${o}"><path d="M8 40H82M28 6V14H62V6M28 90V78H62V90"/><circle cx="45" cy="40" r="11"/></g>`,wrap=(q,b='')=>`<svg viewBox="0 0 90 96" aria-hidden="true">${b}${q}</svg>`;
+ const T=[['shirt','유니폼',wrap(pitch('#fff')+dot((x,y)=>`<path d="M${x-4} ${y-5}h8l5 3-2 5-3-1v6h-8v-6l-3 1-2-5z" fill="${R}" stroke="#fff" stroke-width=".8"/>`),'<path d="M12 6H78L86 90H4Z" fill="#35121A"/>')],
+  ['list','명단',wrap([...Array(8)].map((_,i)=>`<rect x="8" y="${9+i*10}" width="12" height="8" fill="${R}"/><rect x="21" y="${9+i*10}" width="61" height="8" fill="#fff" opacity=".13"/><rect x="25" y="${12+i*10}" width="${[24,34,28,20,36,26,30,22][i]}" height="2.500" fill="#fff"/>`).join(''),'<rect x="4" y="5" width="82" height="86" fill="#35121A"/>')],
+  ['card','선수 카드',wrap(dot((x,y)=>`<rect x="${x-7}" y="${y-7}" width="14" height="10" fill="#fff"/><rect x="${x-7}" y="${y+3}" width="14" height="4" fill="#1A2036"/><rect x="${x-2}" y="${y-5}" width="4" height="6" fill="${R}"/>`),`<rect x="4" y="5" width="82" height="86" fill="${R}"/>`)],
+  ['chalk','전술판',wrap(pitch('#EDEBDF')+dot((x,y)=>`<circle cx="${x}" cy="${y}" r="5.500" fill="none" stroke="#F2A0A4" stroke-width="1.600"/>`),'<rect x="4" y="5" width="82" height="86" fill="#26463C" stroke="#8A6440" stroke-width="3"/>')],
+  ['neon','네온',wrap(pitch('#FF5A66')+dot((x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#FF5A66" opacity=".22"/><circle cx="${x}" cy="${y}" r="5" fill="#0A0B14" stroke="#FF5A66" stroke-width="1.600"/>`),'<rect x="4" y="5" width="82" height="86" fill="#0A0B14"/>')],
+  ['clear','투명',wrap(dot((x,y)=>`<circle cx="${x}" cy="${y-1}" r="5" fill="${R}" stroke="#fff" stroke-width="1.300"/><rect x="${x-7}" y="${y+4.500}" width="14" height="3.500" rx="1" fill="#1A2036"/>`),'<rect x="4" y="5" width="82" height="86" fill="none" stroke="#9C8F78" stroke-dasharray="4 4"/>')],
+  ['band','사선 띠',wrap(dot((x,y)=>{const X=x*.72+22-y*.13;return`<rect x="${X-2}" y="${y-4}" width="4" height="5" fill="#fff"/><rect x="${X-5}" y="${y+3}" width="10" height="2" fill="#fff"/>`}),`<path d="M20 5H86L72 91H6Z" fill="${R}"/>`)]];
+ $('#lsty div').innerHTML=T.map(([k,n,g])=>`<button data-v="${k}">${g}<span>${n}</span></button>`).join('')}
 $$('#lsty button').forEach(b=>b.onclick=()=>setView({style:b.dataset.v}));$$('#steam button').forEach(b=>b.onclick=()=>setView({sideTeam:b.dataset.v}));$('#oRight').onchange=e=>setView({right:e.target.checked});$('#oBug').onchange=e=>setView({hideBug:!e.target.checked});$('#oLogo').onchange=e=>setView({hideLogo:!e.target.checked});$('#oFlip').onchange=e=>setView({flip:e.target.checked});
 $('#oCam').onchange=e=>setView({cam:e.target.checked});$('#oAl').onchange=e=>setView({alerts:e.target.checked});$('#oMin').onchange=e=>setView({clockMode:e.target.checked?'min':'full'});
 

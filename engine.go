@@ -101,7 +101,7 @@ type View struct {
 	GoalFx    string `json:"goalFx"`    // 골 연출: cast(중계 느낌), big(화면 전체), small(아래 띠만)
 	Flip      bool   `json:"flip"`      // 선수 좌우 뒤집기
 	SideTeam  string `json:"sideTeam"`  // 옆 라인업에 보일 팀: auto(번갈아), home, away, both
-	Style     string `json:"style"`     // 라인업 모양: shirt(유니폼과 경기장), band(사선 띠)
+	Style     string `json:"style"`     // 라인업 모양: shirt(유니폼), list(명단), card(선수 카드), chalk(전술판), neon(네온), clear(투명), band(사선 띠)
 	// 색. 비어 있으면 기본색
 	Bg     string `json:"bg"`     // 프로그램 배경
 	Accent string `json:"accent"` // 프로그램의 고른 메뉴와 주요 버튼

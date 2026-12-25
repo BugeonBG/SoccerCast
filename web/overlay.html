@@ -131,6 +131,41 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .sp.k .p .nm{font-weight:800;line-height:1.2;margin-top:3px;text-shadow:0 2px 3px rgba(0,0,0,.75),0 0 4px rgba(0,0,0,.6)}
 .sp .p .bd .ball,.pl .bd .ball{width:28px;height:28px}.pl .bd .balls{display:flex;gap:2px}.big-l .pl .bd .ball{width:38px;height:38px}
 .pl .jr{--j:92px;position:absolute;left:-46px;top:-58px}.pl .jr+.n{top:32px}.big-l .pl .jr{--j:126px;left:-63px;top:-78px}
+/* 라인업 모양: 명단, 선수 카드, 전술판, 네온, 투명 */
+.sp.k .p.off .tk,.sp.k .p.off .rw>.num,.sp.k .p.off .rw>.nm{opacity:.4}.pl.off .jr .tk,.pl.off .jr .num,.pl.off .jr .shirt{opacity:.45}
+.tk{position:absolute;left:50%;top:50%;width:calc(var(--j)*.86);height:calc(var(--j)*.86);transform:translate(-50%,-50%);border-radius:50%}
+/* 명단 */
+.sp.k.s-list .p{width:100%;padding:0 20px}
+.rw{display:flex;align-items:center;gap:16px;height:var(--rh);background:rgba(255,255,255,.07);padding-right:14px}
+.rw .num{width:74px;height:100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--rh)*.7);background:var(--jc);color:var(--jt);flex:none}
+.sp.k.s-list .p .nm{margin:0 auto 0 0;text-shadow:none;font-weight:700}
+.rw .ball{width:32px;height:32px;filter:none}.rw .balls{display:flex;gap:3px;align-items:center}.rw .balls b{font-weight:800;font-size:22px;margin-left:3px}
+.rw .cardi{width:21px;height:30px;flex:none}.rw .in{background:#167A44;color:#fff;font-weight:800;font-size:18px;line-height:28px;padding:0 9px;border-radius:4px;flex:none}
+/* 선수 카드 */
+.s-card .p .nm{display:none}
+.cdk{position:relative;width:var(--cw);height:var(--ch);margin:0 auto;background:#fff;box-shadow:0 5px 10px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:visible}
+.cdk .num{flex:1;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ch)*.56);line-height:1;color:var(--nc);background:linear-gradient(135deg,#fff 60%,var(--nt) 60.500%)}
+.sp.k.s-card .p .cdk .nm{display:flex;align-items:center;justify-content:center;height:calc(var(--ch)*.31);margin:0;background:#1A2036;color:#fff;text-shadow:none;font-weight:700;line-height:1}
+.sp.k .p.off .cdk .num,.sp.k.s-card .p.off .cdk .nm{opacity:.45}.sp.k .p.off .cdk{background:rgba(255,255,255,.35)}
+.cdk .cardi{position:absolute;left:-5px;top:-7px;width:21px;height:30px;transform:rotate(-8deg)}.cdk .in{position:absolute;left:0;top:0;background:#167A44;color:#fff;font:800 17px/24px Pret;padding:0 7px}
+.cdk .bl{position:absolute;right:-9px;top:-9px;display:flex;flex-direction:row-reverse}.cdk .ball{width:34px;height:34px}.cdk .ball+.ball{margin-right:-9px}.cdk .bl b{font:800 20px/30px Pret;background:#fff;color:#1A2036;border-radius:20px;padding:0 8px}
+.jr.s-card .tk{border-radius:0;background:#fff;box-shadow:0 5px 10px rgba(0,0,0,.35);border-top:calc(var(--j)*.1) solid var(--jc)}.jr.s-card .num{color:var(--nc);top:55%}
+/* 전술판 */
+.sp.k.s-chalk .kh{background:none;color:#F3F1E7;height:112px}.sp.k.s-chalk .kh:before{background:none;left:20px;right:20px;bottom:2px;height:4px;border-radius:4px;background:var(--ck);opacity:.85;transform:rotate(-.4deg)}
+.jr.s-chalk .tk{border-radius:0;width:calc(var(--j)*.96);height:calc(var(--j)*.96);overflow:visible}.jr.s-chalk .num{color:#F6F4EA;font-size:calc(var(--j)*.44)}
+.sp.k.s-chalk .p .nm{color:#F3F1E7;text-shadow:none;font-weight:700}
+#lineup .pitch.s-chalk{background:#26463C}#lineup .pitch.s-chalk .n{background:none;color:#F3F1E7}
+/* 네온 */
+.sp.k.s-neon .kh{background:rgba(7,8,15,.94);color:#fff}.sp.k.s-neon .kh:before{height:4px;background:var(--gl);box-shadow:0 0 16px 3px var(--gl)}
+.jr.s-neon .tk{background:rgba(7,8,15,.85);border:calc(var(--j)*.045) solid var(--gl);box-shadow:0 0 calc(var(--j)*.2) var(--gl),inset 0 0 calc(var(--j)*.16) var(--gl)}.jr.s-neon .num{color:#fff;text-shadow:0 0 calc(var(--j)*.13) var(--gl)}
+.sp.k.s-neon .p .nm{text-shadow:0 0 10px var(--gl),0 2px 3px #000}
+#lineup .pitch.s-neon{background:#090A12}#lineup .pitch.s-neon .n{background:rgba(7,8,15,.8);color:#fff}
+/* 투명 */
+.sp.k.s-clear .kh{background:none;color:#fff;padding:0 6px;text-shadow:0 0 5px #000,0 2px 5px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.6)}.sp.k.s-clear .kh:before{left:6px;right:6px;height:6px;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.sp.k.s-clear .kh img{filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))}
+.jr.s-clear .tk{background:var(--jc);border:calc(var(--j)*.045) solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.sp.k.s-clear .p .nm{background:rgba(16,19,32,.82);text-shadow:none;padding:1px 9px 2px;border-radius:5px;margin-top:-2px;position:relative;font-weight:700}
+.jr.s-chalk .bl,.jr.s-neon .bl,.jr.s-clear .bl{right:calc(var(--j)*-.06);bottom:calc(var(--j)*.06)}.jr.s-clear .num,.jr.s-neon .num{top:50%}
 /* 승부 예측 */
 #pred .sp{--c:var(--dk);--ct:var(--dkt)}
 #pred .ln{position:absolute;white-space:pre;color:var(--dkt);font-weight:700;font-size:30px;line-height:42px;height:42px;overflow:hidden}
@@ -334,14 +369,21 @@ const keeper=i=>{const c=S.teams.map(t=>t.color);return['#4E9F3D','#E8A317','#2A
 function shirt(c){const lt=txt(c)===ink,sl=lt?mixc(c,'#1A2036',.1):'#F4F4F6',cf=lt?'#1A2036':mixc(c,'#000000',.12),co=lt?'#1A2036':'#F4F4F6',R='<path d="M69 9L91 24Q97 29 95 37L90 49Q82 52 74 45L72 40Z" ';
  const half=f=>`${R}fill="${sl}"/><path d="M95.5 35L90 49Q82 52 74 45L75.4 40.5Q84 45.5 89.6 43.4L93.4 33.6Z" fill="${cf}"/><path d="M74 45L72 40L70 20Q78 28 74 45Z" fill="#000" opacity=".12"/>`;
  return`<svg class="shirt" viewBox="0 0 100 92"><g>${half()}</g><g transform="matrix(-1 0 0 1 100 0)">${half()}</g><path d="M33 6Q50 17 67 6L76 11Q73 45 76 84Q50 91 24 84Q27 45 24 11Z" fill="${c}"/><path d="M76 11Q73 45 76 84Q70 86.500 63 87.500Q68 50 64 9L67 6Z" fill="#000" opacity=".13"/><path d="M24 11Q27 45 24 84L30 85.700Q32 45 29.500 8Z" fill="#fff" opacity=".1"/><path d="M33 6Q50 17 67 6L64 4.500Q50 9 36 4.500Z" fill="${mixc(c,'#000000',.45)}"/><path d="M33 6Q50 17.500 67 6" fill="none" stroke="${co}" stroke-width="3.400"/></svg>`}
-function jr(i,p,k){const c=p.row===1?keeper(i):S.teams[i].color;return`<div class="jr" style="--jt:${txt(c)}">${shirt(c)}<div class="num">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div>`}
+// 어두운 색은 빛나 보이게, 밝은 바탕에서는 읽히게 맞춘다
+const lumi=c=>{const f=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return(f[0]*.299+f[1]*.587+f[2]*.114)/255};
+const glow=c=>{let k=0;while(lumi(mixc(c,'#FFFFFF',k))<.46&&k<.7)k+=.05;return mixc(c,'#FFFFFF',k)},onWhite=c=>{let k=0;while(lumi(mixc(c,'#10131F',k))>.5&&k<.9)k+=.05;return mixc(c,'#10131F',k)};
+// 분필로 그린 원. 선수마다 조금씩 다르게 어긋난다
+function chalkO(c,n,gk){const a=(n*37)%360,o=(n%5)-2;return`<svg class="tk" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-linecap="round" transform="rotate(${a} 50 50)"><path d="M50 ${9+o}C76 8 92 27 91 50S74 92 50 91 8 74 9 49 25 ${10-o} 56 7" stroke-width="5"/><path d="M47 13C72 11 88 29 88 52S70 89 47 88" stroke-width="2.200" opacity=".6"/>${gk?'<circle cx="50" cy="50" r="33" stroke-width="2.600" stroke-dasharray="9 7"/>':''}</g></svg>`}
+const STY=()=>S.view.style||'shirt';
+function jr(i,p,k){const st=STY(),gk=p.row===1,c=gk?keeper(i):S.teams[i].color,art=st==='shirt'?shirt(c):st==='chalk'?chalkO(mixc(S.teams[i].color,'#FFFFFF',lumi(S.teams[i].color)<.25?.62:.45),(p.num||1)+i*3,gk):'<div class="tk"></div>';
+ return`<div class="jr s-${st}" style="--jt:${txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div>`}
 let jersey=true;
 function lineup(){
- jersey=S.view.style!=='band';
+ jersey=STY()!=='band'&&STY()!=='list';
  const el=$('#lineup'),which=S.view.lineup,one=which!=='both',sides=which==='home'?[0]:which==='away'?[1]:[0,1];
  const W=1920,HH=824;let h='';
  const L='stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none"';
- h+=`<div class="pitch"><svg viewBox="0 0 ${W} ${HH}"><g ${L}><rect x="26" y="22" width="${W-52}" height="${HH-44}"/><path d="M${W/2} 22V${HH-22}"/><circle cx="${W/2}" cy="${HH/2}" r="112"/><rect x="26" y="${HH/2-215}" width="230" height="430"/><rect x="${W-256}" y="${HH/2-215}" width="230" height="430"/><rect x="26" y="${HH/2-100}" width="86" height="200"/><rect x="${W-112}" y="${HH/2-100}" width="86" height="200"/></g></svg>`;
+ h+=`<div class="pitch s-${STY()}"><svg viewBox="0 0 ${W} ${HH}"><g ${L}><rect x="26" y="22" width="${W-52}" height="${HH-44}"/><path d="M${W/2} 22V${HH-22}"/><circle cx="${W/2}" cy="${HH/2}" r="112"/><rect x="26" y="${HH/2-215}" width="230" height="430"/><rect x="${W-256}" y="${HH/2-215}" width="230" height="430"/><rect x="26" y="${HH/2-100}" width="86" height="200"/><rect x="${W-112}" y="${HH/2-100}" width="86" height="200"/></g></svg>`;
  let foot='',head='',any=false;
  for(const i of sides){
   const c=i?'a':'h',t=S.teams[i],cur=current(i);if(cur.xi.length)any=true;
@@ -387,6 +429,30 @@ function sideShirt(i,W){
   h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${Math.min(slot-6,170,2*Math.min(.5+(f-.5)*sp,.5-(f-.5)*sp)*w(q)+10)}" style="left:${x}px;top:${118+y}px;--j:${j}px;--s:28px">${jr(i,p,k)}<div class="nm">${esc(p.name)}</div></div>`}
  if(!cur.xi.length)h+=`<div class="no0" style="left:${W/2}px;top:${118+H*.41}px;color:#fff">라인업 발표 전</div>`;
  return h}
+const khead=(t,extra='')=>{const lg=logo(t);return`<div class="kh" style="--tc:${t.color};${extra}">${lg?`<img src="${esc(lg)}" alt="">`:''}<div class="t">${esc(t.name)}</div>${t.formation?`<div class="f">${esc(t.formation)}</div>`:''}</div>`};
+const NOXI=(W,y)=>`<div class="no0" style="left:${W/2}px;top:${y}px;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.7)">라인업 발표 전</div>`;
+// 명단: 골키퍼부터 한 줄에 한 명씩. 수비, 미드필드, 공격 사이를 띄운다
+function sideList(i,W){const t=S.teams[i],cur=current(i),H=682,L=[...cur.xi].sort((a,b)=>a.row-b.row||(S.view.flip?b.col-a.col:a.col-b.col)),g=new Set(L.map(p=>p.row)).size-1,u=(H-28-g*10)/Math.max(11,L.length),blk=lumi(t.color)<.2;
+ let h=khead(t)+`<div style="position:absolute;left:0;right:0;top:108px;height:${H}px;background:${blk?'#30343F':mixc(t.color,'#0D0D12',.78)};opacity:.96"></div>`,y=108+14,last=0;
+ for(const p of L){if(last&&p.row!==last)y+=10;last=p.row;const k=cur.mark[p.id]||{},c=p.row===1?keeper(i):t.color;
+  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-l" data-w="${W-40-74-30-(k.g?Math.min(k.g,3)*35+(k.g>3?22:0)+16:0)-(k.y||k.r?37:0)-(k.in?56:0)}" style="left:${W/2}px;top:${y+u/2}px;--rh:${u-6}px;--s:30px;--jc:${c};--jt:${txt(c)}"><div class="rw"><div class="num">${p.num||''}</div><div class="nm">${esc(p.name)}</div>${k.in?'<span class="in">IN</span>':''}${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?`<div class="balls">${balls(k.g)}</div>`:''}</div></div>`;y+=u}
+ return h+(L.length?'':NOXI(W,108+H*.45))}
+// 선수 카드, 전술판, 네온, 투명: 위에서 내려다본 경기장 위의 포메이션
+function sideFlat(i,W,st){const v=S.view,t=S.teams[i],cur=current(i),H=766,Y0=st==='chalk'?112:st==='card'?108:114,n=Math.max(0,...cur.xi.map(p=>p.row))||5,cnt={},gl=glow(t.color),ck=mixc(t.color,'#FFFFFF',lumi(t.color)<.25?.62:.45),m=st==='clear'?0:st==='chalk'?20:14;
+ cur.xi.forEach(p=>cnt[p.row]=Math.max(cnt[p.row]||0,p.col));
+ let h='';const x0=m,x1=W-m,y0=m*.7,y1=H-m,X=u=>(x0+(x1-x0)*u).toFixed(1),Y=q=>(y0+(y1-y0)*q).toFixed(1),lines=`<path d="M${X(0)} ${Y(0)}H${X(1)}V${Y(1)}H${X(0)}Z M${X(0)} ${Y(.42)}H${X(1)}"/><circle cx="${X(.5)}" cy="${Y(.42)}" r="${W*.15}"/><path d="M${X(.2)} ${Y(0)}V${Y(.14)}H${X(.8)}V${Y(0)}M${X(.36)} ${Y(0)}V${Y(.055)}H${X(.64)}V${Y(0)}M${X(.2)} ${Y(1)}V${Y(.8)}H${X(.8)}V${Y(1)}M${X(.36)} ${Y(1)}V${Y(.92)}H${X(.64)}V${Y(1)}"/>`;
+ const svg=(q,y=Y0,hh=H)=>`<svg style="position:absolute;left:0;top:${y}px;overflow:visible" width="${W}" height="${hh}" viewBox="0 0 ${W} ${hh}">${q}</svg>`;
+ if(st==='chalk')h+=`<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 35% 30%,#305548,#22403700 70%),#213C33;border:9px solid #8A6440;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 50px rgba(0,0,0,.35)"></div>`+khead(t,`--ck:${ck}`)+svg(`<filter id="cw${i}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="${4+i}"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><g fill="none" stroke="#EDEBDF" stroke-opacity=".5" stroke-width="3" filter="url(#cw${i})">${lines}</g>`);
+ if(st==='neon')h+=khead(t,`--gl:${gl}`)+`<div style="position:absolute;left:0;right:0;top:108px;height:776px;background:rgba(7,8,15,.9)"></div>`+svg(`<g fill="none" stroke="${gl}" stroke-width="2.500" stroke-opacity=".55" style="filter:drop-shadow(0 0 5px ${gl})">${lines}</g>`);
+ if(st==='card')h+=khead(t)+`<div style="position:absolute;left:0;right:0;top:108px;height:776px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 60px,rgba(0,0,0,.06) 60px 120px),${mixc(t.color,'#10131F',lumi(t.color)>.6?.3:.12)}"></div>`;
+ if(st==='clear')h+=khead(t);
+ const rh=(H-14)/n;
+ for(const p of cur.xi){const c=cnt[p.row],q=(n-p.row+.5)/n,sp={1:1,2:.62,3:.96}[c]||1;let f=(p.col-.5)/c;if(v.flip)f=1-f;
+  const IW=W-(st==='chalk'?28:12),x=W/2+(f-.5)*sp*IW,y=Y0+7+q*(H-14),slot=IW*sp/c,k=cur.mark[p.id]||{},gk=p.row===1,col=gk?keeper(i):t.color,j=Math.min(W>500?106:92,rh*.64,slot*.9),head=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}"`;
+  if(st==='card'){const cw=Math.min(slot-9,W>500?132:122),ch=Math.min(rh-14,cw*1.06);h+=`${head} data-w="${cw-10}" style="left:${x}px;top:${y}px;--cw:${cw}px;--ch:${ch}px;--s:26px;--nc:${onWhite(col)};--nt:${mixc(col,'#FFFFFF',.72)}"><div class="cdk"><div class="num">${p.num||''}</div><div class="nm"><span>${esc(p.name)}</span></div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div></div>`}
+  else h+=`${head} data-w="${Math.min(slot-(st==='clear'?4:6),180)}" style="left:${x}px;top:${y}px;--j:${j}px;--s:28px;--gl:${gl}">${jr(i,p,k)}<div class="nm">${esc(p.name)}</div></div>`}
+ return h+(cur.xi.length?'':NOXI(W,Y0+H*.42))}
+const sideAny=(i,W)=>{const st=STY();return st==='shirt'?sideShirt(i,W):st==='list'?sideList(i,W):sideFlat(i,W,st)};
 function sideHTML(i,W){
  const v=S.view,t=S.teams[i],lg=logo(t),big=S.teams.some(logo),HD=big?230:128,cur=current(i),off=Math.round(SL*PH),rows=Math.max(0,...cur.xi.map(p=>p.row)),n=rows||5,rh=(PH-HD)/n,cnt={};
  cur.xi.forEach(p=>cnt[p.row]=Math.max(cnt[p.row]||0,p.col));
@@ -403,13 +469,13 @@ function sideHTML(i,W){
 function side(){
  const el=$('#side'),v=S.view,both=(v.sideTeam||'both')==='both',K=v.style!=='band',W=K?both?478:560:both?430:520,full=K?W:W+Math.round(SL*PH);
  S.teams.forEach(t=>{t._light=txt(t.color)===ink;t._dark=parseInt(t.color.slice(1,3),16)+parseInt(t.color.slice(3,5),16)+parseInt(t.color.slice(5),16)<150});
- const html=[0,1].map(i=>{const right=both?i===1:v.right;return `<div class="sp${K?' k':''} ${i?'a':'h'} out" style="${right?`left:${1920-28-full}px`:'left:28px'};width:${full}px">${K?sideShirt(i,W):sideHTML(i,W)}</div>`}).join('');
+ const html=[0,1].map(i=>{const right=both?i===1:v.right;return `<div class="sp${K?' k s-'+STY():''} ${i?'a':'h'} out" style="${right?`left:${1920-28-full}px`:'left:28px'};width:${full}px">${K?sideAny(i,W):sideHTML(i,W)}</div>`}).join('');
  if(el._h!==html){el._h=html;const was=[...el.querySelectorAll('.sp')].map(x=>!x.classList.contains('out'));el.innerHTML=html;
   el.querySelectorAll('.sp').forEach((d,i)=>{d.style.transition='none';d.classList.toggle('out',!was[i]);d.offsetWidth;d.style.transition=''});
   el.querySelectorAll('.hd').forEach(d=>{const t=$('.t',d);let s=d.classList.contains('lg')?48:56;t.style.fontSize=s+'px';while(t.scrollWidth>d.clientWidth+1&&s>26){s-=2;t.style.fontSize=s+'px'}});
-  el.querySelectorAll('.kh').forEach(d=>{const t=$('.t',d);let s=46;const l=d.lastElementChild;while(l.offsetLeft+l.offsetWidth>d.clientWidth-20&&s>22){s-=2;t.style.fontSize=s+'px'}});
+  el.querySelectorAll('.kh').forEach(d=>{const t=$('.t',d);let s=46;const l=d.lastElementChild;while(l.offsetLeft+l.offsetWidth>d.clientWidth-Math.min(20,parseFloat(getComputedStyle(d).paddingRight))+1&&s>22){s-=2;t.style.fontSize=s+'px'}});
   const g={};el.querySelectorAll('.p').forEach(d=>(g[d.dataset.r]??=[]).push(d)); // 한 줄은 같은 크기로
-  for(const a of Object.values(g)){let s=30;for(const d of a){const w=$('.nm',d).offsetWidth;if(w>+d.dataset.w)s=Math.min(s,Math.max(16,Math.floor(30*d.dataset.w/w)))}a.forEach(d=>d.style.setProperty('--s',s+'px'))}}
+  for(const a of Object.values(g)){const s0=parseFloat(a[0].style.getPropertyValue('--s'))||30;let s=s0;for(const d of a){const w=($('.nm>span',d)||$('.nm',d)).offsetWidth;if(w>+d.dataset.w)s=Math.min(s,Math.max(16,Math.floor(s0*d.dataset.w/w)))}a.forEach(d=>d.style.setProperty('--s',s+'px'))}}
  turn()}
 function turn(){ // 어느 팀을 보일지. 골이나 카드가 나온 팀을 먼저 보여준다
  if(!S||S.view.scene!=='side')return;const m=S.view.sideTeam||'both',now=Date.now()+skew;

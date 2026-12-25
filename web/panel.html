@@ -123,6 +123,11 @@ a{color:var(--lk)}
 #pl div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0}
 #pl div:last-child{border:0}#pl span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pl .out,#pl .lose{color:var(--mut);text-decoration:line-through}#pl .win,#pl .now{color:var(--ok);font-weight:700}
+/* 패치노트 */
+.nt details{border-top:1px solid var(--line);padding:10px 0}.nt details:first-child{border-top:0;padding-top:0}.nt summary{cursor:pointer;font-weight:700;font-size:17px}.nt summary span,.nt h4 span{font-weight:500;font-size:14px;color:var(--mut);margin-left:10px}
+.nt h4{font-size:18px;font-weight:800;margin-top:18px}.nt h4:first-child{margin-top:0}
+.nt ul{list-style:none;padding:0;margin:10px 0 4px;display:grid;gap:9px}.nt li{display:grid;grid-template-columns:50px 1fr;gap:12px;align-items:start}
+.nt li b{font-size:14px;line-height:24px;text-align:center;border-radius:5px;background:var(--p2);color:var(--fg)}.nt li b.n{background:var(--ink);color:var(--inkt)}
 /* 색상, 설정 저장 */
 #sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 #sw button{background:none;padding:6px;display:grid;gap:6px;justify-items:center;font-size:15px}#sw button:hover{background:var(--p2)}
@@ -207,7 +212,8 @@ a{color:var(--lk)}
  <p class="hint" style="margin:6px 0 16px">무료 요금제는 하루 100번까지 조회할 수 있어 자동을 권합니다.</p>
 </section>
  <section class="box"><h3>프로그램</h3><p id="verT"></p><div class="opts" id="upO"><label><input type="checkbox" id="oUp">켤 때 새 버전이 있으면 자동으로 업데이트</label></div>
- <div class="row" style="margin-top:14px"><button onclick="quit()">프로그램 끝내기</button></div></section></div>
+ <div class="row" style="margin-top:14px"><button onclick="quit()">프로그램 끝내기</button></div></section>
+ <section class="box"><h3>패치노트</h3><div id="ntL" class="nt"></div></section></div>
 </div>
 <aside><h3>방송에 나가는 화면</h3><div id="pv"><iframe src="overlay?preview" title="방송 화면 미리보기" tabindex="-1"></iframe></div>
  <h3>화면 바꾸기</h3><div class="seg" id="scene"><button data-v="side">옆 라인업</button><button data-v="pred">승부 예측</button><button data-v="board">중계 보드</button><button data-v="bug">점수판만</button><button data-v="lineup">전체 라인업</button><button data-v="off">모두 숨기기</button></div></aside>
@@ -223,6 +229,8 @@ a{color:var(--lk)}
   <div id="haveKey"><div class="row"><input type="date" id="fd" style="width:170px" aria-label="경기 날짜"><input id="fq" placeholder="팀이나 리그 이름으로 찾기" style="flex:1;min-width:180px" aria-label="경기 찾기"><button onclick="loadFx(1)">새로 불러오기</button></div>
    <label class="row" style="margin-top:10px"><input type="checkbox" id="fa">작은 리그까지 모두 보기</label><div id="fx"></div></div>
  </div></dialog>
+
+<dialog id="dNote"><h3 id="ntT">새 버전에서 바뀐 점</h3><div id="ntB" class="nt"></div><div class="foot"><button id="ntA">지난 패치노트</button><button class="pri" id="ntO">확인</button></div></dialog>
 
 <dialog id="dEv"><button class="x txt" onclick="shut(this)">닫기</button><h3 id="evT"></h3><div id="evB"></div></dialog>
 
@@ -525,6 +533,15 @@ async function saveKey(e,id){e.preventDefault();const k=$('#'+id).value;if(!k.tr
 function openSetText(){$('#kS').textContent=S.feed.hasKey?'API-Football 키가 저장되어 있습니다':'API-Football 키가 없습니다'}
 function fillSet(){openSetText();const put=(q,v)=>{const e=$(q);if(document.activeElement!==e&&e.value!==String(v))e.value=v};put('#iv',S.feed.speed);put('#gS',S.view.goalSec);put('#cS',S.view.cardSec);put('#gB',S.view.goalFx||'cast');put('#lgN',S.league)}
 // 설정은 바꾸는 즉시 저장한다
+// 패치노트. 업데이트한 뒤 처음 켰을 때 한 번만 띄운다
+const vn=v=>v.split('.').reduce((a,x)=>a*1000+ +x,0),nItems=n=>`<ul>${n.items.map(i=>`<li><b class="${i.kind==='추가'?'n':''}">${esc(i.kind)}</b><span>${esc(i.text)}</span></li>`).join('')}</ul>`,nDate=d=>d.split('-').map(Number).join('. ')+'.';
+async function notes(){let L;try{L=await api('api/notes')}catch{return}
+ $('#ntL').innerHTML=L.map((n,i)=>`<details${i?'':' open'}><summary>${esc(n.ver)}<span>${nDate(n.date)}</span></summary>${nItems(n)}</details>`).join('');
+ if(!/^\d+\.\d+\.\d+$/.test(S.ver)||S.seenVer===S.ver)return;
+ const now=vn(S.ver),old=S.seenVer?vn(S.seenVer):0,N=L.filter(n=>vn(n.ver)<=now&&(old?vn(n.ver)>old:n.ver===S.ver));if(!N.length)return cmd('notesSeen');
+ $('#ntB').innerHTML=N.map(n=>`<h4>${esc(n.ver)}<span>${nDate(n.date)}</span></h4>${nItems(n)}`).join('');dlg('dNote');$('#ntO').focus()}
+$('#dNote').onclose=()=>cmd('notesSeen');$('#ntO').onclick=()=>$('#dNote').close();
+$('#ntA').onclick=()=>{$('#dNote').close();if($('#dPick').open)$('#dPick').close();nav('set');$('#ntL').scrollIntoView({block:'center'})};
 // 색상
 $('#sw').innerHTML=SW.map(([n,c])=>`<button data-v="${c}"><i style="background:${c||DEF.bg}"></i>${n}</button>`).join('');
 $$('#sw button').forEach(b=>b.onclick=()=>setView({bg:b.dataset.v}));
@@ -564,6 +581,6 @@ const es=new EventSource('stream?panel=1');
 es.addEventListener('bye',()=>{leaving=1;if(S?.own)window.close()});
 let ver='',upK='';$('#oUp').onchange=e=>cmd('autoUpdate',{n:e.target.checked?1:0});
 es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver){leaving=1;if(trk)disconnect();luDirty=false;return location.reload()}ver=S.ver;$('#verT').textContent='버전 '+ver;$('#oUp').checked=S.autoUpdate;$('#upO').style.display=S.canUpdate?'':'none';{const U=S.update,k=U.state+U.ver;if(k!==upK){upK=k;if(U.state==='done')toast(`새 버전(${U.ver})으로 업데이트했습니다`);if(U.state==='fail')toast(`새 버전(${U.ver})이 있지만 업데이트하지 못했습니다. ${U.msg}`,1)}}document.title=S.test?'SoccerCast Test 조작판':'SoccerCast 조작판';
- skew=S.now-Date.now();$('#dead').style.display='none';render();if(first){first=false;let t='';try{t=sessionStorage.tab}catch{}nav(t||(S.test?'test':'game'));if(!dirty())openPick()}});
+ skew=S.now-Date.now();$('#dead').style.display='none';render();if(first){first=false;let t='';try{t=sessionStorage.tab}catch{}nav(t||(S.test?'test':'game'));if(!dirty())openPick();notes()}});
 es.onerror=()=>$('#dead').style.display='block';
 </script></body></html>

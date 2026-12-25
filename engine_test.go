@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -609,5 +611,36 @@ func TestPresets(t *testing.T) {
 	do(Cmd{Cmd: "presetDel", S: "평소"}, true)
 	if len(a.Presets) != 1 || a.Presets[0].Name != "두 번째" {
 		t.Fatal(a.Presets)
+	}
+}
+
+// 배포할 버전의 패치노트를 빠뜨리지 않는다
+func TestNotes(t *testing.T) {
+	b, _ := os.ReadFile("VERSION")
+	n := patchNotes()
+	if len(n) == 0 || n[0].Ver != strings.TrimSpace(string(b)) {
+		t.Fatal("web/notes.txt 맨 위에 VERSION 의 내용을 적으세요")
+	}
+	for i, x := range n {
+		if len(x.Items) == 0 || i > 0 && !newer(n[i-1].Ver, x.Ver) {
+			t.Fatal("패치노트 순서나 내용", x)
+		}
+		for _, it := range x.Items {
+			if it.Kind != "추가" && it.Kind != "개선" && it.Kind != "수정" {
+				t.Fatal(it)
+			}
+		}
+	}
+	dir := t.TempDir()
+	if a := newApp(dir, ""); a.Cfg.SeenVer != version {
+		t.Fatal("처음 설치")
+	}
+	os.WriteFile(filepath.Join(dir, "config.json"), []byte(`{"key":"k"}`), 0o600)
+	a := newApp(dir, "")
+	if a.Cfg.SeenVer != "" {
+		t.Fatal("쓰던 사람")
+	}
+	if a.run(Cmd{Cmd: "notesSeen"}) != nil || newApp(dir, "").Cfg.SeenVer != version || newApp(dir, "").Cfg.Key != "k" {
+		t.Fatal("확인")
 	}
 }

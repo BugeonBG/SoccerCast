@@ -36,5 +36,5 @@ jobs:
       - name: 배포
         if: steps.ver.outputs.new == 'yes'
         run: |
-          git log -1 --pretty=%B > notes.txt
+          awk -v v="[${{ steps.ver.outputs.v }}]" '/^\[/{p=($1==v);next} p&&NF{i=index($0,": ");print "- **" substr($0,1,i-1) "** " substr($0,i+2)}' web/notes.txt > notes.txt
           gh release create "v${{ steps.ver.outputs.v }}" dist/* --repo "$REPO" --target "$GITHUB_SHA" --title "SoccerCast ${{ steps.ver.outputs.v }}" --notes-file notes.txt

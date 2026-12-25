@@ -50,6 +50,7 @@ pre{font:inherit;white-space:pre-wrap;margin:0}details{margin-top:40px;color:#6B
 <pre>%s</pre><details><summary>글꼴 라이선스</summary><pre>%s</pre></details></html>`
 
 type Config struct {
+	SeenVer   string `json:"seenVer,omitempty"`   // 패치노트를 확인한 버전
 	NoUpdate  bool   `json:"noUpdate,omitempty"`  // 실행할 때 업데이트하지 않기
 	BadUpdate string `json:"badUpdate,omitempty"` // 마지막으로 적용한 버전
 	Lan       bool   `json:"lan,omitempty"`       // 다른 컴퓨터의 OBS에서 보기
@@ -117,7 +118,14 @@ type fxEntry struct {
 func newApp(dir, base string) *App {
 	a := &App{dir: dir, subs: map[chan []byte]bool{}, dirty: make(chan struct{}, 1), fxCache: map[string]fxEntry{},
 		Names: &Names{Teams: map[string]TeamName{}, Players: map[string]string{}}, demo: &Demo{now: time.Now}}
+	fresh := true
+	for _, f := range []string{"config.json", "last.json"} {
+		if _, err := os.Stat(filepath.Join(dir, f)); err == nil {
+			fresh = false
+		}
+	}
 	a.load("config.json", &a.Cfg)
+	a.initSeen(fresh)
 	a.load("names.json", a.Names)
 	a.load("presets.json", &a.Presets)
 	if a.Names.Teams == nil {
@@ -268,7 +276,7 @@ func (a *App) snapshot() map[string]any {
 	b, _ := json.Marshal(map[string]any{
 		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "kickoff": m.Kickoff, "status": m.Status,
 		"teams": m.Teams, "score": a.E.scores(), "offset": m.Offset, "pen": m.Pen, "hasPen": m.HasPen,
-		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets})
+		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets, "seenVer": a.Cfg.SeenVer})
 	return map[string]any{"raw": json.RawMessage(b)}
 }
 
@@ -593,6 +601,9 @@ func (a *App) run(c Cmd) error {
 		}
 		e.F = Feed{State: "wait"}
 		poke = true
+	case "notesSeen":
+		a.Cfg.SeenVer = version
+		return a.save("config.json", a.Cfg)
 	case "autoUpdate":
 		a.Cfg.NoUpdate = c.N != 1
 		return a.save("config.json", a.Cfg)
@@ -824,6 +835,7 @@ func (a *App) handler() http.Handler {
 	mux.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
 		reply(w, map[string]string{"app": appTitle(), "ver": version}, nil)
 	})
+	mux.HandleFunc("GET /api/notes", func(w http.ResponseWriter, r *http.Request) { reply(w, patchNotes(), nil) })
 	mux.HandleFunc("GET /api/fixtures", a.listFixtures)
 	mux.HandleFunc("GET /updating", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")

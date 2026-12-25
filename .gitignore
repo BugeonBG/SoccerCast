@@ -3,4 +3,4 @@
 *.new
 latest.json
 dist/
-notes.txt
+/notes.txt

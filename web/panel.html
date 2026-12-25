@@ -123,6 +123,7 @@ a{color:var(--lk)}
 #pl div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0}
 #pl div:last-child{border:0}#pl span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pl .out,#pl .lose{color:var(--mut);text-decoration:line-through}#pl .win,#pl .now{color:var(--ok);font-weight:700}
+#dcT{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spo{font-size:18px;font-weight:700;min-width:148px;min-height:36px;padding:4px 10px}.spo[aria-expanded=false]{background:#3A3D45;color:#fff;font-size:14px;font-weight:600}.spo[aria-expanded=false]:hover{background:#50545E}.spo[aria-expanded=true]{user-select:text}
 #fbT{display:block;width:100%;font:inherit;line-height:1.6;color:var(--fg);background:var(--in);border:1px solid var(--line);border-radius:6px;padding:12px 13px;resize:vertical;min-height:150px}textarea:focus-visible{outline:3px solid #2F62D9;outline-offset:2px}
 /* 패치노트 */
 .nt details{border-top:1px solid var(--line);padding:10px 0}.nt details:first-child{border-top:0;padding-top:0}.nt summary{cursor:pointer;font-weight:700;font-size:17px}.nt summary span,.nt h4 span{font-weight:500;font-size:14px;color:var(--mut);margin-left:10px}
@@ -146,7 +147,7 @@ a{color:var(--lk)}
 <header><div id="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1A2036"/><path d="M18 10h16L24 54H8z" fill="#0F86AC"/><path d="M40 10h16L46 54H30z" fill="#E4572E"/></svg>SoccerCast</div><h1 id="ttl">축구 입중계</h1><b id="tag" hidden>시험용</b><div id="feed" role="status"><i></i><span></span></div>
 <button onclick="openPick()" class="pri">경기 선택</button><button onclick="window.open('guide')">사용법</button></header>
 <main>
-<nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="color"><b>색상</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="save"><b>설정 저장</b><small></small></button><button data-n="set"><b>설정</b><small></small></button><button data-n="ask"><b>문의와 의견</b><small>디스코드 sugarvine0118</small></button></nav>
+<nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="color"><b>색상</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="save"><b>설정 저장</b><small></small></button><button data-n="set"><b>설정</b><small></small></button><button data-n="ask"><b>문의와 의견</b><small>디스코드로 받습니다</small></button></nav>
 <div id="body">
 <div class="tab" data-t="test" hidden><div class="hd"><h2>다시보기 시험</h2><button id="tCopy">결과 복사</button></div>
  <section class="box"><h3>준비</h3><ol class="ck" id="tc"></ol></section>
@@ -209,8 +210,8 @@ a{color:var(--lk)}
  <section class="box"><h3>저장한 설정</h3><div id="ps"></div></section>
  <section class="box"><h3>파일로 옮기기</h3><p class="hint">다른 컴퓨터에서 쓰거나 따로 보관할 때 씁니다.</p><div class="row"><button id="psX">파일로 내보내기</button><button id="psI">파일에서 가져오기</button><input type="file" id="psU" accept=".json,application/json" hidden><button class="txt" id="psR" style="margin-left:auto">처음 설정으로 되돌리기</button></div></section></div>
 <div class="tab" data-t="ask" hidden><div class="hd"><h2>문의와 의견</h2></div>
- <section class="box"><h3>문의는 디스코드 아이디: sugarvine0118</h3><p class="hint">디스코드에서 이 아이디로 친구 추가를 한 뒤 메시지를 보내면 됩니다.</p>
-  <div class="url" style="margin:0"><input readonly id="dcI" value="sugarvine0118" aria-label="디스코드 아이디" style="font-weight:700;font-size:19px"><button id="dcC">아이디 복사</button></div></section>
+ <section class="box"><h3 id="dcT">문의는 디스코드 아이디: <button id="dcI" class="spo"></button></h3><p class="hint">가려진 곳을 누르면 아이디가 보입니다. 디스코드에서 이 아이디로 친구 추가를 한 뒤 메시지를 보내면 됩니다.</p>
+  <div class="row"><button id="dcC">아이디 복사</button></div></section>
  <section class="box"><h3>의견 쓰기</h3><p class="hint">있었으면 하는 기능이나 불편한 점을 적어 주세요. 복사한 뒤 디스코드에 붙여넣어 보냅니다.</p>
   <div class="seg" id="fbK"><button data-v="기능 요청">기능 요청</button><button data-v="불편한 점">불편한 점</button><button data-v="오류">오류</button><button data-v="기타">기타</button></div>
   <textarea id="fbT" rows="7" maxlength="1500" aria-label="의견" style="margin-top:12px"></textarea>
@@ -322,7 +323,7 @@ setInterval(tick,200);
 const LG={};function lg(t){const u=t.logo;if(!u)return'';if(LG[u]===undefined){LG[u]=0;const i=new Image();i.onload=()=>{LG[u]=1;luKey='';render()};i.src=u}return LG[u]?`<img class="lg" src="${esc(u)}" alt="">`:''}
 // 왼쪽 메뉴. 각 칸 아래에 지금 상태를 한 줄로 보여 준다
 let cur='';
-function nav(k){if(!$(`.tab[data-t="${k}"]`)||k==='test'&&S&&!S.test)k='game';cur=k;try{sessionStorage.tab=k}catch{}$$('.tab').forEach(t=>t.hidden=t.dataset.t!==k);$$('#nav button').forEach(b=>b.dataset.n===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+function nav(k){if(k!=='ask')spoil(false);if(!$(`.tab[data-t="${k}"]`)||k==='test'&&S&&!S.test)k='game';cur=k;try{sessionStorage.tab=k}catch{}$$('.tab').forEach(t=>t.hidden=t.dataset.t!==k);$$('#nav button').forEach(b=>b.dataset.n===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
 $$('#nav button').forEach(b=>b.onclick=()=>nav(b.dataset.n));
 const SC={side:'옆 라인업',pred:'승부 예측',board:'중계 보드',bug:'점수판만',lineup:'전체 라인업',off:'모두 숨김'};
 function renderNav(){const v=S.view,R=S.replay,on=!!trk,ok=scan?.st==='ok',xi=S.teams.filter(t=>t.xi.length).length,put=(k,t,c='')=>{const e=$(`#nav [data-n=${k}] small`);if(e.textContent!==t)e.textContent=t;if(e.className!==c)e.className=c};
@@ -549,8 +550,11 @@ function drawFb(){$$('#fbK button').forEach(b=>b.setAttribute('aria-pressed',b.d
 $$('#fbK button').forEach(b=>b.onclick=()=>{FB.k=b.dataset.v;drawFb()});$('#fbT').oninput=e=>{FB.t=e.target.value;drawFb()};$('#fbX').onclick=()=>{if(!FB.t||confirm('적은 내용을 지울까요?')){FB.t='';drawFb()}};drawFb();
 async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}}
 const fbInfo=()=>[`버전 ${S.ver}${S.test?' 시험용':''}`,{api:'실제 경기',replay:'다시보기 시험',demo:'연습 경기',manual:'직접 입력'}[S.mode],`골 알림 ${S.feed.source==='screen'?`화면 읽기(${trk?'연결됨':'연결 안 됨'})`:'데이터'}`,`OBS ${S.obs?'연결됨':'연결 안 됨'}${S.lan.on?', 투컴':''}`,`방송 화면 ${SC[S.view.scene]||''}`,/Windows/.test(navigator.userAgent)?'Windows':'',(navigator.userAgent.match(/(Edg|Chrome)\/\d+/g)||[]).pop()].filter(Boolean).join(' / ');
-$('#fbC').onclick=async()=>{const t=`[SoccerCast ${FB.k}]\n${FB.t.trim()}${$('#fbI').checked?`\n\n(${fbInfo()})`:''}`;toast(await clip(t)?'복사했습니다. 디스코드에서 sugarvine0118 에게 붙여넣어 보내 주세요':'복사하지 못했습니다. 글을 직접 선택해서 복사하세요',0)};
-$('#dcC').onclick=async()=>{if(await clip('sugarvine0118'))toast('디스코드 아이디를 복사했습니다')};$('#fbD').onclick=()=>cmd('discord');
+$('#fbC').onclick=async()=>{const t=`[SoccerCast ${FB.k}]\n${FB.t.trim()}${$('#fbI').checked?`\n\n(${fbInfo()})`:''}`;toast(await clip(t)?'복사했습니다. 디스코드에 붙여넣어 보내 주세요':'복사하지 못했습니다. 글을 직접 선택해서 복사하세요',0)};
+// 아이디는 처음에 가려 두고, 다른 메뉴로 가면 다시 가린다
+const DC='sugarvine0118';function spoil(on){const b=$('#dcI');b.setAttribute('aria-expanded',on);b.textContent=on?DC:'눌러서 보기';b.setAttribute('aria-label',on?'디스코드 아이디 '+DC+', 누르면 가리기':'가려진 디스코드 아이디, 누르면 보기')}
+$('#dcI').onclick=()=>{if(!String(getSelection()))spoil($('#dcI').getAttribute('aria-expanded')!=='true')};spoil(false);
+$('#dcC').onclick=async()=>{if(await clip(DC))toast('디스코드 아이디를 복사했습니다')};$('#fbD').onclick=()=>cmd('discord');
 // 패치노트. 업데이트한 뒤 처음 켰을 때 한 번만 띄운다
 const vn=v=>v.split('.').reduce((a,x)=>a*1000+ +x,0),nItems=n=>`<ul>${n.items.map(i=>`<li><b class="${i.kind==='추가'?'n':''}">${esc(i.kind)}</b><span>${esc(i.text)}</span></li>`).join('')}</ul>`,nDate=d=>d.split('-').map(Number).join('. ')+'.';
 async function notes(){let L;try{L=await api('api/notes')}catch{return}

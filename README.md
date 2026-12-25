@@ -24,7 +24,11 @@
 
 ## 문의
 
-문의는 디스코드 아이디: `sugarvine0118`
+<details><summary>문의는 디스코드 아이디 (눌러서 보기)</summary>
+
+`sugarvine0118`
+
+</details>
 
 ## 새 버전 내기
 

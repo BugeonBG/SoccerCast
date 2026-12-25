@@ -6,7 +6,7 @@
 @font-face{font-family:Han;src:url(fonts/blackhan-lat.woff2) format("woff2");unicode-range:U+0020-024F}
 @font-face{font-family:Num;src:url(fonts/barlow-600.woff2) format("woff2");font-weight:600}
 @font-face{font-family:Num;src:url(fonts/barlow-700.woff2) format("woff2");font-weight:700}
-:root{--ink:#1A2036;--plate:#fff;--h:#1D3FBB;--ht:#fff;--a:#C4262E;--at:#fff;--pl:#fff;--pt:#1A2036}
+:root{--ink:#1A2036;--plate:#fff;--plt:#1A2036;--dk:#1A2036;--dkt:#fff;--g1:#2F7F53;--g2:#2A744B;--h:#1D3FBB;--ht:#fff;--a:#C4262E;--at:#fff;--pl:#fff;--pt:#1A2036}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:Pret,sans-serif;color:var(--ink);word-break:keep-all}
@@ -21,11 +21,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #bug .clk.word{font-family:Pret;font-weight:800;font-size:32px}
 #bug .tm{display:flex;align-items:center;padding:0 26px;font-weight:800;font-size:38px;white-space:nowrap}
 #bug .tm.h{background:var(--h);color:var(--ht)} #bug .tm.a{background:var(--a);color:var(--at)}
-#bug .sc{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:56px;padding:0 20px;gap:16px}
-#bug .sc i{width:3px;height:34px;background:#fff;opacity:.45;transform:skewX(-14deg)}
+#bug .sc{background:var(--dk);color:var(--dkt);display:flex;align-items:center;justify-content:center;font-size:56px;padding:0 20px;gap:16px}
+#bug .sc i{width:3px;height:34px;background:currentColor;opacity:.45;transform:skewX(-14deg)}
 #bug .sub{position:absolute;left:48px;top:120px;display:flex}
-#bug .add{background:var(--ink);color:#fff;font-size:32px;height:46px;min-width:138px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
-#bug .pen{background:var(--plate);height:46px;display:flex;align-items:center;padding:0 20px;font-weight:700;font-size:26px;gap:12px}
+#bug .add{background:var(--dk);color:var(--dkt);font-size:32px;height:46px;min-width:138px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
+#bug .pen{background:var(--plate);color:var(--plt);height:46px;display:flex;align-items:center;padding:0 20px;font-weight:700;font-size:26px;gap:12px}
 #bug .pen .num{font-size:34px}
 
 /* 중계 보드 */
@@ -65,7 +65,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #log .empty{margin:auto;font-size:32px;font-weight:600;text-align:center;line-height:1.5}
 
 /* 라인업 */
-#lineup .pitch{position:absolute;left:0;right:0;top:128px;bottom:128px;background:repeating-linear-gradient(90deg,#2F7F53 0 120px,#2A744B 120px 240px)}
+#lineup .pitch{position:absolute;left:0;right:0;top:128px;bottom:128px;background:repeating-linear-gradient(90deg,var(--g1) 0 120px,var(--g2) 120px 240px)}
 #lineup svg{position:absolute;inset:0;width:100%;height:100%}
 #lineup .hd{position:absolute;top:0;height:128px;display:flex;align-items:center;gap:28px;padding:0 56px;width:50%}
 #lineup .hd.h{left:0;background:var(--h);color:var(--ht)} #lineup .hd.a{right:0;background:var(--a);color:var(--at);flex-direction:row-reverse}
@@ -73,7 +73,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #lineup .hd .t{font-family:Han;font-size:66px;white-space:nowrap}
 #lineup .hd .f{font-size:52px}
 #lineup .hd .c{font-size:28px;font-weight:600;white-space:nowrap}
-#lineup .bn{position:absolute;bottom:0;height:128px;width:50%;background:var(--plate);display:flex;align-items:center;gap:24px;padding:0 48px;font-size:26px;font-weight:600;border-top:10px solid var(--h)}
+#lineup .bn{position:absolute;bottom:0;height:128px;width:50%;background:var(--plate);color:var(--plt);display:flex;align-items:center;gap:24px;padding:0 48px;font-size:26px;font-weight:600;border-top:10px solid var(--h)}
 #lineup .bn.a{right:0;border-color:var(--a)} #lineup .bn.full{width:100%}
 #lineup .bn b{font-weight:800;white-space:nowrap}
 #lineup .bn p{display:flex;flex-wrap:wrap;gap:2px 20px;max-height:76px;overflow:hidden}
@@ -82,7 +82,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .pl{position:absolute;width:0;height:0}
 .pl .m{position:absolute;left:0;top:0;transform:translate(-50%,-62%);width:72px;height:72px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:42px}
 .pl.h .m{background:var(--h);color:var(--ht)} .pl.a .m{background:var(--a);color:var(--at)}
-.pl .n{position:absolute;top:32px;left:0;transform:translateX(-50%);background:var(--plate);font-weight:700;font-size:26px;padding:2px 12px 3px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.pl .n{position:absolute;top:32px;left:0;transform:translateX(-50%);background:var(--plate);color:var(--plt);font-weight:700;font-size:26px;padding:2px 12px 3px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .pl .bd{position:absolute;left:28px;top:-56px;display:flex;gap:4px;align-items:center}
 .pl .bd .cardi{width:20px;height:28px}
 .pl .bd .g{background:#fff;border-radius:16px;font-weight:800;font-size:20px;padding:2px 9px;white-space:nowrap}
@@ -91,7 +91,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .big-l .pl .n{font-size:38px;top:44px;max-width:330px;padding:3px 18px 5px}
 .big-l .pl .bd{left:42px;top:-76px}.big-l .pl .bd .cardi{width:28px;height:38px}.big-l .pl .bd .g{font-size:26px}
 #lineup .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-#lineup .none span{background:var(--plate);font-size:40px;font-weight:700;padding:18px 36px}
+#lineup .none span{background:var(--plate);color:var(--plt);font-size:40px;font-weight:700;padding:18px 36px}
 
 /* 옆 라인업: 사선 띠 한 줄이 포지션 한 줄 */
 .sp{position:absolute;top:40px;height:1000px;clip-path:inset(0 0 0 0);transition:clip-path .5s cubic-bezier(.3,.8,.3,1)}
@@ -113,18 +113,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .sp .p .bd .g{background:var(--pl);color:var(--pt);font-family:Pret;font-weight:800;font-size:19px;line-height:26px;padding:0 7px}
 .sp .no0{position:absolute;color:var(--ct);font-weight:800;font-size:34px;line-height:1.4;text-align:center;transform:translate(-50%,-50%);white-space:nowrap}
 /* 승부 예측 */
-#pred .sp{--c:#1A2036;--ct:#fff}
-#pred .ln{position:absolute;white-space:pre;color:#fff;font-weight:700;font-size:30px;line-height:42px;height:42px;overflow:hidden}
+#pred .sp{--c:var(--dk);--ct:var(--dkt)}
+#pred .ln{position:absolute;white-space:pre;color:var(--dkt);font-weight:700;font-size:30px;line-height:42px;height:42px;overflow:hidden}
 #pred .ln.g{height:66px;line-height:66px;display:flex;align-items:center;gap:16px;font-size:30px}
 #pred .ln.g .num{font-size:60px}#pred .ln.g .tn{font-family:Han;font-weight:400;font-size:40px}
 #pred .ln.g i{width:14px;height:44px;transform:skewX(-8deg)}
-#pred .ln.g u{text-decoration:none;background:#fff;color:#1A2036;font-size:22px;font-weight:800;line-height:32px;padding:0 10px}
+#pred .ln.g u{text-decoration:none;background:var(--plate);color:var(--plt);font-size:22px;font-weight:800;line-height:32px;padding:0 10px}
 #pred .ln.x{opacity:.38}
 #pred .ln.w{font-family:Han;font-weight:400;font-size:44px;height:60px;line-height:60px}
-#ask{position:absolute;left:506px;top:836px;width:796px;height:196px;background:#fff;color:#1A2036;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 40px}
+#ask{position:absolute;left:506px;top:836px;width:796px;height:196px;background:var(--plate);color:var(--plt);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 40px}
 #ask h1{font-family:Han;font-weight:400;font-size:62px;line-height:1.1;white-space:nowrap}
 #ask p{display:flex;align-items:center;gap:12px;font-size:32px;font-weight:700;white-space:nowrap}
-#ask p b{background:#1A2036;color:#fff;padding:4px 18px;font-weight:800}
+#ask p b{background:var(--dk);color:var(--dkt);padding:4px 18px;font-weight:800}
 body.al #ask{visibility:hidden}
 #pred .hd .f{font-family:Pret;font-weight:700;font-size:28px}
 #goal.nar .in{gap:34px;padding:0 40px}#goal.nar .shout{font-size:160px}#goal.nar .who p{font-size:34px}
@@ -171,7 +171,7 @@ body.al #ask{visibility:hidden}
 #cast .gw{position:absolute;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:Han;background:var(--c);color:var(--ct)}
 #cast .l3{position:absolute;width:1220px;height:220px;transform-origin:0 100%;filter:drop-shadow(0 5px 10px rgba(8,12,26,.35))}
 #cast .p{position:absolute;overflow:hidden;clip-path:polygon(0 0,0 0,0 0,0 0)}
-#cast .p0,#cast .p4{top:0;height:186px;background:#14192B;color:#fff}#cast .p0{left:0;width:200px}#cast .p4{left:1004px;width:216px}
+#cast .p0,#cast .p4{top:0;height:186px;background:var(--dk2,#14192B);color:var(--dkt)}#cast .p0{left:0;width:200px}#cast .p4{left:1004px;width:216px}
 #cast .p0 div,#cast .p4 div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 #cast .p0 .k{font-family:Han;font-size:92px}#cast .p0 .num{font-size:166px;letter-spacing:-4px}#cast .p4 .num{font-size:104px;gap:12px}#cast .p4 i{font-style:normal;opacity:.5}
 #cast .p1{left:150px;top:18px;width:880px;height:150px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 66%,#000),var(--c) 45%,color-mix(in srgb,var(--c) 88%,#fff));color:var(--ct)}
@@ -259,7 +259,8 @@ function render(){
  if(S.view.scene!==swapIn)$('#swap').innerHTML=''; // 교체 도중 화면을 바꾸면 카드를 바로 치운다
  const v=S.view,r=document.documentElement.style,[H,A]=S.teams;
  r.setProperty('--h',H.color);r.setProperty('--ht',txt(H.color));r.setProperty('--a',A.color);r.setProperty('--at',txt(A.color));
- const lt=txt(H.color)===ink||txt(A.color)===ink;r.setProperty('--pl',lt?ink:'#fff');r.setProperty('--pt',lt?'#fff':ink);
+ const lt=txt(H.color)===ink||txt(A.color)===ink;r.setProperty('--pl',v.plate||(lt?ink:'#fff'));r.setProperty('--pt',v.plate?txt(v.plate):lt?'#fff':ink);
+ const own=(k,x)=>x?r.setProperty(k,x):r.removeProperty(k);own('--plate',v.plate);own('--plt',v.plate&&txt(v.plate));own('--dk',v.dark);own('--dk2',v.dark);own('--dkt',v.dark&&txt(v.dark));own('--g1',v.grass);own('--g2',v.grass&&`color-mix(in srgb,${v.grass} 91%,#000)`);
  for(const s of['bug','board','lineup','side','pred'])$('#'+s).classList.toggle('on',v.scene===s||s==='bug'&&(v.scene==='side'&&!v.hideBug||v.scene==='pred'));
  // 점수판
  $('#bug .tm.h').textContent=H.short;$('#bug .tm.a').textContent=A.short;
@@ -387,7 +388,7 @@ function pred(){
  let h='';[['score','정확한 점수','점수 적중'],['wdl','승무패','승무패 적중']].forEach(([k,a,b],i)=>{
   const{lines,n}=predLines(k,W),pages=[[]];let y=0;for(const q of lines){if(y+q.h>H){pages.push([]);y=0}pages[pages.length-1].push({...q,y});y+=q.h}
   const pg=Math.floor((Date.now()+skew)/8000)%pages.length,off=Math.round(SL*PH);
-  h+=`<div class="sp" style="left:${i?1920-28-full:28}px;width:${full}px"><div class="bg" style="clip-path:polygon(${off}px 0,100% 0,${W}px 100%,0 100%)"><div style="top:0;height:${HD}px;background:#fff"></div></div><div class="hd" style="left:${SL*(PH-HD/2)+30}px;width:${W-60}px;color:#1A2036"><div class="t">${ft?b:a}</div><div class="f">${n}명${ft?' 당첨':' 참여'}${pages.length>1?`, ${pg+1}/${pages.length}쪽`:''}</div></div>`;
+  h+=`<div class="sp" style="left:${i?1920-28-full:28}px;width:${full}px"><div class="bg" style="clip-path:polygon(${off}px 0,100% 0,${W}px 100%,0 100%)"><div style="top:0;height:${HD}px;background:var(--plate)"></div></div><div class="hd" style="left:${SL*(PH-HD/2)+30}px;width:${W-60}px;color:var(--plt)"><div class="t">${ft?b:a}</div><div class="f">${n}명${ft?' 당첨':' 참여'}${pages.length>1?`, ${pg+1}/${pages.length}쪽`:''}</div></div>`;
   for(const q of pages[pg]){const yc=HD+18+q.y;h+=`<div class="ln ${q.c}" style="top:${yc}px;left:${SL*(PH-yc-21)+38}px;width:${W-62}px">${q.t}</div>`}
   if(!lines.length)h+=`<div class="no0" style="left:${SL*(PH-HD)/2+W/2}px;top:${HD+(PH-HD)/2}px">${ft?'맞힌 사람이 없습니다':'아직 예측이 없습니다'}</div>`;
   h+='</div>'});

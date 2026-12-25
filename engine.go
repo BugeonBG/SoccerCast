@@ -101,6 +101,12 @@ type View struct {
 	GoalFx    string `json:"goalFx"`    // 골 연출: cast(중계 느낌), big(화면 전체), small(아래 띠만)
 	Flip      bool   `json:"flip"`      // 선수 좌우 뒤집기
 	SideTeam  string `json:"sideTeam"`  // 옆 라인업에 보일 팀: auto(번갈아), home, away, both
+	// 색. 비어 있으면 기본색
+	Bg     string `json:"bg"`     // 프로그램 배경
+	Accent string `json:"accent"` // 프로그램의 고른 메뉴와 주요 버튼
+	Plate  string `json:"plate"`  // 방송 화면의 밝은 칸
+	Dark   string `json:"dark"`   // 방송 화면의 진한 칸
+	Grass  string `json:"grass"`  // 전체 라인업의 잔디
 }
 
 type Feed struct {
@@ -147,7 +153,7 @@ func newMatch() Match {
 
 func newEngine(notify func(string, any)) *Engine {
 	return &Engine{M: newMatch(), notify: notify,
-		V: View{Scene: "side", SideTeam: "both", Lineup: "both", Cam: true, ClockMode: "full", GoalFx: "cast", Alerts: true, GoalSec: 8, CardSec: 6}}
+		V: defaultView()}
 }
 
 func nowMs() int64 { return time.Now().UnixMilli() }

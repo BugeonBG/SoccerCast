@@ -567,3 +567,47 @@ func TestLanOnlyOverlay(t *testing.T) {
 		}
 	}
 }
+
+func TestPresets(t *testing.T) {
+	dir := t.TempDir()
+	a := newApp(dir, "http://127.0.0.1:1")
+	do := func(c Cmd, ok bool) {
+		t.Helper()
+		if err := a.run(c); (err == nil) != ok {
+			t.Fatalf("%s: %v", c.Cmd, err)
+		}
+	}
+	v := defaultView()
+	v.Bg, v.Plate, v.Dark, v.GoalSec, v.Scene = "#17181C", "red;}", "#112233", 12, "board"
+	do(Cmd{Cmd: "view", View: &v}, true)
+	if a.E.V.Bg != "#17181C" || a.E.V.Plate != "" || a.E.V.Dark != "#112233" {
+		t.Fatal(a.E.V)
+	}
+	do(Cmd{Cmd: "source", S: "screen", Key: "all"}, true)
+	do(Cmd{Cmd: "presetSave", S: "  "}, false)
+	do(Cmd{Cmd: "presetSave", S: "평소"}, true)
+	do(Cmd{Cmd: "presetReset"}, true)
+	if a.E.V.Bg != "" || a.E.V.GoalSec != 8 || a.E.V.Scene != "board" || a.Cfg.level() != "scorer" {
+		t.Fatal("되돌리기", a.E.V, a.Cfg)
+	}
+	a = newApp(dir, "http://127.0.0.1:1") // 다시 켜도 남는다
+	a.E.V.Scene = "bug"
+	do(Cmd{Cmd: "presetLoad", S: "평소"}, true)
+	if a.E.V.Bg != "#17181C" || a.E.V.GoalSec != 12 || a.E.V.Scene != "bug" || a.Cfg.level() != "all" {
+		t.Fatal("불러오기", a.E.V, a.Cfg)
+	}
+	do(Cmd{Cmd: "presetLoad", S: "없음"}, false)
+	do(Cmd{Cmd: "presetImport", Presets: []Preset{{Name: "평소"}, {Name: "두 번째", Interval: 1}, {}}}, true)
+	if len(a.Presets) != 2 || a.Presets[0].View.Bg != "" || a.Presets[0].View.GoalFx != "cast" || a.Presets[1].Interval != 15 {
+		t.Fatal(a.Presets)
+	}
+	many := []Preset{}
+	for i := 0; i < 40; i++ {
+		many = append(many, Preset{Name: string(rune('가' + i))})
+	}
+	do(Cmd{Cmd: "presetImport", Presets: many}, false)
+	do(Cmd{Cmd: "presetDel", S: "평소"}, true)
+	if len(a.Presets) != 1 || a.Presets[0].Name != "두 번째" {
+		t.Fatal(a.Presets)
+	}
+}

@@ -3,35 +3,35 @@
 <style>
 @font-face{font-family:Pret;src:url(fonts/pretendard.woff2) format("woff2");font-weight:45 920}
 @font-face{font-family:Num;src:url(fonts/barlow-700.woff2) format("woff2");font-weight:700}
-:root{color-scheme:light;--bg:#EFE5D3;--p:#FCF8F0;--p2:#EBDFC9;--line:#DCCDB2;--fg:#29241D;--mut:#6B5F4E;--ink:#1A2036;--h:#1D3FBB;--ht:#fff;--a:#C4262E;--at:#fff;--ok:#17713F;--warn:#9A5200;--bad:#B3261E}
+:root{color-scheme:light;--bg:#EFE5D3;--p:#FCF8F0;--p2:#EBDFC9;--line:#DCCDB2;--fg:#29241D;--mut:#6B5F4E;--ink:#1A2036;--inkt:#fff;--ink2:#2E385A;--inkm:#C9D0E2;--hv:#DFCFB2;--hd:#E3D4B8;--hdt:#4D4334;--hdi:#1A2036;--hdb:#F6EDDC;--hdh:#fff;--nh:#E5D7BC;--bf:#29241D;--bm:#6B5F4E;--bok:#17713F;--bwarn:#9A5200;--in:#fff;--lk:#1D4FC0;--h:#1D3FBB;--ht:#fff;--a:#C4262E;--at:#fff;--ok:#17713F;--warn:#9A5200;--bad:#B3261E}
 @font-face{font-family:Han;src:url(fonts/blackhan-lat.woff2) format("woff2")}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--fg);font:500 16px/1.55 Pret,sans-serif;word-break:keep-all}
+body{background:var(--bg);color:var(--bf);font:500 16px/1.55 Pret,sans-serif;word-break:keep-all}
 button,input,select{font:inherit;color:inherit}
-button{background:var(--p2);border:0;border-radius:6px;padding:9px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
-button:hover{background:#DFCFB2}
+button{background:var(--p2);color:var(--fg);border:0;border-radius:6px;padding:9px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+button:hover{background:var(--hv)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #2F62D9;outline-offset:2px}
-button.pri{background:var(--ink);color:#fff}button.pri:hover{background:#2E385A}
-button.txt{background:none;padding:6px 8px;color:var(--mut)}button.txt:hover{color:var(--ink);background:var(--p2)}
+button.pri{background:var(--ink);color:var(--inkt)}button.pri:hover{background:var(--ink2)}
+button.txt{background:none;padding:6px 8px;color:var(--mut)}button.txt:hover{color:var(--fg);background:var(--p2)}
 button:disabled{opacity:.45;cursor:default}
-input,select{background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 11px;width:100%}
+input,select{background:var(--in);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:9px 11px;width:100%}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);flex:none}
 input[type=color]{padding:3px;height:42px;width:58px}
 .num{font-family:Num,Pret;font-weight:700;font-variant-numeric:tabular-nums}
-header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#E3D4B8;flex-wrap:wrap}
-header button{background:#F6EDDC}header button:hover{background:#fff}
-#logo{display:flex;align-items:center;gap:11px;font:400 27px/1 Han;color:var(--ink)}#logo svg{width:40px;height:40px;display:block}
-header h1{font-size:19px;font-weight:800;margin:0 auto 0 4px;color:#4D4334}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--hd);color:var(--hdt);flex-wrap:wrap}
+header button:not(.pri){background:var(--hdb)}header button:not(.pri):hover{background:var(--hdh)}
+#logo{display:flex;align-items:center;gap:11px;font:400 27px/1 Han;color:var(--hdi)}#logo svg{width:40px;height:40px;display:block}
+header h1{font-size:19px;font-weight:800;margin:0 auto 0 4px;color:var(--hdt)}
 .lg{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:7px;padding:4px;flex:none}.lu .lg{width:30px;height:30px;padding:2px}.lu .tnm{display:flex;align-items:center;gap:8px}
-#feed{display:flex;align-items:center;gap:8px;color:#4D4334;font-size:14px}
+#feed{display:flex;align-items:center;gap:8px;color:var(--hdt);font-size:14px}
 #feed i{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
-#feed.ok i,#feed.lineup i{background:var(--ok)}#feed.wait i,#feed.scorer i{background:var(--warn)}#feed.error{color:var(--bad)}#feed.error i{background:var(--bad)}
+#feed.ok i,#feed.lineup i{background:var(--ok)}#feed.wait i,#feed.scorer i{background:var(--warn)}#feed.error{color:var(--hbad,var(--bad))}#feed.error i{background:var(--bad)}
 main{display:grid;grid-template-columns:212px minmax(0,1fr) minmax(340px,480px);gap:24px;padding:20px 24px 40px;max-width:1720px;margin:auto;align-items:start}
 #nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:20px}
-#nav button{background:none;text-align:left;padding:11px 14px;border-radius:8px;display:block;white-space:normal}#nav button[hidden]{display:none}#nav button:hover{background:#E5D7BC}
-#nav b{display:block;font-size:17px;font-weight:700;line-height:1.35}#nav small{display:block;font-size:14px;font-weight:500;color:var(--mut);line-height:1.4;min-height:1.4em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#nav small.ok{color:var(--ok);font-weight:700}#nav small.warn{color:var(--warn);font-weight:700}
-#nav button[aria-current=page]{background:var(--ink);color:#fff}#nav button[aria-current=page] small{color:#C9D0E2}
+#nav button{background:none;color:var(--bf);text-align:left;padding:11px 14px;border-radius:8px;display:block;white-space:normal}#nav button[hidden]{display:none}#nav button:hover{background:var(--nh)}
+#nav b{display:block;font-size:17px;font-weight:700;line-height:1.35}#nav small{display:block;font-size:14px;font-weight:500;color:var(--bm);line-height:1.4;min-height:1.4em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav small.ok{color:var(--bok);font-weight:700}#nav small.warn{color:var(--bwarn);font-weight:700}
+#nav button[aria-current=page]{background:var(--ink);color:var(--inkt)}#nav button[aria-current=page] small{color:var(--inkm)}
 .tab{display:flex;flex-direction:column;gap:16px}.tab[hidden]{display:none}
 .tab>.hd{display:flex;align-items:center;gap:12px;min-height:44px}.tab>.hd h2{font-size:26px;font-weight:800;line-height:1.2;margin-right:auto}
 h3{font-size:18px;font-weight:700;margin-bottom:12px}h3.sp{margin-top:24px}
@@ -39,10 +39,10 @@ aside{position:sticky;top:20px;display:flex;flex-direction:column}aside h3:not(:
 #pv{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
 #pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
 .opts{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .opts label{display:flex;align-items:center;gap:8px;cursor:pointer}
-.box{background:var(--p);border-radius:10px;padding:20px 22px}.box>.hint{margin-bottom:14px;max-width:68ch}
+.box{background:var(--p);color:var(--fg);border-radius:10px;padding:20px 22px}.box>.hint{margin-bottom:14px;max-width:68ch}
 /* 점수 */
 #sc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tm{border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -52,7 +52,7 @@ aside{position:sticky;top:20px;display:flex;flex-direction:column}aside h3:not(:
 .tm .s{display:flex;align-items:center;justify-content:space-between}
 .tm .s span{font-size:80px;line-height:.95}
 .tm button{background:rgba(0,0,0,.28);color:#fff}.tm button:hover{background:rgba(0,0,0,.42)}
-.tm button.goal{background:#fff;color:var(--ink);font-size:22px;font-weight:800;padding:12px}.tm button.goal:hover{background:#E6EBF6}
+.tm button.goal{background:#fff;color:#1A2036;font-size:22px;font-weight:800;padding:12px}.tm button.goal:hover{background:#E6EBF6}
 .tm .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tm .g3 button{padding:9px 4px}
 .tm .sm{width:40px;padding:8px 0}
 #ck{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
@@ -61,7 +61,7 @@ aside{position:sticky;top:20px;display:flex;flex-direction:column}aside h3:not(:
 #ck .st{font-weight:700;font-size:20px;margin-right:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row+.row{margin-top:10px}
-.hint{color:var(--mut);font-size:15px}
+.hint{color:var(--mut);font-size:15px}.tab>.hd .hint,aside .hint{color:var(--bm)}
 #off{margin-top:12px;display:none;align-items:center;gap:10px;color:var(--warn);font-size:14px}
 /* 기록 */
 #ev{display:flex;flex-direction:column;max-height:380px;overflow:auto}
@@ -82,7 +82,7 @@ dialog h3{font-size:22px;font-weight:800;margin-bottom:14px;padding-right:60px}
 dialog .x{position:absolute;right:16px;top:18px}
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin:8px 0 14px}
 .pg button{text-align:left;overflow:hidden;text-overflow:ellipsis;padding:9px 11px}.pg button .num{margin-right:7px;font-size:17px}
-.pg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.pg button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
 .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 #fx{max-height:46vh;overflow:auto;margin-top:12px}
 #fx h4{font-size:14px;font-weight:700;color:var(--mut);padding:12px 0 4px}
@@ -91,8 +91,8 @@ dialog .x{position:absolute;right:16px;top:18px}
 .pick{display:grid;gap:10px}.pick>button{text-align:left;padding:16px 18px;white-space:normal}.pick b{display:block;font-size:17px;font-weight:800}.pick span{color:var(--mut);font-weight:500}
 .url{display:grid;grid-template-columns:1fr auto;gap:8px;margin:6px 0 16px}
 ol{padding-left:22px}ol li{margin-bottom:6px}
-a{color:#1D4FC0}
-#toast{position:fixed;border:0;margin:0;inset:auto;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:12px 20px;border-radius:8px;max-width:90vw}
+a{color:var(--lk)}
+#toast{position:fixed;border:0;margin:0;inset:auto;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--inkt);font-weight:700;padding:12px 20px;border-radius:8px;max-width:90vw}
 #toast.bad{background:#FFD9D5;color:#7A1710}
 #dead{display:none;color:#fff;background:#A3231A;padding:10px 20px;font-weight:700}
 @media(max-width:1180px){main{grid-template-columns:180px minmax(0,1fr)}aside{grid-column:2;position:static}}
@@ -109,7 +109,7 @@ a{color:#1D4FC0}
 .bx{position:absolute;outline:2px solid #fff;box-shadow:0 0 0 4px var(--c);pointer-events:none}
 .stp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .stp button{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:normal;text-align:left}
-.stp button[aria-pressed=true]{background:var(--ink);color:#fff}
+.stp button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
 .stp .num{font-size:24px}
 @media(max-width:700px){.stp{grid-template-columns:1fr}}
 #tag{background:#FFD21F;color:#1A2036;font-size:14px;font-weight:800;padding:4px 10px;border-radius:4px}
@@ -118,17 +118,29 @@ a{color:#1D4FC0}
 #tg{display:grid;gap:0;margin-bottom:14px}#tg>div{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
 #tg small{display:block;color:var(--mut);font-size:14px}#tg .ok small{color:var(--ok)}#tg .bad small{color:var(--warn)}
 #sk{background:#FFD21F;color:#1A2036;border-radius:8px;padding:14px 16px;margin-bottom:14px}#sk button{background:#1A2036;color:#fff;margin-top:10px}#sk p{margin:0}
-#pi{min-height:46px;height:46px;resize:vertical;width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 11px}
+#pi{min-height:46px;height:46px;resize:vertical;width:100%;font:inherit;color:var(--fg);background:var(--in);border:1px solid var(--line);border-radius:6px;padding:10px 11px}
 #pl{display:flex;flex-direction:column;max-height:300px;overflow:auto;margin-top:10px}
 #pl div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0}
 #pl div:last-child{border:0}#pl span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pl .out,#pl .lose{color:var(--mut);text-decoration:line-through}#pl .win,#pl .now{color:var(--ok);font-weight:700}
+/* 색상, 설정 저장 */
+#sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+#sw button{background:none;padding:6px;display:grid;gap:6px;justify-items:center;font-size:15px}#sw button:hover{background:var(--p2)}
+#sw i{display:block;width:100%;height:46px;border-radius:7px;border:1px solid rgba(128,120,105,.5)}
+#sw button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) 58px 104px auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.cl:first-of-type{border-top:0}
+.cl b{display:block;font-weight:700}.cl small{display:block;color:var(--mut);font-size:14px}.cl .hx{text-transform:uppercase;font-variant-numeric:tabular-nums}
+#sw+.cl{margin-top:14px;border-top:1px solid var(--line)}
+#ps>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}#ps>div:first-child{border-top:0}
+#ps .c{display:flex;border-radius:6px;overflow:hidden;border:1px solid rgba(128,120,105,.5)}#ps .c i{width:17px;height:34px}
+#ps b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ps small{display:block;color:var(--mut);font-size:14px}
+@media(max-width:560px){.cl{grid-template-columns:minmax(0,1fr) 58px auto}.cl .hx{display:none}#ps>div{grid-template-columns:auto minmax(0,1fr) auto}#ps .txt{grid-row:2}}
 </style></head><body>
 <div id="dead" role="alert">프로그램과 연결이 끊겼습니다. 프로그램 창이 켜져 있는지 확인하세요. 다시 켜면 자동으로 연결됩니다.</div>
 <header><div id="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1A2036"/><path d="M18 10h16L24 54H8z" fill="#0F86AC"/><path d="M40 10h16L46 54H30z" fill="#E4572E"/></svg>SoccerCast</div><h1 id="ttl">축구 입중계</h1><b id="tag" hidden>시험용</b><div id="feed" role="status"><i></i><span></span></div>
 <button onclick="openPick()" class="pri">경기 선택</button><button onclick="window.open('guide')">사용법</button></header>
 <main>
-<nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="set"><b>설정</b><small></small></button></nav>
+<nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="color"><b>색상</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="save"><b>설정 저장</b><small></small></button><button data-n="set"><b>설정</b><small></small></button></nav>
 <div id="body">
 <div class="tab" data-t="test" hidden><div class="hd"><h2>다시보기 시험</h2><button id="tCopy">결과 복사</button></div>
  <section class="box"><h3>준비</h3><ol class="ck" id="tc"></ol></section>
@@ -170,6 +182,11 @@ a{color:#1D4FC0}
  </section>
  <section class="box"><h3>제목</h3><label class="fld" style="display:block;"><span>중계 보드 위쪽 제목</span><input id="lgN" maxlength="30"></label>
  </section></div>
+<div class="tab" data-t="color" hidden><div class="hd"><h2>색상</h2></div>
+ <section class="box"><h3>프로그램 배경</h3><div id="sw"></div>
+  <div class="cl" data-c="bg"><span><b>직접 고르기</b><small>글자와 칸의 색은 배경에 맞춰 저절로 바뀝니다</small></span><input type="color" aria-label="직접 고르기 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="직접 고르기 색상 코드"><button>기본색</button></div><div class="cl" data-c="accent"><span><b>강조색</b><small>고른 메뉴와 주요 버튼</small></span><input type="color" aria-label="강조색 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="강조색 색상 코드"><button>기본색</button></div></section>
+ <section class="box"><h3>방송 화면</h3><div class="cl" data-c="plate"><span><b>밝은 칸</b><small>시계, 라인업 위쪽, 중계 보드 제목</small></span><input type="color" aria-label="밝은 칸 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="밝은 칸 색상 코드"><button>기본색</button></div><div class="cl" data-c="dark"><span><b>진한 칸</b><small>점수, 승부 예측 배경</small></span><input type="color" aria-label="진한 칸 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="진한 칸 색상 코드"><button>기본색</button></div><div class="cl" data-c="grass"><span><b>잔디</b><small>전체 라인업의 배경</small></span><input type="color" aria-label="잔디 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="잔디 색상 코드"><button>기본색</button></div>
+  <p class="hint" style="margin-top:12px">팀 색은 경기 진행에서 팀 이름 옆의 수정을 눌러 바꿉니다.</p></section></div>
 <div class="tab" data-t="obs" hidden><div class="hd"><h2>OBS 연결</h2><span class="hint" id="obsS"></span></div>
  <section class="box"><h3>같은 컴퓨터에서 OBS를 쓸 때</h3><ol><li>소스 목록에서 + 를 누르고 브라우저를 고릅니다.</li><li>아래 주소를 URL에 넣고 너비 1920, 높이 1080으로 맞춥니다.</li><li>이 소스를 캐릭터나 캠보다 위에 둡니다. 옆 라인업 화면은 라인업과 점수판 말고는 투명합니다.</li></ol>
  <div class="url"><input readonly id="u1" aria-label="방송 화면 주소"><button onclick="copy('u1')">주소 복사</button></div>
@@ -180,6 +197,11 @@ a{color:#1D4FC0}
 </section>
  <section class="box"><h3>프릭샷처럼 브라우저 소스가 없을 때</h3><ol><li>아래 초록 배경 주소를 크롬에서 열고 F11로 전체 화면을 만듭니다.</li><li>방송 프로그램에서 그 화면을 추가하고 크로마키로 초록색을 뺍니다.</li></ol>
  <div class="url"><input readonly id="u2" aria-label="초록 배경 주소"><button onclick="copy('u2')">주소 복사</button></div></section></div>
+<div class="tab" data-t="save" hidden><div class="hd"><h2>설정 저장</h2></div>
+ <section class="box"><h3>지금 설정 저장하기</h3><p class="hint">색상, 화면 꾸미기, 알림 시간, 골 연출, 데이터로 받을 것을 한 벌로 저장합니다. API 키와 경기 내용은 들어가지 않습니다.</p>
+  <form class="url" id="psF" style="margin:0"><input id="psN" maxlength="20" placeholder="예: 평소 방송" aria-label="저장할 이름"><button class="pri">저장</button></form></section>
+ <section class="box"><h3>저장한 설정</h3><div id="ps"></div></section>
+ <section class="box"><h3>파일로 옮기기</h3><p class="hint">다른 컴퓨터에서 쓰거나 따로 보관할 때 씁니다.</p><div class="row"><button id="psX">파일로 내보내기</button><button id="psI">파일에서 가져오기</button><input type="file" id="psU" accept=".json,application/json" hidden><button class="txt" id="psR" style="margin-left:auto">처음 설정으로 되돌리기</button></div></section></div>
 <div class="tab" data-t="set" hidden><div class="hd"><h2>설정</h2></div>
  <section class="box"><h3>API 키</h3><form onsubmit="saveKey(event,'k2')"><label class="fld"><span id="kS"></span></label><div class="url"><input id="k2" type="password" autocomplete="off" placeholder="새 API 키" aria-label="새 API 키"><button>키 저장</button></div></form><label class="fld"><span>경기 중 데이터 갱신 간격 (카드, 교체까지 받을 때만)</span><select id="iv" aria-describedby="ivh"><option value="0">자동 (남은 횟수에 맞춰 조절)</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option></select></label>
  <p class="hint" style="margin:6px 0 16px">무료 요금제는 하루 100번까지 조회할 수 있어 자동을 권합니다.</p>
@@ -232,6 +254,26 @@ async function cmd(c,x={}){try{await api('api/cmd',{cmd:c,...x});return true}cat
 const dlg=id=>$('#'+id).showModal(),shut=b=>b.closest('dialog').close();
 $$('dialog').forEach(d=>d.addEventListener('mousedown',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 function txt(c){const n=parseInt(c.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return 1.05/(.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)+.05)>=3?'#fff':'#1A2036'}
+// 색. 배경색 하나를 고르면 칸, 버튼, 글자색을 잘 보이게 맞춘다
+const SW=[['베이지',''],['흰색','#F3F4F6'],['하늘','#D9E8F5'],['민트','#D8EDE1'],['분홍','#F8DFE6'],['라벤더','#E5DFF4'],['회색','#C9CDD3'],['남색','#18223F'],['검정','#17181C']];
+const DEF={bg:'#EFE5D3',accent:'#1A2036',plate:'#FFFFFF',dark:'#1A2036',grass:'#2F7F53'};
+const rgb=c=>{const n=parseInt(c.slice(1),16);return[n>>16&255,n>>8&255,n&255]},hex=a=>'#'+a.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('').toUpperCase();
+const mix=(a,b,k)=>{a=rgb(a);b=rgb(b);return hex(a.map((x,i)=>x+(b[i]-x)*k))},lum=c=>{const[r,g,b]=rgb(c).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+const con=(a,b)=>{a=lum(a);b=lum(b);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)},on=c=>con('#FFFFFF',c)>=con('#14110D',c)?'#FFFFFF':'#14110D';
+// c를 바탕 b 위에서 대비 k가 나올 때까지 밝게 또는 어둡게
+function fit(c,b,k){const to=on(b);for(let i=0;i<=20;i++){const x=mix(c,to,i/20);if(con(x,b)>=k)return x}return to}
+let thK='',picking=false;
+function theme(bg,ac){const k=(bg||'')+'|'+(ac||'');if(k===thK)return;thK=k;try{localStorage.theme=k}catch{}
+ const st=document.documentElement.style,set=o=>{for(const x in o)st.setProperty('--'+x,o[x])};
+ for(const x of['bg','p','p2','line','fg','mut','ok','warn','bad','hv','hd','hdt','hdi','hdb','hdh','hbad','nh','bf','bm','bok','bwarn','in','lk','ink','inkt','ink2','inkm'])st.removeProperty('--'+x);
+ let p='#FCF8F0',b=DEF.bg;st.colorScheme='light';
+ if(bg){b=bg;const dk=on(bg)==='#FFFFFF',W='#FFFFFF',K='#000000';st.colorScheme=dk?'dark':'light';
+  p=dk?(lum(bg)>.05?mix(bg,K,.42):mix(bg,W,.08)):mix(bg,W,.78);const fg=dk?mix(p,W,.92):mix(bg,'#14110D',.92),p2=dk?mix(p,W,.13):mix(p,bg,lum(bg)>.85?1:.72),hd=dk?mix(bg,K,.22):mix(bg,K,.07),f=fit(mix(bg,on(bg),.88),bg,4.5);
+  set({bg,p,p2:lum(bg)>.85&&!dk?mix(bg,K,.05):p2,line:dk?mix(p,W,.18):mix(bg,K,.1),fg,mut:fit(mix(fg,p,.35),dk?p2:p,4.6),hv:dk?mix(p,W,.22):mix(p2,K,.09),hd,hdt:fit(mix(hd,on(hd),.75),hd,4.6),hdi:on(hd),hdb:dk?mix(hd,W,.14):mix(hd,W,.6),hdh:dk?mix(hd,W,.24):W,hbad:fit('#B3261E',hd,4.5),nh:dk?mix(bg,W,.12):mix(bg,K,.08),bf:f,bm:fit(mix(f,bg,.3),bg,4.6),
+   bok:fit('#17713F',bg,4.6),bwarn:fit('#9A5200',bg,4.6),ok:fit('#17713F',p,4.6),warn:fit('#9A5200',p,4.6),bad:fit('#B3261E',p,4.6),in:dk?mix(p,K,.3):W,lk:fit('#1D4FC0',p,4.6)})}
+ if(bg||ac){let a=ac||(on(b)==='#FFFFFF'?'#E9DFC8':DEF.accent);a=fit(fit(a,b,1.6),p,1.6);const t=on(a);set({ink:a,inkt:t,ink2:mix(a,t,.14),inkm:fit(mix(t,a,.22),a,4.5)})}
+ $('meta[name=theme-color]').content=bg?getComputedStyle(document.documentElement).getPropertyValue('--hd').trim():'#E3D4B8'}
+try{const[a,b]=(localStorage.theme||'|').split('|');if(/^(#[0-9A-F]{6})?$/i.test(a)&&/^(#[0-9A-F]{6})?$/i.test(b))theme(a,b)}catch{}
 const CAP={'1H':45,'2H':90,'ET1':105,'ET2':120};
 const ST={NS:'경기 전','1H':'전반',HT:'하프타임','2H':'후반',BT:'연장 준비',ET1:'연장 전반',ET2:'연장 후반',P:'승부차기',FT:'경기 종료',INT:'경기 중단',PST:'경기 연기',CANC:'경기 취소'};
 const NEXT={NS:[['1H','전반 시작']],'1H':[['HT','전반 종료']],HT:[['2H','후반 시작'],['1H','전반으로 되돌리기']],'2H':[['FT','경기 종료'],['BT','연장전으로'],['HT','하프타임으로 되돌리기']],BT:[['ET1','연장 전반 시작'],['P','승부차기로']],ET1:[['ET2','연장 후반 시작']],ET2:[['FT','경기 종료'],['P','승부차기로']],P:[['FT','경기 종료']],FT:[['2H','후반으로 되돌리기']],INT:[['1H','전반 재개'],['2H','후반 재개']]};
@@ -272,12 +314,12 @@ function renderNav(){const v=S.view,R=S.replay,on=!!trk,ok=scan?.st==='ok',xi=S.
  if(S.mode==='demo')put('alert','연습 경기');else if(S.feed.source!=='screen')put('alert','데이터로 받는 중','ok');else put('alert',!on?'중계 창 연결 안 됨':ok?'점수 읽는 중':'점수가 안 보임',on&&ok?'ok':'warn');
  put('lineup',xi===2?'두 팀 모두 있음':xi?'한 팀만 있음':'아직 없음');
  put('pred',S.preds.length?`${S.preds.length}개 받음${S.predClosed?', 마감':''}`:'받은 예측 없음');
- put('look',SC[v.scene]||'');put('obs',S.obs?'연결됨':'연결 안 됨',S.obs?'ok':'warn');put('set',S.ver&&/^\d/.test(S.ver)?'버전 '+S.ver:S.ver||'');
+ put('look',SC[v.scene]||'');put('obs',S.obs?'연결됨':'연결 안 됨',S.obs?'ok':'warn');{const f=SW.find(x=>x[1]===(v.bg||'').toUpperCase());put('color',f?f[0]:'직접 고른 색');const n=(S.presets||[]).length;put('save',n?`${n}개 저장됨`:'저장한 설정 없음')}put('set',S.ver&&/^\d/.test(S.ver)?'버전 '+S.ver:S.ver||'');
  $('#obsS').textContent=S.obs?'OBS가 방송 화면을 열고 있습니다':'아직 OBS가 연결되지 않았습니다';
  $('#lookT').textContent=`지금 화면: ${SC[v.scene]||''}`;$('#lookN').textContent=v.scene==='off'?'방송에 아무것도 나가지 않습니다. 오른쪽에서 화면을 고르세요.':'오른쪽에서 화면을 바꾸면 그 화면에 맞는 설정이 나옵니다.';
 }
 function render(){
- const r=document.documentElement.style,v=S.view;
+ const r=document.documentElement.style,v=S.view;if(!picking)theme(v.bg,v.accent);renderColor();renderSaved();
  S.teams.forEach((t,i)=>{r.setProperty(i?'--a':'--h',t.color);r.setProperty(i?'--at':'--ht',txt(t.color))});
  renderNav();$('#ttl').textContent=S.synced||S.teams[0].name!=='홈팀'?`${S.teams[0].name} 대 ${S.teams[1].name}`:'축구 입중계';
  $$('#scene button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v.scene));
@@ -483,6 +525,32 @@ async function saveKey(e,id){e.preventDefault();const k=$('#'+id).value;if(!k.tr
 function openSetText(){$('#kS').textContent=S.feed.hasKey?'API-Football 키가 저장되어 있습니다':'API-Football 키가 없습니다'}
 function fillSet(){openSetText();const put=(q,v)=>{const e=$(q);if(document.activeElement!==e&&e.value!==String(v))e.value=v};put('#iv',S.feed.speed);put('#gS',S.view.goalSec);put('#cS',S.view.cardSec);put('#gB',S.view.goalFx||'cast');put('#lgN',S.league)}
 // 설정은 바꾸는 즉시 저장한다
+// 색상
+$('#sw').innerHTML=SW.map(([n,c])=>`<button data-v="${c}"><i style="background:${c||DEF.bg}"></i>${n}</button>`).join('');
+$$('#sw button').forEach(b=>b.onclick=()=>setView({bg:b.dataset.v}));
+$$('.cl').forEach(d=>{const k=d.dataset.c,[pk,hx]=$$('input',d);
+ // 고르는 동안 바로 보여 주고, 저장은 잠깐 멈췄을 때 한 번만 한다
+ let w;const go=v=>{clearTimeout(w);picking=false;setView({[k]:v})};
+ pk.oninput=()=>{const v=pk.value.toUpperCase();hx.value=v;if(k==='bg'||k==='accent'){picking=true;theme(k==='bg'?v:S.view.bg,k==='accent'?v:S.view.accent)}clearTimeout(w);w=setTimeout(()=>go(v),250)};
+ pk.onchange=()=>go(pk.value.toUpperCase());
+ hx.onchange=()=>{let v=hx.value.trim().toUpperCase();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9A-F]{3}$/.test(v))v='#'+[...v.slice(1)].map(x=>x+x).join('');if(!/^#[0-9A-F]{6}$/.test(v)){hx.value=S.view[k]||DEF[k];return toast('색상 코드는 #1A2036처럼 적으세요',1)}hx.value=v;go(v)};
+ $('button',d).onclick=()=>go('')});
+function renderColor(){const v=S.view;$$('#sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.bg||'').toUpperCase()));
+ $$('.cl').forEach(d=>{const k=d.dataset.c,[pk,hx]=$$('input',d),c=(v[k]||k==='accent'&&getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||DEF[k]).toUpperCase();if(document.activeElement!==pk||!picking)pk.value=c;if(document.activeElement!==hx)hx.value=c;$('button',d).disabled=!v[k]})}
+// 설정 저장
+let psK='';const when=t=>{const d=new Date(t);return`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}. ${two(d.getHours())}:${two(d.getMinutes())}`};
+function renderSaved(){const L=S.presets||[],k=JSON.stringify(L);if(k===psK)return;psK=k;$('#psX').disabled=!L.length;
+ $('#ps').innerHTML=L.length?L.map((p,i)=>`<div data-i="${i}"><span class="c">${['bg','accent','plate','dark'].map(c=>`<i style="background:${p.view[c]||DEF[c]}"></i>`).join('')}</span><span style="min-width:0"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${p.at?when(p.at)+' 저장':''}</small></span><button class="pri" data-a="load">불러오기</button><button data-a="over" title="지금 설정으로 바꿔 저장합니다">덮어쓰기</button><button class="txt" data-a="del">지우기</button></div>`).join(''):'<p class="empty">아직 저장한 설정이 없습니다. 이름을 적고 저장을 누르면 여기에 나옵니다.</p>';
+ $$('#ps [data-a]').forEach(b=>b.onclick=async()=>{const n=S.presets[+b.closest('[data-i]').dataset.i].name,a=b.dataset.a;
+  if(a==='load'){if(await cmd('presetLoad',{s:n}))toast(`'${n}' 설정을 불러왔습니다`)}
+  else if(a==='over'){if(confirm(`'${n}'에 지금 설정을 덮어쓸까요?`)&&await cmd('presetSave',{s:n}))toast('저장했습니다')}
+  else if(confirm(`'${n}' 설정을 지울까요?`)&&await cmd('presetDel',{s:n}))toast('지웠습니다')})}
+$('#psF').onsubmit=async e=>{e.preventDefault();const n=$('#psN').value.trim().replace(/\s+/g,' ');if(!n)return toast('저장할 이름을 적으세요',1);if((S.presets||[]).some(p=>p.name===n)&&!confirm(`같은 이름의 설정이 이미 있습니다. 지금 설정으로 덮어쓸까요?`))return;if(await cmd('presetSave',{s:n})){$('#psN').value='';toast('지금 설정을 저장했습니다')}};
+$('#psX').onclick=()=>{const a=document.createElement('a'),d=new Date;a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'SoccerCast',kind:'settings',presets:S.presets},null,1)],{type:'application/json'}));a.download=`SoccerCast 설정 ${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);toast('다운로드 폴더에 저장했습니다')};
+$('#psI').onclick=()=>$('#psU').click();
+$('#psU').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{if(f.size>2e5)throw 0;j=JSON.parse(await f.text());if(j.app!=='SoccerCast'||!Array.isArray(j.presets))throw 0}catch{return toast('SoccerCast에서 내보낸 설정 파일이 아닙니다',1)}
+ const same=j.presets.filter(p=>(S.presets||[]).some(x=>x.name===p?.name)).length;if(same&&!confirm(`이름이 같은 설정 ${same}개를 파일의 내용으로 바꿀까요?`))return;if(await cmd('presetImport',{presets:j.presets}))toast(`설정 ${j.presets.length}개를 가져왔습니다. 불러오기를 누르면 적용됩니다`)};
+$('#psR').onclick=async()=>{if(confirm('색상과 화면 설정을 모두 처음 상태로 되돌릴까요? 저장한 설정은 그대로 남습니다.')&&await cmd('presetReset'))toast('처음 설정으로 되돌렸습니다')};
 const saved=ok=>ok&&toast('저장했습니다'),sec=(q,d)=>Math.min(20,Math.max(3,+$(q).value||d));
 $('#iv').onchange=async e=>saved(await cmd('interval',{n:+e.target.value}));
 $('#lgN').onchange=async e=>saved(await cmd('league',{s:e.target.value}));

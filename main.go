@@ -74,13 +74,14 @@ func (c Config) level() string {
 }
 
 type App struct {
-	E     *Engine
-	API   *APIClient
-	Cfg   Config
-	Names *Names
-	feed  *Feeder
-	demo  *Demo
-	dir   string
+	E       *Engine
+	API     *APIClient
+	Cfg     Config
+	Names   *Names
+	Presets []Preset // 이름을 붙여 저장한 설정
+	feed    *Feeder
+	demo    *Demo
+	dir     string
 
 	hubMu  sync.Mutex
 	subs   map[chan []byte]bool
@@ -118,6 +119,7 @@ func newApp(dir, base string) *App {
 		Names: &Names{Teams: map[string]TeamName{}, Players: map[string]string{}}, demo: &Demo{now: time.Now}}
 	a.load("config.json", &a.Cfg)
 	a.load("names.json", a.Names)
+	a.load("presets.json", &a.Presets)
 	if a.Names.Teams == nil {
 		a.Names.Teams = map[string]TeamName{}
 	}
@@ -266,7 +268,7 @@ func (a *App) snapshot() map[string]any {
 	b, _ := json.Marshal(map[string]any{
 		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "kickoff": m.Kickoff, "status": m.Status,
 		"teams": m.Teams, "score": a.E.scores(), "offset": m.Offset, "pen": m.Pen, "hasPen": m.HasPen,
-		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo()})
+		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets})
 	return map[string]any{"raw": json.RawMessage(b)}
 }
 
@@ -339,18 +341,19 @@ func (a *App) stream(w http.ResponseWriter, r *http.Request) {
 // ---------- 명령 ----------
 
 type Cmd struct {
-	Cmd    string       `json:"cmd"`
-	Side   int          `json:"side"`
-	N      int          `json:"n"`
-	M      int          `json:"m"`
-	S      string       `json:"s"`
-	Key    string       `json:"key"`
-	Event  *Event       `json:"event"`
-	Silent bool         `json:"silent"`
-	Team   *Team        `json:"team"`
-	View   *View        `json:"view"`
-	Swap   bool         `json:"swap"`
-	Preds  []Prediction `json:"preds"`
+	Cmd     string       `json:"cmd"`
+	Side    int          `json:"side"`
+	N       int          `json:"n"`
+	M       int          `json:"m"`
+	S       string       `json:"s"`
+	Key     string       `json:"key"`
+	Event   *Event       `json:"event"`
+	Silent  bool         `json:"silent"`
+	Team    *Team        `json:"team"`
+	View    *View        `json:"view"`
+	Swap    bool         `json:"swap"`
+	Preds   []Prediction `json:"preds"`
+	Presets []Preset     `json:"presets"`
 }
 
 var colorStates = map[string]bool{"NS": true, "1H": true, "HT": true, "2H": true, "BT": true, "ET1": true, "ET2": true, "P": true, "FT": true, "INT": true}
@@ -527,12 +530,30 @@ func (a *App) run(c Cmd) error {
 		if c.View == nil {
 			return errors.New("화면 설정이 없습니다")
 		}
-		v := *c.View
-		v.GoalSec, v.CardSec = min(max(v.GoalSec, 3), 20), min(max(v.CardSec, 3), 20)
-		if v.GoalFx != "big" && v.GoalFx != "small" {
-			v.GoalFx = "cast"
+		e.V = c.View.valid()
+	case "presetSave":
+		return a.presetSave(c.S)
+	case "presetDel":
+		return a.presetDel(c.S)
+	case "presetImport":
+		return a.presetImport(c.Presets)
+	case "presetLoad", "presetReset":
+		var moved bool
+		var err error
+		if c.Cmd == "presetReset" {
+			p := Preset{View: defaultView()}
+			if testBuild != "" {
+				p.Level = "all"
+			}
+			moved, err = a.apply(p)
+		} else {
+			moved, err = a.presetLoad(c.S)
 		}
-		e.V = v
+		if moved {
+			m.Quiet = m.Mode == "api" || m.Mode == "replay"
+			poke = m.Quiet
+		}
+		return err
 	case "league":
 		m.League = clean(c.S, 30)
 	case "manual":

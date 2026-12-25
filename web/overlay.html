@@ -166,6 +166,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .jr.s-clear .tk{background:var(--jc);border:calc(var(--j)*.045) solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.5)}
 .sp.k.s-clear .p .nm{background:rgba(16,19,32,.82);text-shadow:none;padding:1px 9px 2px;border-radius:5px;margin-top:-2px;position:relative;font-weight:700}
 .jr.s-chalk .bl,.jr.s-neon .bl,.jr.s-clear .bl{right:calc(var(--j)*-.06);bottom:calc(var(--j)*.06)}.jr.s-clear .num,.jr.s-neon .num{top:50%}
+/* 유니폼 모양들: 야간 경기장, 팀 컬러, 화이트, 라커룸, 스티커 */
+.sp.k.s-vivid .p .nm{color:var(--vn);text-shadow:var(--vs)}
+.sp.k.s-white .p .nm{color:#1A2036;text-shadow:none}.sp.k.s-white .no0{color:#1A2036!important}
+.sp.k.s-locker .p .nm{background:#F4F1EA;color:#1A2036;text-shadow:none;padding:1px 9px 2px;border-radius:3px;margin-top:5px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.s-locker .shirt,.s-sticker .shirt{overflow:visible}
+.sp.k.s-sticker .kh{background:none;color:#fff;padding:0 6px}.sp.k.s-sticker .kh .t,.sp.k.s-sticker .kh .f{-webkit-text-stroke:9px #1A2036;paint-order:stroke fill}.sp.k.s-sticker .kh:before{left:6px;right:6px;height:10px;border-radius:6px;box-shadow:0 0 0 3px #fff,0 3px 7px 2px rgba(0,0,0,.4)}.sp.k.s-sticker .kh img{filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))}
+.sp.k.s-sticker .p .nm{text-shadow:none;-webkit-text-stroke:7px #1A2036;paint-order:stroke fill;margin-top:4px}
+#lineup .pitch.s-night{background:radial-gradient(ellipse at 0 0,rgba(214,236,255,.26),transparent 42%),radial-gradient(ellipse at 100% 0,rgba(214,236,255,.26),transparent 42%),repeating-linear-gradient(90deg,#123C2D 0 120px,#0E3226 120px 240px)}
+#lineup .pitch.s-white{background:repeating-linear-gradient(90deg,#F8F9FC 0 120px,#EBEEF5 120px 240px)}#lineup .pitch.s-white>svg g{stroke:#8E98AF}#lineup .pitch.s-white .n{background:#1A2036;color:#fff}
 /* 승부 예측 */
 #pred .sp{--c:var(--dk);--ct:var(--dkt)}
 #pred .ln{position:absolute;white-space:pre;color:var(--dkt);font-weight:700;font-size:30px;line-height:42px;height:42px;overflow:hidden}
@@ -366,17 +375,25 @@ const mixc=(a,b,k)=>{const f=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=f(
 const dist=(a,b)=>[1,3,5].reduce((s,i)=>s+Math.abs(parseInt(a.slice(i,i+2),16)-parseInt(b.slice(i,i+2),16)),0);
 // 골키퍼는 두 팀 색과 가장 다른 색을 입힌다
 const keeper=i=>{const c=S.teams.map(t=>t.color);return['#4E9F3D','#E8A317','#2AA5B8','#8E5BB5'].map((k,n)=>[k,Math.min(dist(k,c[0]),dist(k,c[1])*1)-n*12]).sort((a,b)=>b[1]-a[1])[i?1:0][0]};
-function shirt(c){const lt=txt(c)===ink,sl=lt?mixc(c,'#1A2036',.1):'#F4F4F6',cf=lt?'#1A2036':mixc(c,'#000000',.12),co=lt?'#1A2036':'#F4F4F6',R='<path d="M69 9L91 24Q97 29 95 37L90 49Q82 52 74 45L72 40Z" ';
- const half=f=>`${R}fill="${sl}"/><path d="M95.5 35L90 49Q82 52 74 45L75.4 40.5Q84 45.5 89.6 43.4L93.4 33.6Z" fill="${cf}"/><path d="M74 45L72 40L70 20Q78 28 74 45Z" fill="#000" opacity=".12"/>`;
- return`<svg class="shirt" viewBox="0 0 100 92"><g>${half()}</g><g transform="matrix(-1 0 0 1 100 0)">${half()}</g><path d="M33 6Q50 17 67 6L76 11Q73 45 76 84Q50 91 24 84Q27 45 24 11Z" fill="${c}"/><path d="M76 11Q73 45 76 84Q70 86.500 63 87.500Q68 50 64 9L67 6Z" fill="#000" opacity=".13"/><path d="M24 11Q27 45 24 84L30 85.700Q32 45 29.500 8Z" fill="#fff" opacity=".1"/><path d="M33 6Q50 17 67 6L64 4.500Q50 9 36 4.500Z" fill="${mixc(c,'#000000',.45)}"/><path d="M33 6Q50 17.500 67 6" fill="none" stroke="${co}" stroke-width="3.400"/></svg>`}
+const BODY='M33 6Q50 17 67 6L76 11Q73 45 76 84Q50 91 24 84Q27 45 24 11Z',SLV='M69 9L91 24Q97 29 95 37L90 49Q82 52 74 45L72 40Z',OUT='M33 6Q50 17 67 6L76 11L91 24Q97 29 95 37L90 49Q82 52 74.500 46Q74 66 76 84Q50 91 24 84Q26 66 25.500 46Q18 52 10 49L5 37Q3 29 9 24L24 11Z';
+// 옷 모양은 종류마다 조금씩 다르다. b 몸통, sl 소매, cf 소매 끝, co 깃
+function shirt(c,kind='shirt'){const lt=txt(c)===ink,K='#1A2036',flat=kind==='white'||kind==='sticker';let b=c,sl=lt?mixc(c,K,.1):'#F4F4F6',cf=lt?K:mixc(c,'#000000',.12),co=lt?K:'#F4F4F6',deco='',back='';
+ if(kind==='vivid'){const w=vbody(c);sl=w==='#FFFFFF'?'#EDEFF5':'#2A3350';cf=w==='#FFFFFF'?mixc(c,'#000000',.42):c;co=cf;b=w}
+ if(kind==='night'){sl=c;cf=lt?K:'#F4F4F6';deco=`<path d="M24.200 20Q26 50 24 84L28.500 85.300Q31 50 28.500 9ZM75.800 20Q74 50 76 84L71.500 85.300Q69 50 71.500 9Z" fill="${co}" opacity=".92"/>`}
+ if(kind==='white'){sl=c;cf=mixc(c,lt?K:'#FFFFFF',lt?.45:.75);co=cf}
+ if(kind==='locker'){sl=mixc(c,'#000000',.2);cf=co;deco=`<path d="M40 11L50 25L60 11L67 6L62 20L50 30L38 20L33 6Z" fill="${co}"/>`;back='<g fill="none" stroke="#D9DEE8" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M50 -3V-11Q50 -17 55.500 -17T60 -22"/><path d="M50 -3L68 9M50 -3L32 9"/></g>'}
+ if(kind==='sticker'){sl=mixc(c,lt?K:'#FFFFFF',lt?.16:.2);cf=lt?K:mixc(c,'#000000',.25);back=`<path d="${OUT}" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round"/>`;deco='<path d="M30 14Q38 22 45 21L38 82Q31 81 27 80Q30 45 28 14Z" fill="#fff" opacity=".22"/>'}
+ const half=`<path d="${SLV}" fill="${sl}"/><path d="M95.500 35L90 49Q82 52 74 45L75.400 40.500Q84 45.500 89.600 43.400L93.400 33.600Z" fill="${cf}"/>${kind==='night'?`<path d="M79 15.800L87 33L90 31.500L82 17.900Z" fill="${co}"/>`:''}${flat?'':'<path d="M74 45L72 40L70 20Q78 28 74 45Z" fill="#000" opacity=".12"/>'}`;
+ return`<svg class="shirt" viewBox="0 0 100 92">${back}<g>${half}</g><g transform="matrix(-1 0 0 1 100 0)">${half}</g><path d="${BODY}" fill="${b}"/>${deco}${flat?'':`<path d="M76 11Q73 45 76 84Q70 86.500 63 87.500Q68 50 64 9L67 6Z" fill="#000" opacity=".13"/><path d="M24 11Q27 45 24 84L30 85.700Q32 45 29.500 8Z" fill="#fff" opacity=".1"/>`}${kind==='locker'?'':`<path d="M33 6Q50 17 67 6L64 4.500Q50 9 36 4.500Z" fill="${mixc(b,'#000000',.45)}"/><path d="M33 6Q50 17.500 67 6" fill="none" stroke="${co}" stroke-width="3.400"/>`}${kind==='white'?`<path d="${OUT}" fill="none" stroke="${mixc(c,K,lt?.55:.45)}" stroke-width="2.200" stroke-linejoin="round"/>`:''}</svg>`}
+const vbody=c=>lumi(c)>.6?'#1A2036':'#FFFFFF',SHIRTS=['shirt','night','vivid','white','locker','sticker'];
 // 어두운 색은 빛나 보이게, 밝은 바탕에서는 읽히게 맞춘다
 const lumi=c=>{const f=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return(f[0]*.299+f[1]*.587+f[2]*.114)/255};
 const glow=c=>{let k=0;while(lumi(mixc(c,'#FFFFFF',k))<.46&&k<.7)k+=.05;return mixc(c,'#FFFFFF',k)},onWhite=c=>{let k=0;while(lumi(mixc(c,'#10131F',k))>.5&&k<.9)k+=.05;return mixc(c,'#10131F',k)};
 // 분필로 그린 원. 선수마다 조금씩 다르게 어긋난다
 function chalkO(c,n,gk){const a=(n*37)%360,o=(n%5)-2;return`<svg class="tk" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-linecap="round" transform="rotate(${a} 50 50)"><path d="M50 ${9+o}C76 8 92 27 91 50S74 92 50 91 8 74 9 49 25 ${10-o} 56 7" stroke-width="5"/><path d="M47 13C72 11 88 29 88 52S70 89 47 88" stroke-width="2.200" opacity=".6"/>${gk?'<circle cx="50" cy="50" r="33" stroke-width="2.600" stroke-dasharray="9 7"/>':''}</g></svg>`}
 const STY=()=>S.view.style||'shirt';
-function jr(i,p,k){const st=STY(),gk=p.row===1,c=gk?keeper(i):S.teams[i].color,art=st==='shirt'?shirt(c):st==='chalk'?chalkO(mixc(S.teams[i].color,'#FFFFFF',lumi(S.teams[i].color)<.25?.62:.45),(p.num||1)+i*3,gk):'<div class="tk"></div>';
- return`<div class="jr s-${st}" style="--jt:${txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div>`}
+function jr(i,p,k){const st=STY(),gk=p.row===1,c=gk?keeper(i):S.teams[i].color,art=SHIRTS.includes(st)?shirt(c,st):st==='chalk'?chalkO(mixc(S.teams[i].color,'#FFFFFF',lumi(S.teams[i].color)<.25?.62:.45),(p.num||1)+i*3,gk):'<div class="tk"></div>';
+ return`<div class="jr s-${st}" style="--jt:${st==='vivid'?(lumi(c)>.6?c:onWhite(c)):txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div>`}
 let jersey=true;
 function lineup(){
  jersey=STY()!=='band'&&STY()!=='list';
@@ -416,17 +433,23 @@ function logo(t){ // 받아 온 로고만 자리를 준다. 못 받으면 1분 �
 const SL=.139,PH=1000,HD=128;let force=null;
 // 위가 좁은 사다리꼴 경기장. (u,v)는 0~1 자리
 function sideShirt(i,W){
- const v=S.view,t=S.teams[i],lg=logo(t),cur=current(i),H=754,TW=W*.86,rows=Math.max(0,...cur.xi.map(p=>p.row)),n=rows||5,cnt={},w=q=>TW+(W-6-TW)*q,at=(u,q)=>[W/2+(u-.5)*w(q),4+q*(H-20)],pt=a=>a.map(([u,q])=>at(u,q).map(x=>x.toFixed(1)).join(' ')).join('L');
+ const v=S.view,t=S.teams[i],lg=logo(t),cur=current(i),H=754,TW=W*(STY()==='locker'||STY()==='sticker'?1:.86),rows=Math.max(0,...cur.xi.map(p=>p.row)),n=rows||5,cnt={},w=q=>TW+(W-6-TW)*q,at=(u,q)=>[W/2+(u-.5)*w(q),4+q*(H-20)],pt=a=>a.map(([u,q])=>at(u,q).map(x=>x.toFixed(1)).join(' ')).join('L');
  cur.xi.forEach(p=>cnt[p.row]=Math.max(cnt[p.row]||0,p.col));
  // 검은 유니폼은 묻히지 않게 경기장을 밝힌다
- const blk=[1,3,5].reduce((a,i)=>a+parseInt(t.color.slice(i,i+2),16),0)<170,base=blk?mixc(t.color,'#8E95A6',.5):mixc(t.color,'#0D0D12',.8),deep=blk?mixc(t.color,'#8E95A6',.36):mixc(t.color,'#08080B',.9),ln=mixc(t.color,'#FFFFFF',.72),a=at(0,1),b=at(1,1),cx=W/2,cy=at(.5,.41)[1];
- let h=`<div class="kh" style="--tc:${t.color}">${lg?`<img src="${esc(lg)}" alt="">`:''}<div class="t">${esc(t.name)}</div>${t.formation?`<div class="f">${esc(t.formation)}</div>`:''}</div>`;
- h+=`<svg class="fld" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}V${b[1]+14}H${a[0]}Z" fill="${mixc(t.color,'#000000',.55)}"/><path d="M${pt([[0,0],[1,0],[1,1],[0,1]])}Z" fill="${base}" fill-opacity=".95"/>${[0,1,2,3,4].map(k=>`<path d="M${pt([[0,k*.2],[1,k*.2],[1,k*.2+.1],[0,k*.2+.1]])}Z" fill="${deep}" fill-opacity=".45"/>`).join('')}
- <g fill="none" stroke="${ln}" stroke-opacity=".62" stroke-width="2.500"><path d="M${pt([[0,0],[1,0],[1,1],[0,1]])}Z" stroke-opacity=".9" stroke-width="3.500"/><path d="M${pt([[0,.41],[1,.41]])}"/><ellipse cx="${cx}" cy="${cy}" rx="${W*.16}" ry="${H*.105}"/><path d="M${pt([[.18,0],[.18,.13],[.82,.13],[.82,0]])}M${pt([[.35,0],[.35,.05],[.65,.05],[.65,0]])}M${pt([[.18,1],[.18,.79],[.82,.79],[.82,1]])}M${pt([[.34,1],[.34,.905],[.66,.905],[.66,1]])}"/></g></svg>`;
- const J=Math.min(W>500?112:98,H/n*.68);
+ const blk=[1,3,5].reduce((a,i)=>a+parseInt(t.color.slice(i,i+2),16),0)<170,base=blk?mixc(t.color,'#8E95A6',.5):mixc(t.color,'#0D0D12',.8),deep=blk?mixc(t.color,'#8E95A6',.36):mixc(t.color,'#08080B',.9),ln=mixc(t.color,'#FFFFFF',.72),st=STY(),lit=lumi(t.color)>.6,a=at(0,1),b=at(1,1),cx=W/2,cy=at(.5,.41)[1];
+ // 모양별 바닥색, 줄무늬, 선, 앞쪽 턱
+ const[B,D,L,E,op]=st==='night'?['#143F30','#0E3024','#FFFFFF',mixc(t.color,'#000000',.15),.45]:st==='vivid'?[mixc(t.color,lit?'#10131F':'#000000',lit?.12:.04),mixc(t.color,lit?'#10131F':'#000000',lit?.24:.2),lit?'#1A2036':'#FFFFFF',mixc(t.color,'#000000',.5),.6]:st==='white'?['#F9FAFD','#E6EAF2',onWhite(t.color),onWhite(t.color),.9]:[base,deep,ln,mixc(t.color,'#000000',.55),.45];
+ let h=khead(t);
+ if(st==='locker'){ // 옷걸이 봉이 줄마다 있는 라커룸
+  const dk=lumi(t.color)<.2,w0=dk?'#6A7185':mixc(t.color,'#232733',.84),w1=dk?'#4F5568':mixc(t.color,'#14161E',.86),rh=(H*.985)/n;
+  h+=`<svg class="fld" style="top:108px" width="${W}" height="${H+22}" viewBox="0 0 ${W} ${H+22}"><rect width="${W}" height="${H+22}" fill="${w0}"/>${[0,1,2,3,4,5].map(k=>`<rect x="${k*W/6}" width="${W/12}" height="${H+22}" fill="${w1}" opacity=".5"/><path d="M${k*W/6} 0V${H+22}" stroke="#000" stroke-opacity=".35" stroke-width="2"/>`).join('')}${Array.from({length:n},(_,k)=>{const y=k*rh+20;return`<rect y="${y+6}" width="${W}" height="16" fill="#000" opacity=".2"/><rect y="${y}" width="${W}" height="8" fill="#B9C0CE"/><rect y="${y+1}" width="${W}" height="2.500" fill="#fff" opacity=".75"/>`}).join('')}<rect y="${H+12}" width="${W}" height="10" fill="${t.color}"/></svg>`}
+ else if(st!=='sticker')h+=`<svg class="fld" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}V${b[1]+14}H${a[0]}Z" fill="${E}"/><path id="gr${i}" d="M${pt([[0,0],[1,0],[1,1],[0,1]])}Z" fill="${B}" fill-opacity="${st==='shirt'?.95:1}"/>${[0,1,2,3,4].map(k=>`<path d="M${pt([[0,k*.2],[1,k*.2],[1,k*.2+.1],[0,k*.2+.1]])}Z" fill="${D}" fill-opacity="${st==='shirt'?.45:.8}"/>`).join('')}
+ ${st==='night'?`<defs><radialGradient id="fl${i}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#DDF0FF" stop-opacity=".42"/><stop offset="1" stop-color="#DDF0FF" stop-opacity="0"/></radialGradient><clipPath id="fc${i}"><use href="#gr${i}"/></clipPath></defs><g clip-path="url(#fc${i})"><ellipse cx="${W*.12}" cy="0" rx="${W*.55}" ry="${H*.42}" fill="url(#fl${i})"/><ellipse cx="${W*.88}" cy="0" rx="${W*.55}" ry="${H*.42}" fill="url(#fl${i})"/></g>`:''}
+ <g fill="none" stroke="${L}" stroke-opacity="${st==='shirt'?.62:op}" stroke-width="2.500"><path d="M${pt([[0,0],[1,0],[1,1],[0,1]])}Z" stroke-opacity=".9" stroke-width="3.500"/><path d="M${pt([[0,.41],[1,.41]])}"/><ellipse cx="${cx}" cy="${cy}" rx="${W*.16}" ry="${H*.105}"/><path d="M${pt([[.18,0],[.18,.13],[.82,.13],[.82,0]])}M${pt([[.35,0],[.35,.05],[.65,.05],[.65,0]])}M${pt([[.18,1],[.18,.79],[.82,.79],[.82,1]])}M${pt([[.34,1],[.34,.905],[.66,.905],[.66,1]])}"/></g></svg>`;
+ const J=Math.min(W>500?112:98,H/n*(st==='locker'?.58:st==='sticker'?.64:.68)),lk=st==='locker'?H/n*.07:0,vs=st==='vivid'?`--vn:${lit?'#1A2036':'#fff'};--vs:${lit?'none':'0 2px 3px rgba(0,0,0,.6)'};`:'';
  for(const p of cur.xi){const c=cnt[p.row],q=(n-p.row+.5)/n,sp={1:1,2:.62,3:.96}[c]||1.02;let f=(p.col-.5)/c;if(v.flip)f=1-f;
   const[x,y]=at(.5+(f-.5)*sp,q*.985+.004),slot=w(q)*sp/c,k=cur.mark[p.id]||{},j=Math.min(J,slot*.92);
-  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${Math.min(slot-6,170,2*Math.min(.5+(f-.5)*sp,.5-(f-.5)*sp)*w(q)+10)}" style="left:${x}px;top:${118+y}px;--j:${j}px;--s:28px">${jr(i,p,k)}<div class="nm">${esc(p.name)}</div></div>`}
+  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${Math.min(slot-6,170,2*Math.min(.5+(f-.5)*sp,.5-(f-.5)*sp)*w(q)+10)}" style="${vs}left:${x}px;top:${118+y+lk}px;--j:${j}px;--s:28px">${jr(i,p,k)}<div class="nm">${esc(p.name)}</div></div>`}
  if(!cur.xi.length)h+=`<div class="no0" style="left:${W/2}px;top:${118+H*.41}px;color:#fff">라인업 발표 전</div>`;
  return h}
 const khead=(t,extra='')=>{const lg=logo(t);return`<div class="kh" style="--tc:${t.color};${extra}">${lg?`<img src="${esc(lg)}" alt="">`:''}<div class="t">${esc(t.name)}</div>${t.formation?`<div class="f">${esc(t.formation)}</div>`:''}</div>`};
@@ -452,7 +475,7 @@ function sideFlat(i,W,st){const v=S.view,t=S.teams[i],cur=current(i),H=766,Y0=st
   if(st==='card'){const cw=Math.min(slot-9,W>500?132:122),ch=Math.min(rh-14,cw*1.06);h+=`${head} data-w="${cw-10}" style="left:${x}px;top:${y}px;--cw:${cw}px;--ch:${ch}px;--s:26px;--nc:${onWhite(col)};--nt:${mixc(col,'#FFFFFF',.72)}"><div class="cdk"><div class="num">${p.num||''}</div><div class="nm"><span>${esc(p.name)}</span></div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div></div>`}
   else h+=`${head} data-w="${Math.min(slot-(st==='clear'?4:6),180)}" style="left:${x}px;top:${y}px;--j:${j}px;--s:28px;--gl:${gl}">${jr(i,p,k)}<div class="nm">${esc(p.name)}</div></div>`}
  return h+(cur.xi.length?'':NOXI(W,Y0+H*.42))}
-const sideAny=(i,W)=>{const st=STY();return st==='shirt'?sideShirt(i,W):st==='list'?sideList(i,W):sideFlat(i,W,st)};
+const sideAny=(i,W)=>{const st=STY();return SHIRTS.includes(st)?sideShirt(i,W):st==='list'?sideList(i,W):sideFlat(i,W,st)};
 function sideHTML(i,W){
  const v=S.view,t=S.teams[i],lg=logo(t),big=S.teams.some(logo),HD=big?230:128,cur=current(i),off=Math.round(SL*PH),rows=Math.max(0,...cur.xi.map(p=>p.row)),n=rows||5,rh=(PH-HD)/n,cnt={};
  cur.xi.forEach(p=>cnt[p.row]=Math.max(cnt[p.row]||0,p.col));

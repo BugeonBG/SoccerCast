@@ -337,7 +337,7 @@ func builtinMatch() Snapshot {
 	return s
 }
 
-const replayGuide = `다시보기로 시험하기 (시험용 프로그램)
+const replayGuide = `다시보기로 시험하기 (프로토타입)
 
 1. 본 프로그램(SoccerCast.exe)이 켜져 있으면 저절로 꺼집니다. 둘은 함께 켤 수 없습니다.
 2. 쿠팡플레이에서 아스널 대 맨유 다시보기를 별도 크롬 창으로 띄웁니다.

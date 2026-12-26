@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
+      REPO: BugeonBG/SoccerCast
     steps:
       - name: 배포 파일 받기
         run: |
@@ -22,6 +22,7 @@ jobs:
           cd "$RUNNER_TEMP/rel"; { echo "$tag"; sha256sum *; } | tee "$RUNNER_TEMP/out/1-hash.txt"
       - uses: actions/checkout@v4
         with:
+          repository: BugeonBG/SoccerCast
           ref: ${{ env.TAG }}
       - uses: actions/setup-go@v5
         with:
@@ -71,7 +72,7 @@ jobs:
         shell: pwsh
     env:
       GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
+      REPO: BugeonBG/SoccerCast
     steps:
       - name: 배포 파일 받기
         run: |

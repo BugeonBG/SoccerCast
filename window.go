@@ -83,6 +83,8 @@ func (a *App) runWindow(u string) {
 func (a *App) quit() {
 	a.saveLast()
 	a.send("bye", 1)
+	go a.linkStop()
+	go a.guestLeave()
 	time.Sleep(400 * time.Millisecond)
 	a.winMu.Lock()
 	if a.win != nil {
@@ -95,7 +97,7 @@ func (a *App) quit() {
 func windowDir(dir string) string {
 	if os.Getenv("SOCCERCAST_DIR") == "" {
 		if c, err := os.UserCacheDir(); err == nil {
-			return filepath.Join(c, appName, "window") // 시험용과 본 프로그램이 점수 위치를 함께 쓴다
+			return filepath.Join(c, map[bool]string{true: dataName(), false: appName}[managerBuild != ""], "window") // 시험용과 본 프로그램이 점수 위치를 함께 쓴다
 		}
 	}
 	return filepath.Join(dir, "window")

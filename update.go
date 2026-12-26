@@ -25,7 +25,7 @@ var repo string
 
 type Release struct {
 	Version string                 `json:"version"`
-	Files   map[string]ReleaseFile `json:"files"` // main, test
+	Files   map[string]ReleaseFile `json:"files"` // main, test, manager
 }
 
 type ReleaseFile struct {
@@ -241,6 +241,9 @@ func (a *App) applyUpdate(base string, rel Release, exe string) error {
 	kind := "main"
 	if testBuild != "" {
 		kind = "test"
+	}
+	if managerBuild != "" {
+		kind = "manager"
 	}
 	fresh := exe + ".new"
 	defer os.Remove(fresh)

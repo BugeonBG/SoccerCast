@@ -37,6 +37,9 @@ var testBuild string
 var version = "개발"
 
 func appTitle() string {
+	if managerBuild != "" {
+		return appName + " 매니저"
+	}
 	if testBuild != "" {
 		return appName + " Dev"
 	}
@@ -45,6 +48,9 @@ func appTitle() string {
 
 // 설정을 저장하는 폴더. Dev 버전은 예전 이름(Test)의 폴더를 그대로 써서 키와 설정이 이어진다
 func dataName() string {
+	if managerBuild != "" {
+		return appName + " Manager"
+	}
 	if testBuild != "" {
 		return appName + " Test"
 	}
@@ -63,6 +69,9 @@ type Config struct {
 	BadUpdate string `json:"badUpdate,omitempty"` // 마지막으로 적용한 버전
 	Lan       bool   `json:"lan,omitempty"`       // 다른 컴퓨터의 OBS에서 보기
 	LanKey    string `json:"lanKey,omitempty"`    // 그 주소에 넣는 암호
+	Link      bool   `json:"link,omitempty"`      // 매니저 연결 켜기
+	LinkCode  string `json:"linkCode,omitempty"`  // 초대 코드
+	LinkName  string `json:"linkName,omitempty"`  // 매니저 이름
 	Key       string `json:"key"`
 	Interval  int    `json:"interval"`         // 0 = 자동
 	Source    string `json:"source"`           // 골 알림 기준: screen(기본) 또는 data
@@ -110,6 +119,12 @@ type App struct {
 	lanMu  sync.Mutex
 	lanSrv *http.Server // 다른 컴퓨터의 OBS용
 
+	manager bool // 매니저 프로그램이다
+	linkDo  sync.Mutex
+	linkMu  sync.Mutex
+	host    *linkHost  // 매니저를 받는 쪽
+	guest   *linkGuest // 매니저 프로그램
+
 	repMu   sync.Mutex // 다시보기로 쓰는 경기
 	repID   int
 	repSnap Snapshot
@@ -127,7 +142,7 @@ type fxEntry struct {
 }
 
 func newApp(dir, base string) *App {
-	a := &App{dir: dir, subs: map[chan []byte]bool{}, dirty: make(chan struct{}, 1), fxCache: map[string]fxEntry{},
+	a := &App{manager: managerBuild != "", dir: dir, subs: map[chan []byte]bool{}, dirty: make(chan struct{}, 1), fxCache: map[string]fxEntry{},
 		Names: &Names{Teams: map[string]TeamName{}, Players: map[string]string{}}, demo: &Demo{now: time.Now}}
 	fresh := true
 	for _, f := range []string{"config.json", "last.json"} {
@@ -150,7 +165,19 @@ func newApp(dir, base string) *App {
 	if testBuild != "" && a.Cfg.Level == "" { // 시험은 횟수 제한이 없으므로 카드와 교체까지 본다
 		a.Cfg.Level = "all"
 	}
-	a.E = newEngine(func(kind string, p any) { a.send(kind, p) })
+	a.E = newEngine(func(kind string, p any) {
+		a.send(kind, p)
+		if h := a.hostNow(); h != nil && kind == "alert" {
+			if b, err := json.Marshal(p); err == nil {
+				h.mu.Lock()
+				n := h.count()
+				h.mu.Unlock()
+				if n > 0 {
+					go h.send(linkMsg{T: "alert", D: b})
+				}
+			}
+		}
+	})
 	a.restore()
 	if testBuild != "" && a.E.M.Mode != "replay" && a.E.M.Plan == "" && len(a.E.M.Events) == 0 { // 켜자마자 넣어 둔 경기로 시작한다
 		a.E.M = newMatch()
@@ -272,6 +299,15 @@ func (a *App) obsCount() int {
 }
 
 func (a *App) snapshot() map[string]any {
+	b := a.ownState()
+	if a.manager {
+		b = a.managerState(b)
+	}
+	return map[string]any{"raw": json.RawMessage(b)}
+}
+
+func (a *App) ownState() []byte {
+	link := a.linkInfo()
 	a.E.mu.Lock()
 	defer a.E.mu.Unlock()
 	m := a.E.M
@@ -289,12 +325,13 @@ func (a *App) snapshot() map[string]any {
 	b, _ := json.Marshal(map[string]any{
 		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "kickoff": m.Kickoff, "plan": m.Plan, "status": m.Status,
 		"teams": m.Teams, "score": a.E.scores(), "offset": m.Offset, "pen": m.Pen, "hasPen": m.HasPen,
-		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets, "seenVer": a.Cfg.SeenVer})
-	return map[string]any{"raw": json.RawMessage(b)}
+		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets, "seenVer": a.Cfg.SeenVer, "link": link})
+	return b
 }
 
 func (a *App) changed() {
 	a.send("state", a.snapshot()["raw"])
+	a.linkKick()
 	select {
 	case a.dirty <- struct{}{}:
 	default:
@@ -433,6 +470,17 @@ func (a *App) run(c Cmd) error {
 			return errors.New("팀 값이 올바르지 않습니다")
 		}
 		ev.Player, ev.Assist, ev.Note = clean(ev.Player, 30), clean(ev.Assist, 30), clean(ev.Note, 40)
+		// 골 창을 여는 사이에 화면 읽기나 다른 사람이 같은 골을 먼저 넣었으면 점수를 또 올리지 않는다
+		if isGoal(ev.Kind) && c.N > 0 && e.score(ev.Side) >= c.N {
+			if last := e.lastGoal(ev.Side); last != nil && last.Manual && last.Player == "" && (ev.Player != "" || ev.PID != 0) {
+				e.setScorer(last.Key, ev)
+				return nil
+			}
+			if ev.Player == "" && ev.PID == 0 {
+				return errors.New("이 골은 방금 방송에 들어갔습니다. 점수를 또 올리지 않았습니다")
+			}
+			return errors.New("이 골은 방금 득점자까지 들어갔습니다. 경기 기록을 확인하세요")
+		}
 		e.manualEvent(ev, c.Silent)
 		a.askScorer()
 	case "source":
@@ -570,6 +618,24 @@ func (a *App) run(c Cmd) error {
 		if sync {
 			e.kitColors()
 		}
+	case "scene":
+		v := e.V
+		v.Scene = c.S
+		if v = v.valid(); v.Scene != c.S {
+			return errors.New("고를 수 없는 화면입니다")
+		}
+		e.V = v
+	case "link", "linkNew":
+		if c.Cmd == "linkNew" {
+			a.Cfg.LinkCode = newCode()
+		} else {
+			a.Cfg.Link = c.N == 1
+		}
+		go a.linkApply()
+		if _, ok := cleanCode(a.Cfg.LinkCode); !ok {
+			a.Cfg.LinkCode = newCode()
+		}
+		return a.save("config.json", a.Cfg)
 	case "kit", "kitSave", "kitReset":
 		return a.kitCmd(c)
 	case "presetSave":
@@ -898,6 +964,15 @@ func (a *App) handler() http.Handler {
 		defer a.E.mu.Unlock()
 		reply(w, map[string]any{"season": kitFile.Season, "teams": kitFile.Teams, "user": a.Names.Kits, "keys": [2]string{kitKey(a.E.M.Teams[0]), kitKey(a.E.M.Teams[1])}}, nil)
 	})
+	mux.HandleFunc("GET /api/link", func(w http.ResponseWriter, r *http.Request) { // 이 컴퓨터의 조작판만 볼 수 있다
+		a.E.mu.Lock()
+		defer a.E.mu.Unlock()
+		get := ""
+		if repo != "" {
+			get = "https://github.com/" + repo + "/releases/latest/download/" + managerFile
+		}
+		reply(w, map[string]string{"code": a.Cfg.LinkCode, "name": a.Cfg.LinkName, "get": get}, nil)
+	})
 	mux.HandleFunc("GET /api/notes", func(w http.ResponseWriter, r *http.Request) { reply(w, patchNotes(), nil) })
 	mux.HandleFunc("GET /api/fixtures", a.listFixtures)
 	mux.HandleFunc("GET /api/epl", a.eplList)
@@ -924,7 +999,11 @@ func (a *App) handler() http.Handler {
 			reply(w, nil, errors.New("명령을 읽을 수 없습니다"))
 			return
 		}
-		err := a.run(c)
+		run := a.run
+		if a.manager {
+			run = a.managerRun
+		}
+		err := run(c)
 		if err == nil {
 			a.changed()
 		}
@@ -997,6 +1076,9 @@ func takeOver(port int, u string) net.Listener {
 
 func main() {
 	port := 7780
+	if managerBuild != "" {
+		port = 7782 // 방송 프로그램과 한 컴퓨터에서 함께 켤 수 있다
+	}
 	if v, err := strconv.Atoi(os.Getenv("SOCCERCAST_PORT")); err == nil {
 		port = v
 	}
@@ -1048,8 +1130,15 @@ func main() {
 			fmt.Println("다른 컴퓨터의 OBS용 주소: " + err.Error())
 		}
 	}
-	go a.feed.loop()
-	go a.eplLoop()
+	if !a.manager {
+		go a.feed.loop()
+		go a.eplLoop()
+		if a.Cfg.Link {
+			a.linkStart()
+		}
+	} else if code, ok := cleanCode(a.Cfg.LinkCode); ok {
+		a.guestJoin(code, a.Cfg.LinkName)
+	}
 	go a.saver()
 	go a.saveOnExit()
 	if testBuild != "" {

@@ -43,6 +43,16 @@ func (e *Engine) screenScore(h, a int) {
 	}
 }
 
+func (e *Engine) lastGoal(side int) *Event {
+	var last *Event
+	for i := range e.M.Events {
+		if ev := &e.M.Events[i]; isGoal(ev.Kind) && ev.Side == side && (last == nil || ev.At >= last.At) {
+			last = ev
+		}
+	}
+	return last
+}
+
 func (e *Engine) cancelLastGoal(side int) {
 	for i := len(e.M.Events) - 1; i >= 0; i-- {
 		if ev := e.M.Events[i]; isGoal(ev.Kind) && ev.Side == side {

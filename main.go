@@ -38,12 +38,12 @@ var version = "개발"
 
 func appTitle() string {
 	if testBuild != "" {
-		return appName + " 프로토타입"
+		return appName + " Dev"
 	}
 	return appName
 }
 
-// 설정을 저장하는 폴더. 프로토타입은 예전 이름(Test)의 폴더를 그대로 써서 키와 설정이 이어진다
+// 설정을 저장하는 폴더. Dev 버전은 예전 이름(Test)의 폴더를 그대로 써서 키와 설정이 이어진다
 func dataName() string {
 	if testBuild != "" {
 		return appName + " Test"
@@ -1053,7 +1053,7 @@ func main() {
 	go a.saver()
 	go a.saveOnExit()
 	if testBuild != "" {
-		fmt.Println("[프로토타입] 지난 경기 다시보기로 골 알림을 시험하는 프로그램입니다.")
+		fmt.Println("[Dev] 지난 경기 다시보기로 골 알림을 시험하는 프로그램입니다.")
 	}
 	fmt.Println("버전 " + version)
 	fmt.Println("축구 입중계 프로그램이 켜졌습니다. 방송하는 동안 이 창을 닫지 마세요.")

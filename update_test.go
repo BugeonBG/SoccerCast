@@ -68,7 +68,7 @@ func TestDownloadAndSwap(t *testing.T) {
 	}
 }
 
-// 이름이 바뀌어도 프로토타입의 설정 폴더는 그대로여야 한다
+// 이름이 바뀌어도 Dev 버전의 설정 폴더는 그대로여야 한다
 func TestDataName(t *testing.T) {
 	defer func(v string) { testBuild = v }(testBuild)
 	testBuild = ""
@@ -76,7 +76,7 @@ func TestDataName(t *testing.T) {
 		t.Error(dataName(), appTitle())
 	}
 	testBuild = "1"
-	if dataName() != "SoccerCast Test" || appTitle() != "SoccerCast 프로토타입" {
+	if dataName() != "SoccerCast Test" || appTitle() != "SoccerCast Dev" {
 		t.Error(dataName(), appTitle())
 	}
 }

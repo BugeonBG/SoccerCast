@@ -7,7 +7,7 @@
 [최신 버전](../../releases/latest)에서 `SoccerCast.exe`를 받아 실행하세요. 설치는 필요 없습니다. (Windows 64비트, 크롬이나 엣지 필요)
 
 - `SoccerCast.exe`: 방송용
-- `SoccerCast-Prototype.exe`: 프로토타입. 지난 경기 다시보기로 골 알림을 시험하는 버전
+- `SoccerCast-Dev.exe`: 지난 경기 다시보기로 골 알림을 시험하는 버전
 
 켤 때 새 버전이 있으면 스스로 업데이트합니다. 설정에서 끌 수 있습니다.
 

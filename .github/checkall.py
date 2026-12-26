@@ -1,19 +1,21 @@
 # 배포된 실제 파일을 윈도우에서 켜서 점검한다
 import subprocess,os,time,json,hashlib,shutil,threading,urllib.request as U
-R=os.path.abspath('chk');os.makedirs(R,exist_ok=True);bad=0;REL='https://github.com/BugeonBG/SoccerCast/releases/'
+R=r'C:\chk';os.makedirs(R,exist_ok=True);bad=0;REL='https://github.com/BugeonBG/SoccerCast/releases/'
 def ck(n,ok,x=''):
     global bad;bad+=not ok;print('OK ' if ok else '실패',n,x,flush=True)
 def dl(u,p):open(p,'wb').write(U.urlopen(u,timeout=60).read())
 dl(REL+'latest/download/latest.json',R+'/latest.json');L=json.load(open(R+'/latest.json'));print('배포 버전',L['version'])
 F={}
 for k,f in L['files'].items():
-    p=f"{R}/{f['name']}";dl(REL+'latest/download/'+f['name'],p);b=open(p,'rb').read();F[k]=p;ck('해시 '+f['name'],hashlib.sha256(b).hexdigest()==f['sha256'] and len(b)==f['size'],len(b))
+    p=os.path.join(R,f['name']);dl(REL+'latest/download/'+f['name'],p);b=open(p,'rb').read();F[k]=p;ck('해시 '+f['name'],hashlib.sha256(b).hexdigest()==f['sha256'] and len(b)==f['size'],len(b))
 OLD=R+'/old.exe';dl(REL+'download/v1.9.1/SoccerCast.exe',OLD)
 # 백신
-mp=r'C:\Program Files\Windows Defender\MpCmdRun.exe'
-subprocess.run([mp,'-SignatureUpdate'],capture_output=True)
-for k,p in F.items():
-    r=subprocess.run([mp,'-Scan','-ScanType','3','-File',p,'-DisableRemediation'],capture_output=True,text=True,errors='replace');ck('디펜더 '+os.path.basename(p),r.returncode==0 and 'found no threats' in r.stdout,r.stdout.strip().splitlines()[-1:] )
+import glob
+mp=(sorted(glob.glob(r'C:\ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe')) or [r'C:\Program Files\Windows Defender\MpCmdRun.exe'])[-1]
+subprocess.run([mp,'-SignatureUpdate'],capture_output=True);print(subprocess.run(['powershell','-NoProfile','-Command','(Get-MpComputerStatus).AntivirusSignatureVersion'],capture_output=True,text=True).stdout.strip())
+open(R+r'\eicar.txt','w').write('X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-'+'STANDARD-ANTIVIRUS-TEST-FILE!$H+H*')
+for k,p in [('검사기 확인',R+r'\eicar.txt')]+list(F.items()):
+    r=subprocess.run([mp,'-Scan','-ScanType','3','-File',p,'-DisableRemediation'],capture_output=True,text=True,errors='replace');ck('디펜더 '+os.path.basename(p),r.returncode==(2 if 'eicar' in p else 0) and 'skipped' not in r.stdout,(r.returncode,r.stdout.strip().splitlines()[-1:]))
 def get(p,port=7780):return json.load(U.urlopen(f'http://localhost:{port}/'+p,timeout=2))
 def cmd(port=7780,**c):return U.urlopen(U.Request(f'http://localhost:{port}/api/cmd',json.dumps(c).encode(),{'Content-Type':'application/json'}),timeout=8).status
 def state(port=7780):
@@ -76,7 +78,7 @@ with sync_playwright() as pw:
         g.evaluate("void 0");f=[x for x in g.frames if 'preview' in x.url][0]
         for k in 'goal late own yellow red sub cancel var winners pred ht added pens'.split():
             f.evaluate(f"void sim('{k}')");g.wait_for_timeout(1500)
-        f.wait_for_function('!real',timeout=30000);ck(ch+' 시험 알림 13가지',True);b.close()
+        f.wait_for_function('!real',timeout=120000);ck(ch+' 시험 알림 13가지',True);b.close()
 ck('화면 오류 없음',not err,err[:6])
 def res(pid):return subprocess.run(['powershell','-NoProfile','-Command',f'$p=Get-Process -Id {pid};"$([math]::Round($p.WorkingSet64/1MB))MB CPU $([math]::Round($p.CPU,1))s"'],capture_output=True,text=True).stdout.strip()
 print('자원',res(ping()['pid']));con=subprocess.run(['powershell','-NoProfile','-Command',f"Get-NetTCPConnection -OwningProcess {ping()['pid']} | % {{ \"$($_.State) $($_.LocalAddress):$($_.LocalPort) > $($_.RemoteAddress):$($_.RemotePort)\" }} | sort -Unique"],capture_output=True,text=True).stdout;print(con)

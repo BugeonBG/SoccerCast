@@ -32,3 +32,17 @@ jobs:
       - if: always()
         run: |
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz -C /tmp gitleaks && /tmp/gitleaks detect --redact --no-banner -v || true
+  newgo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: go version && go vet ./... && go test ./... && GOOS=windows go build -ldflags "-s -w -H windowsgui" -o /tmp/a.exe . && ls -l /tmp/a.exe
+      - if: always()
+        run: GOBIN=/tmp/b go install golang.org/x/vuln/cmd/govulncheck@latest && (GOTOOLCHAIN=local /tmp/b/govulncheck ./... || true)

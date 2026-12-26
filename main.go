@@ -1135,6 +1135,7 @@ func main() {
 	if !a.manager {
 		go a.feed.loop()
 		go a.eplLoop()
+		go a.namesLoop()
 		if a.Cfg.Link {
 			go a.linkApply()
 		}

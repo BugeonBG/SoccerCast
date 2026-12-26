@@ -1,17 +1,127 @@
 package main
 
-import "strings"
+import (
+	"strings"
+	"sync/atomic"
+	"time"
+)
 
 var foldMap = strings.NewReplacer("ø", "o", "ö", "o", "ó", "o", "ò", "o", "ô", "o", "õ", "o", "ő", "o", "á", "a", "à", "a", "â", "a", "ã", "a", "ä", "a", "å", "a", "ă", "a", "é", "e", "è", "e", "ê", "e", "ë", "e", "ę", "e", "í", "i", "ì", "i", "î", "i", "ï", "i", "ı", "i", "ú", "u", "ù", "u", "û", "u", "ü", "u", "ç", "c", "ć", "c", "č", "c", "ñ", "n", "ń", "n", "š", "s", "ş", "s", "ś", "s", "ž", "z", "ż", "z", "ğ", "g", "ł", "l", "đ", "d", "ý", "y", "ß", "ss", "æ", "ae", ".", " ", "’", "'")
 
-// "Declan Rice" 와 "D. Rice" 를 모두 "d rice" 로 맞춘다. 한국 선수는 성명 전체로 찾는다.
-func playerKey(name string) string {
-	p := strings.Fields(foldMap.Replace(strings.ToLower(name)))
-	full := strings.Join(p, " ")
-	if _, ok := playerDict[full]; ok || len(p) < 2 {
-		return full
+// 새로 받을 수 있는 이름 목록(web/players.txt). 프로그램에 든 것보다 먼저 본다
+var moreNames atomic.Pointer[map[string]string]
+
+func init() {
+	b, _ := webFS.ReadFile("web/players.txt")
+	m := parseNames(b)
+	moreNames.Store(&m)
+}
+
+func parseNames(b []byte) map[string]string {
+	m := map[string]string{}
+	for _, l := range strings.Split(string(b), "\n") {
+		k, v, ok := strings.Cut(strings.TrimSpace(l), "=")
+		if v = clean(v, 30); ok && !strings.HasPrefix(k, "#") && k != "" && v != "" {
+			m[k] = v
+		}
 	}
-	return string([]rune(p[0])[:1]) + " " + strings.Join(p[1:], " ")
+	return m
+}
+
+// 한글 이름을 찾는다. "Declan Rice" 와 "D. Rice" 는 모두 "d rice" 로 찾고,
+// "Emiliano Buendía Stati" 처럼 긴 이름은 첫 글자에 가운데나 끝 이름을 붙여서도 찾는다
+func korean(name string) (string, bool) {
+	p := strings.Fields(foldMap.Replace(strings.ToLower(name)))
+	if len(p) == 0 {
+		return "", false
+	}
+	keys := []string{strings.Join(p, " ")}
+	if len(p) > 1 {
+		f := string([]rune(p[0])[:1]) + " "
+		keys = append(keys, f+strings.Join(p[1:], " "))
+		if len(p) > 2 {
+			keys = append(keys, f+p[len(p)-1], f+p[1])
+		}
+	}
+	for _, k := range keys {
+		if v, ok := (*moreNames.Load())[k]; ok {
+			return v, true
+		}
+		if v, ok := playerDict[k]; ok {
+			return v, true
+		}
+	}
+	return name, false
+}
+
+// 이름 목록을 새로 받아 이미 나와 있는 라인업에도 넣는다. 사용자가 고친 이름은 건드리지 않는다
+func (a *App) namesLoop() {
+	set := func(b []byte) bool {
+		m := parseNames(b)
+		if len(m) < 100 { // 엉뚱한 것을 받았다
+			return false
+		}
+		moreNames.Store(&m)
+		return true
+	}
+	own := ownBase()
+	if a.eplURL != "" {
+		own = a.eplURL
+	}
+	for {
+		if own != "" {
+			if b, err := getFile(own + "players.txt"); err == nil {
+				set(b)
+			}
+		}
+		if a.renameAll() {
+			a.changed()
+		}
+		time.Sleep(20 * time.Minute)
+	}
+}
+
+func (a *App) renameAll() bool {
+	a.E.mu.Lock()
+	defer a.E.mu.Unlock()
+	m, hit := &a.E.M, false
+	if m.Mode != "api" {
+		return false
+	}
+	fix := func(id int, name *string) {
+		if n := a.Names.player(id, *name); n != *name {
+			*name, hit = n, true
+		}
+	}
+	for i := range m.Teams {
+		t := &m.Teams[i]
+		for _, l := range [][]Player{t.XI, t.Bench} {
+			for j := range l {
+				if l[j].Name == l[j].Orig {
+					fix(l[j].ID, &l[j].Name)
+				}
+			}
+		}
+		if n, ok := korean(t.Coach); ok && n != t.Coach {
+			t.Coach, hit = n, true
+		}
+	}
+	for i := range m.Events {
+		ev := &m.Events[i]
+		for _, x := range []struct {
+			id   int
+			name *string
+		}{{ev.PID, &ev.Player}, {ev.AID, &ev.Assist}} {
+			if p := a.E.findPlayer(a.E.playerSide(*ev), x.id); p != nil && x.id != 0 {
+				if *x.name != p.Name {
+					*x.name, hit = p.Name, true
+				}
+			} else if *x.name != "" {
+				fix(x.id, x.name)
+			}
+		}
+	}
+	return hit
 }
 
 // 자주 나오는 선수의 한글 이름. 여기 없으면 원래 이름 그대로 두고, 조작판에서 고친 이름이 항상 우선한다.

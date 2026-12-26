@@ -231,7 +231,8 @@ func TestFreeQuotaLastsMatch(t *testing.T) {
 func TestPlayerNames(t *testing.T) {
 	n := &Names{Players: map[string]string{"7": "브페"}}
 	for in, want := range map[string]string{"D. Rice": "라이스", "Declan Rice": "라이스", "M. Ødegaard": "외데고르", "Martin Odegaard": "외데고르",
-		"Casemiro": "카세미루", "Gabriel Magalhães": "마갈량이스", "V. van Dijk": "판데이크", "Virgil van Dijk": "판데이크", "Heung-Min Son": "손흥민", "Son Heung-Min": "손흥민", "X. Unknown": "X. Unknown", "": ""} {
+		"Casemiro": "카세미루", "Gabriel Magalhães": "마갈량이스", "V. van Dijk": "판데이크", "Virgil van Dijk": "판데이크", "Heung-Min Son": "손흥민", "Son Heung-Min": "손흥민", "X. Unknown": "X. Unknown", "": "",
+		"E. Buendía": "부엔디아", "Emiliano Buendía Stati": "부엔디아", "T. Harwood-Bellis": "하우드벨리스", "Nico O'Reilly": "오라일리", "J. van Hecke": "판헤커", "Ao Tanaka": "다나카", "Tarik Muharemović": "무하레모비치", "Unai Emery": "에메리"} {
 		if g := n.player(1, in); g != want {
 			t.Errorf("%q → %q, want %q", in, g, want)
 		}
@@ -642,5 +643,22 @@ func TestNotes(t *testing.T) {
 	}
 	if a.run(Cmd{Cmd: "notesSeen"}) != nil || newApp(dir, "").Cfg.SeenVer != version || newApp(dir, "").Cfg.Key != "k" {
 		t.Fatal("확인")
+	}
+}
+
+// 영어로 나와 있던 라인업과 기록도 이름 목록이 늘면 한글로 바뀐다. 사용자가 고친 이름은 그대로 둔다
+func TestRenameAll(t *testing.T) {
+	a := newApp(t.TempDir(), "http://127.0.0.1:1")
+	m := &a.E.M
+	m.Mode = "api"
+	m.Teams[0].Coach = "U. Emery"
+	m.Teams[0].XI = []Player{{ID: 1, Name: "E. Buendía", Orig: "E. Buendía"}, {ID: 2, Name: "맥긴이", Orig: "J. McGinn"}, {ID: 3, Name: "Q. Nobody", Orig: "Q. Nobody"}}
+	m.Events = []Event{{Key: "a", Kind: "goal", Side: 0, PID: 1, Player: "E. Buendía", AID: 2, Assist: "맥긴이"}, {Key: "b", Kind: "yellow", Side: 1, PID: 9, Player: "A. Tanaka"}}
+	if !a.renameAll() || a.renameAll() {
+		t.Error("한 번만 바뀌어야 한다")
+	}
+	x := m.Teams[0].XI
+	if x[0].Name != "부엔디아" || x[1].Name != "맥긴이" || x[2].Name != "Q. Nobody" || m.Teams[0].Coach != "에메리" || m.Events[0].Player != "부엔디아" || m.Events[0].Assist != "맥긴이" || m.Events[1].Player != "다나카" {
+		t.Errorf("%+v %+v", x, m.Events)
 	}
 }

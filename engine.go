@@ -435,6 +435,9 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 				t.Color = n.Color
 			}
 			t.Formation, t.Coach = n.Formation, n.Coach
+			if v, ok := korean(n.Coach); ok {
+				t.Coach = v
+			}
 			t.XI, t.Bench = localize(n.XI, names), localize(n.Bench, names)
 		}
 	}

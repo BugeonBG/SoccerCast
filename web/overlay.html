@@ -48,9 +48,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #board .big.h{left:668px;color:var(--ht)} #board .big.a{left:992px;color:var(--at)}
 #board .pk{position:absolute;top:520px;left:50%;transform:translateX(-50%);background:var(--pl);color:var(--pt);padding:4px 26px;font-weight:700;font-size:34px;display:flex;gap:14px;align-items:center}
 #board .pk .num{font-size:48px}
-#board .ls{position:absolute;top:500px;width:460px;bottom:50px;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+#board .ls{position:absolute;top:500px;width:460px;bottom:50px;overflow:hidden;display:flex;flex-direction:column;gap:calc(12px*var(--z,1))}
 #board .ls.h{left:84px;color:var(--ht)} #board .ls.a{right:84px;color:var(--at);align-items:flex-end}
-#board .ls div{display:flex;align-items:center;gap:16px;font-size:38px;font-weight:700;max-width:460px}
+#board .ls div{display:flex;align-items:center;gap:16px;font-size:38px;font-weight:700;max-width:460px;zoom:var(--z,1)}
 #board .ls.a div{flex-direction:row-reverse}
 #board .ls .num{font-size:42px;opacity:.92;white-space:nowrap}
 #board .ls em{font-style:normal;font-weight:600;font-size:28px;opacity:.85;white-space:nowrap}
@@ -126,7 +126,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .jr .num{position:absolute;left:0;right:0;top:51%;transform:translateY(-50%);text-align:center;font-size:calc(var(--j)*.46);line-height:1;letter-spacing:-.5px;color:var(--jt)}
 .jr .num.eg{-webkit-text-stroke:calc(var(--j)*.085) var(--je);paint-order:stroke fill}
 .jr .bl{position:absolute;right:calc(var(--j)*-.03);bottom:calc(var(--j)*-.05);display:flex;flex-direction:column-reverse;align-items:center}
-.ball{display:block;width:calc(var(--j)*.37);height:calc(var(--j)*.37);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}.jr .ball+.ball{margin-bottom:calc(var(--j)*-.05)}.pl .jr .bl{bottom:calc(var(--j)*.04)}
+.ball{display:block;width:calc(var(--j)*.37);height:calc(var(--j)*.37);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}.jr .ball+.ball{margin-bottom:calc(var(--j)*(.32*var(--f,1) - .37))}.balls .ball+.ball{margin-left:calc(32px*(var(--f,1) - 1))}.sp .p .bd .ball+.ball{margin-top:calc(32px*(var(--f,1) - 1))}.pl .jr .bl{bottom:calc(var(--j)*.04)}
 .jr .bl b{font:800 calc(var(--j)*.2)/1.25 Pret;background:#fff;color:#1A2036;border-radius:20px;padding:0 6px;margin-bottom:2px}
 .jr .cardi{position:absolute;left:calc(var(--j)*.02);top:calc(var(--j)*-.04);width:calc(var(--j)*.21);height:calc(var(--j)*.3);transform:rotate(-8deg)}
 .jr .in{position:absolute;left:calc(var(--j)*-.02);bottom:calc(var(--j)*-.02);background:#167A44;color:#fff;font:800 calc(var(--j)*.19)/1.4 Pret;padding:0 6px;border-radius:4px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
@@ -150,7 +150,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .sp.k.s-card .p .cdk .nm{display:flex;align-items:center;justify-content:center;height:calc(var(--ch)*.31);margin:0;background:#1A2036;color:#fff;text-shadow:none;font-weight:700;line-height:1}
 .sp.k .p.off .cdk .num,.sp.k.s-card .p.off .cdk .nm{opacity:.45}.sp.k .p.off .cdk{background:rgba(255,255,255,.35)}
 .cdk .cardi{position:absolute;left:-5px;top:-7px;width:21px;height:30px;transform:rotate(-8deg)}.cdk .in{position:absolute;left:0;top:0;background:#167A44;color:#fff;font:800 17px/24px Pret;padding:0 7px}
-.cdk .bl{position:absolute;right:-9px;top:-9px;display:flex;flex-direction:row-reverse}.cdk .ball{width:34px;height:34px}.cdk .ball+.ball{margin-right:-9px}.cdk .bl b{font:800 20px/30px Pret;background:#fff;color:#1A2036;border-radius:20px;padding:0 8px}
+.cdk .bl{position:absolute;right:-9px;top:-9px;display:flex;flex-direction:row-reverse}.cdk .ball{width:34px;height:34px}.cdk .ball+.ball{margin-right:calc(25px*var(--f,1) - 34px)}.cdk .bl b{font:800 20px/30px Pret;background:#fff;color:#1A2036;border-radius:20px;padding:0 8px}
 .jr.s-card .tk{border-radius:0;background:#fff;box-shadow:0 5px 10px rgba(0,0,0,.35);border-top:calc(var(--j)*.1) solid var(--jc)}.jr.s-card .num{color:var(--nc);top:55%}
 /* 전술판 */
 .sp.k.s-chalk .kh{background:none;color:#F3F1E7;height:112px}.sp.k.s-chalk .kh:before{background:none;left:20px;right:20px;bottom:2px;height:4px;border-radius:4px;background:var(--ck);opacity:.85;transform:rotate(-.4deg)}
@@ -345,7 +345,8 @@ function render(){
   const n=$(`#board .nm.${c} span`);n.textContent=t.name;shrink(n,112,560,200);
   $(`#board .big.${c}`).textContent=S.score[i];$(`#board .big.${c}`).style.fontSize=S.score[i]>9?'250px':'';
   const it=S.events.filter(e=>e.side===i&&(G(e.kind)||e.kind==='red'));
-  $(`#board .ls.${c}`).innerHTML=it.slice(-7).map(e=>`<div><span class="num">${mt(e.min,e.extra)}</span>${e.kind==='red'?'<span class="cardi r"></span>':''}<b>${esc(e.player||(e.kind==='red'?'퇴장':'골'))}</b>${e.kind==='pen'?'<em>PK</em>':e.kind==='own'?'<em>자책골</em>':''}</div>`).join('');
+  $(`#board .ls.${c}`).style.setProperty('--z',Math.min(1,8/it.length)); // 많으면 작게 줄여 모두 보인다
+  $(`#board .ls.${c}`).innerHTML=it.map(e=>`<div><span class="num">${mt(e.min,e.extra)}</span>${e.kind==='red'?'<span class="cardi r"></span>':''}<b>${esc(e.player||(e.kind==='red'?'퇴장':'골'))}</b>${e.kind==='pen'?'<em>PK</em>':e.kind==='own'?'<em>자책골</em>':''}</div>`).join('');
  });
  const pk=$('#pk');pk.style.display=S.hasPen?'':'none';pk.innerHTML=`승부차기 <span class="num">${S.pen[0]} : ${S.pen[1]}</span>`;
  $('#cam').style.display=v.cam?'':'none';
@@ -374,7 +375,8 @@ function current(i){
  return{xi,bench:t.bench.filter(p=>!used.has(p.id)),mark};
 }
 // 골은 공으로 표시한다. 세 골까지는 공을 놓고, 더 많으면 숫자를 붙인다
-const balls=n=>'<svg class="ball"><use href="#ball"/></svg>'.repeat(Math.min(n,3))+(n>3?`<b>${n}</b>`:'');
+// 넣은 만큼 모두 그린다. 네 개부터는 정해진 길이 안에 들어가게 겹친다
+const balls=n=>`<svg class="ball"${n>3?` style="--f:${(2.6/(n-1)).toFixed(3)}"`:''}><use href="#ball"/></svg>`.repeat(n);
 const mixc=(a,b,k)=>{const f=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=f(a),B=f(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const dist=(a,b)=>[1,3,5].reduce((s,i)=>s+Math.abs(parseInt(a.slice(i,i+2),16)-parseInt(b.slice(i,i+2),16)),0);
 // 골키퍼는 두 팀 색과 가장 다른 색을 입힌다
@@ -462,7 +464,7 @@ const NOXI=(W,y)=>`<div class="no0" style="left:${W/2}px;top:${y}px;color:#fff;t
 function sideList(i,W){const t=S.teams[i],cur=current(i),H=682,L=[...cur.xi].sort((a,b)=>a.row-b.row||(S.view.flip?b.col-a.col:a.col-b.col)),g=new Set(L.map(p=>p.row)).size-1,u=(H-28-g*10)/Math.max(11,L.length),blk=lumi(t.color)<.2;
  let h=khead(t)+`<div style="position:absolute;left:0;right:0;top:108px;height:${H}px;background:${blk?'#30343F':mixc(t.color,'#0D0D12',.78)};opacity:.96"></div>`,y=108+14,last=0;
  for(const p of L){if(last&&p.row!==last)y+=10;last=p.row;const k=cur.mark[p.id]||{},c=p.row===1?keeper(i):t.color;
-  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-l" data-w="${W-40-74-30-(k.g?Math.min(k.g,3)*35+(k.g>3?22:0)+16:0)-(k.y||k.r?37:0)-(k.in?56:0)}" style="left:${W/2}px;top:${y+u/2}px;--rh:${u-6}px;--s:30px;--jc:${c};--jt:${txt(c)}"><div class="rw"><div class="num">${p.num||''}</div><div class="nm">${esc(p.name)}</div>${k.in?'<span class="in">IN</span>':''}${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?`<div class="balls">${balls(k.g)}</div>`:''}</div></div>`;y+=u}
+  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-l" data-w="${W-40-74-30-(k.g?(k.g>3?122:k.g*35)+16:0)-(k.y||k.r?37:0)-(k.in?56:0)}" style="left:${W/2}px;top:${y+u/2}px;--rh:${u-6}px;--s:30px;--jc:${c};--jt:${txt(c)}"><div class="rw"><div class="num">${p.num||''}</div><div class="nm">${esc(p.name)}</div>${k.in?'<span class="in">IN</span>':''}${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?`<div class="balls">${balls(k.g)}</div>`:''}</div></div>`;y+=u}
  return h+(L.length?'':NOXI(W,108+H*.45))}
 // 선수 카드, 전술판, 네온, 투명: 위에서 내려다본 경기장 위의 포메이션
 function sideFlat(i,W,st){const v=S.view,t=S.teams[i],cur=current(i),H=766,Y0=st==='chalk'?112:st==='card'?108:114,n=Math.max(0,...cur.xi.map(p=>p.row))||5,cnt={},gl=glow(t.color),ck=mixc(t.color,'#FFFFFF',lumi(t.color)<.25?.62:.45),m=st==='clear'?0:st==='chalk'?20:14;

@@ -876,3 +876,12 @@ func TestSizes(t *testing.T) {
 		t.Fatalf("%+v", v)
 	}
 }
+
+func TestKoreanSpelling(t *testing.T) {
+	for in, want := range map[string]string{"N. O&apos;Reilly": "오라일리", "Nico O’Reilly": "오라일리", "N. OReilly": "오라일리", "J. O&#39;Brien": "오브라이언", "Mathis Rayan Cherki": "셰르키", "R. Ait Nouri": "아이트누리",
+		"Iliman Cheikh Baroy Ndiaye": "은디아예", "Allan Elias": "알랑", "Fabian Lukas Schär": "셰어", "Zz O'Nobody": "Zz O'Nobody"} {
+		if g, _ := korean(in); g != want {
+			t.Errorf("%s: %s", in, g)
+		}
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"net/url"
@@ -369,7 +370,7 @@ func sp(p *string) string {
 	if p == nil {
 		return ""
 	}
-	return strings.TrimSpace(*p)
+	return strings.TrimSpace(html.UnescapeString(*p)) // 이름의 따옴표를 &apos; 로 보내기도 한다
 }
 
 func mapStatus(short string, elapsed int) string {

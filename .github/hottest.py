@@ -58,7 +58,7 @@ for case in('ok','dead'):
         u=key[0].replace(key[0].split('/')[2].split(':')[0],'127.0.0.1');
         try:ck('투컴 주소',U.urlopen(u,timeout=5).status==200)
         except Exception as x:ck('투컴 주소',False,str(x))
-    subprocess.run(['taskkill','/PID',str(w0[0]),'/T'] if w0 else ['cmd','/c','echo'],capture_output=True)
+    x=subprocess.run(['powershell','-NoProfile','-Command',f"$p=Get-Process -Id {w0[0]};'제목 '+$p.MainWindowTitle+' 핸들 '+$p.MainWindowHandle;$p.CloseMainWindow()"],capture_output=True,text=True,encoding='cp437',errors='replace');print('X 누르기',x.stdout.split(),x.stderr[:200]);time.sleep(5);print('창 남음',wins(),'프로그램',ping())
     for _ in range(60):
         if not ping():break
         time.sleep(.25)

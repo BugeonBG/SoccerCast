@@ -117,6 +117,7 @@ type View struct {
 	Plate      string `json:"plate"`                // 방송 화면의 밝은 칸
 	Dark       string `json:"dark"`                 // 방송 화면의 진한 칸
 	Grass      string `json:"grass"`                // 전체 라인업의 잔디
+	ClockSide  bool   `json:"clockSide,omitempty"`  // 시계를 점수판 아래가 아니라 왼쪽에 둔다
 	NoKitColor bool   `json:"noKitColor,omitempty"` // 팀 색을 유니폼에 맞추지 않는다
 }
 
@@ -129,6 +130,9 @@ type Feed struct {
 	Limit     int    `json:"limit"`
 	Interval  int    `json:"interval"`
 	HasKey    bool   `json:"hasKey"`
+	KeyState  string `json:"keyState"` // ok, bad, quota, net, 빈 값은 확인 전
+	KeyPlan   string `json:"keyPlan"`
+	KeyAt     int64  `json:"keyAt"`
 	Speed     int    `json:"speed"`
 	Source    string `json:"source"` // screen, data
 	Level     string `json:"level"`  // 데이터로 받을 것: lineup, scorer, all

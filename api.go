@@ -105,6 +105,9 @@ type APIClient struct {
 	HC        *http.Client
 	mu        sync.Mutex
 	Remaining int
+	State     string // 키 상태: ok, bad(틀린 키), quota(오늘 횟수를 다 씀), net(서버에 못 닿음), 빈 값은 아직 모름
+	Checked   int64  // 그 상태를 안 시각
+	Plan      string
 	Limit     int
 	days      map[int]string // 경기가 들어 있던 날짜
 	noID      time.Time      // 경기 번호로 조회하는 것이 막힌 때
@@ -115,7 +118,39 @@ func newAPI(base, key string) *APIClient {
 	return &APIClient{Base: base, Key: key, HC: &http.Client{Timeout: 15 * time.Second}, Remaining: -1, Limit: -1}
 }
 
+var (
+	errKey = errors.New("API 키가 올바르지 않습니다. 설정에서 키를 다시 입력하세요")
+	errNet = errors.New("데이터 서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요")
+)
+
+// 조회할 때마다 키가 되는지 적어 둔다. 요금제나 경기 때문에 난 오류는 키 문제가 아니다
 func (c *APIClient) get(path string, q url.Values, out any) error {
+	key := c.Key
+	err := c.fetch(path, q, out)
+	s := "ok"
+	switch {
+	case errors.Is(err, errKey):
+		s = "bad"
+	case errors.Is(err, errQuota):
+		s = "quota"
+	case errors.Is(err, errNet):
+		s = "net"
+	}
+	c.mu.Lock()
+	if key == c.Key {
+		c.State, c.Checked = s, nowMs()
+	}
+	c.mu.Unlock()
+	return err
+}
+
+func (c *APIClient) keyState() (state, plan string, checked int64) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.State, c.Plan, c.Checked
+}
+
+func (c *APIClient) fetch(path string, q url.Values, out any) error {
 	req, err := http.NewRequest("GET", c.Base+path+"?"+q.Encode(), nil)
 	if err != nil {
 		return err
@@ -123,7 +158,7 @@ func (c *APIClient) get(path string, q url.Values, out any) error {
 	req.Header.Set("x-apisports-key", c.Key)
 	res, err := c.HC.Do(req)
 	if err != nil {
-		return errors.New("데이터 서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요")
+		return errNet
 	}
 	defer res.Body.Close()
 	c.mu.Lock()
@@ -142,7 +177,7 @@ func (c *APIClient) get(path string, q url.Values, out any) error {
 	case res.StatusCode == 429:
 		return errors.New("조회가 너무 잦아 잠시 막혔습니다. 곧 다시 시도합니다")
 	case res.StatusCode == 401 || res.StatusCode == 403:
-		return errors.New("API 키가 올바르지 않습니다. 설정에서 키를 다시 입력하세요")
+		return errKey
 	case res.StatusCode >= 400:
 		return fmt.Errorf("데이터 서버 오류입니다 (코드 %d)", res.StatusCode)
 	}
@@ -168,7 +203,7 @@ func apiErrors(raw json.RawMessage) error {
 	for k, v := range m {
 		switch {
 		case k == "token":
-			return errors.New("API 키가 올바르지 않습니다. 설정에서 키를 다시 입력하세요")
+			return errKey
 		case k == "requests":
 			return errQuota
 		case k == "rateLimit":
@@ -201,7 +236,7 @@ func (c *APIClient) account() (plan string, used, limit int, err error) {
 		return
 	}
 	c.mu.Lock()
-	c.Limit, c.Remaining = r.Requests.Limit, r.Requests.Limit-r.Requests.Current
+	c.Limit, c.Remaining, c.Plan = r.Requests.Limit, r.Requests.Limit-r.Requests.Current, r.Subscription.Plan
 	c.mu.Unlock()
 	return r.Subscription.Plan, r.Requests.Current, r.Requests.Limit, nil
 }

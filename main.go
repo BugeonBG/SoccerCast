@@ -323,6 +323,7 @@ func (a *App) ownState() []byte {
 		f.State = "off"
 	}
 	f.Remaining, f.Limit = a.API.quota()
+	f.KeyState, f.KeyPlan, f.KeyAt = a.API.keyState()
 	// JSON으로 만든 뒤 잠금을 푼다 (슬라이스 공유 방지)
 	b, _ := json.Marshal(map[string]any{
 		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "kickoff": m.Kickoff, "plan": m.Plan, "status": m.Status,
@@ -889,6 +890,20 @@ func (a *App) listFixtures(w http.ResponseWriter, r *http.Request) {
 	reply(w, map[string]any{"rows": rows, "remaining": rem, "limit": lim}, nil)
 }
 
+// 저장된 키로 계정 상태를 물어본다. 이 조회는 하루 횟수에 들어가지 않는다
+func (a *App) checkKey(w http.ResponseWriter, r *http.Request) {
+	a.E.mu.Lock()
+	has := a.Cfg.Key != ""
+	a.E.mu.Unlock()
+	if !has {
+		reply(w, nil, errors.New("먼저 API 키를 넣으세요"))
+		return
+	}
+	_, _, _, err := a.API.account()
+	a.changed()
+	reply(w, map[string]bool{"ok": true}, err)
+}
+
 func (a *App) setKey(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Key string `json:"key"`
@@ -898,6 +913,9 @@ func (a *App) setKey(w http.ResponseWriter, r *http.Request) {
 	if key == "" {
 		a.E.mu.Lock()
 		a.Cfg.Key, a.API.Key = "", ""
+		a.API.mu.Lock()
+		a.API.State, a.API.Plan, a.API.Remaining, a.API.Limit = "", "", -1, -1
+		a.API.mu.Unlock()
 		err := a.save("config.json", a.Cfg)
 		a.E.mu.Unlock()
 		a.changed()
@@ -914,6 +932,7 @@ func (a *App) setKey(w http.ResponseWriter, r *http.Request) {
 	a.Cfg.Key, a.API.Key = key, key
 	a.API.mu.Lock()
 	a.API.Remaining, a.API.Limit = limit-used, limit
+	a.API.State, a.API.Plan, a.API.Checked = "ok", plan, nowMs()
 	a.API.mu.Unlock()
 	err = a.save("config.json", a.Cfg)
 	a.E.mu.Unlock()
@@ -995,6 +1014,7 @@ func (a *App) handler() http.Handler {
 		}
 	})
 	mux.HandleFunc("POST /api/key", a.setKey)
+	mux.HandleFunc("POST /api/keycheck", a.checkKey)
 	mux.HandleFunc("POST /api/cmd", func(w http.ResponseWriter, r *http.Request) {
 		var c Cmd
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<18)).Decode(&c); err != nil {
@@ -1136,6 +1156,9 @@ func main() {
 		go a.feed.loop()
 		go a.eplLoop()
 		go a.namesLoop()
+		if a.Cfg.Key != "" { // 켜자마자 키가 되는지 보인다
+			go func() { a.API.account(); a.changed() }()
+		}
 		if a.Cfg.Link {
 			go a.linkApply()
 		}

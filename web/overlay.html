@@ -24,6 +24,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #bug .sc{background:var(--dk);color:var(--dkt);display:flex;align-items:center;justify-content:center;font-size:56px;padding:0 20px;gap:16px}
 #bug .sc i{width:3px;height:34px;background:currentColor;opacity:.45;transform:skewX(-14deg)}
 #bug .sub{position:absolute;left:48px;top:120px;display:flex}
+#bug .sub .clk{height:46px;font-size:36px;min-width:0;padding:0 10px;box-sizing:border-box}#bug .sub .clk.word{font-size:25px}
 #bug .add{background:var(--dk);color:var(--dkt);font-size:32px;height:46px;min-width:138px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
 #bug .pen{background:var(--plate);color:var(--plt);height:46px;display:flex;align-items:center;padding:0 20px;font-weight:700;font-size:26px;gap:12px}
 #bug .pen .num{font-size:34px}
@@ -336,6 +337,7 @@ function render(){
  const both=(v.sideTeam||'both')==='both',mid=isMid(),bx=v.scene==='side'&&(both||!v.right)?(both?'622px':'712px'):'48px',by=v.scene==='side'||mid?40:44;
  $('#bug .bar').style.left=$('#bug .sub').style.left=bx;$('#bug .bar').style.top=by+'px';$('#bug .sub').style.top=by+76+'px';
  const bar=$('#bug .bar'),sb=$('#bug .sub');bar.style.zoom=1;sb.style.zoom=1; // 두 라인업 사이(가운데 1030)에 맞춘다
+ {const k=$('#bug .clk'),to=v.clockSide?bar:sb;if(k.parentNode!==to)to.prepend(k);k.style.minWidth=v.clockSide?'':Math.max(118,$('#bug .tm.h').offsetWidth)+'px'} // 시계는 점수판의 홈팀 아래에 둔다
  if(mid){const z=Math.min(1,830/bar.offsetWidth),l=(midX()||1030)-bar.offsetWidth*z/2;for(const e of[bar,sb]){e.style.zoom=z;e.style.left=l/z+'px'}bar.style.top=by/z+'px';sb.style.top=by/z+76+'px'}
  // 보드
  $('#lg').textContent=S.league||'축구 입중계';

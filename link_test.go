@@ -107,16 +107,16 @@ func waitFor(t *testing.T, what string, f func() bool) {
 func TestLinkCode(t *testing.T) {
 	for i := 0; i < 200; i++ {
 		c := newCode()
-		if g, ok := cleanCode(" " + strings.ToLower(strings.ReplaceAll(c, "-", " ")) + "\n"); !ok || g != c || len(c) != 23 {
+		if g, ok := cleanCode(" " + strings.ToLower(c[:4]+" "+c[4:]) + "\n"); !ok || g != c || len(c) != 8 || !strings.ContainsAny(c, codeDigits) || !strings.ContainsAny(c, codeLetters) {
 			t.Fatal(c, g)
 		}
 	}
-	for _, s := range []string{"", "ABCDE", "ABCDE-FGHJK-LMNPQ-RST0V", "ABCDE-FGHJK-LMNPQ-RSTUV-W"} {
+	for _, s := range []string{"", "ABCDE", "ABCD2340", "ABCD23456", "ABCD234가"} {
 		if _, ok := cleanCode(s); ok {
 			t.Error(s)
 		}
 	}
-	a, b := keyOf("ABCDE-FGHJK-LMNPQ-RSTUV"), keyOf("ABCDE-FGHJK-LMNPQ-RSTUW")
+	a, b := keyOf("ABCD2345"), keyOf("ABCD2346")
 	var m linkMsg
 	s := a.seal(a.toHost, linkMsg{T: "ping", Mid: "x"})
 	if a.toHost == b.toHost || b.open(a.toHost, s, &m) || a.open(a.toOthers, s, &m) || !a.open(a.toHost, s, &m) || m.Mid != "x" {
@@ -140,7 +140,7 @@ func TestLinkEndToEnd(t *testing.T) {
 	must(host.run(Cmd{Cmd: "team", Side: 0, Team: &Team{Name: "토트넘", Short: "토트넘", Color: "#112233"}}))
 	host.linkStart()
 	defer host.linkStop()
-	code := host.Cfg.LinkCode
+	code := host.linkCode
 
 	mgr := newApp(t.TempDir(), "http://127.0.0.1:1")
 	mgr.manager = true
@@ -273,7 +273,7 @@ func TestLinkEndToEnd(t *testing.T) {
 
 	// 코드를 새로 만들면 예전 매니저는 못 들어온다
 	host.E.mu.Lock()
-	host.Cfg.LinkCode = newCode()
+	host.linkCode = newCode()
 	host.E.mu.Unlock()
 	host.linkStart()
 	waitFor(t, "내보냄", func() bool { return mgr.guestNow().status() == "lost" })
@@ -295,7 +295,7 @@ func TestRealRelay(t *testing.T) {
 			host.linkStart()
 			defer host.linkStop()
 			t0 := time.Now()
-			mgr.managerRun(Cmd{Cmd: "linkJoin", S: host.Cfg.LinkCode, Key: "시험"})
+			mgr.managerRun(Cmd{Cmd: "linkJoin", S: host.linkCode, Key: "시험"})
 			defer mgr.guestLeave()
 			for mgr.guestNow().status() != "ok" {
 				if time.Since(t0) > 40*time.Second {

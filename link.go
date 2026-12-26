@@ -8,7 +8,6 @@ import (
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
-	"encoding/base32"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -27,29 +26,36 @@ var managerBuild string
 
 const managerFile = "SoccerCast-Manager.exe"
 
-const codeLen = 20 // 100비트
+// 말로 불러 주기 쉽게 헷갈리는 글자(I, O, 0, 1)는 뺐다
+const (
+	codeLen     = 8
+	codeLetters = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+	codeDigits  = "23456789"
+)
 
-var codeEnc = base32.NewEncoding("ABCDEFGHJKLMNPQRSTUVWXYZ23456789").WithPadding(base32.NoPadding)
-
+// 켤 때마다 새로 만드는 8자리. 영어와 숫자가 둘 이상씩 섞이게 한다
 func newCode() string {
-	b := make([]byte, 13)
-	if _, err := rand.Read(b); err != nil {
-		panic(err)
+	b := make([]byte, codeLen)
+	for {
+		if _, err := rand.Read(b); err != nil {
+			panic(err)
+		}
+		n := 0
+		for i := range b { // 32글자라 치우치지 않는다
+			b[i] = (codeLetters + codeDigits)[b[i]%32]
+			if b[i] <= '9' {
+				n++
+			}
+		}
+		if n >= 2 && n <= codeLen-2 {
+			return string(b)
+		}
 	}
-	return groupCode(codeEnc.EncodeToString(b)[:codeLen])
-}
-
-func groupCode(s string) string {
-	out := []string{}
-	for i := 0; i < len(s); i += 5 {
-		out = append(out, s[i:min(i+5, len(s))])
-	}
-	return strings.Join(out, "-")
 }
 
 func cleanCode(s string) (string, bool) {
 	s = strings.Map(func(r rune) rune {
-		if strings.ContainsRune("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r) {
+		if strings.ContainsRune(codeLetters+codeDigits, r) {
 			return r
 		}
 		if r == '-' || r == ' ' || r == '\n' || r == '\r' || r == '\t' {
@@ -57,10 +63,25 @@ func cleanCode(s string) (string, bool) {
 		}
 		return '?'
 	}, strings.ToUpper(s))
-	if len(s) != codeLen || strings.Contains(s, "?") {
-		return "", false
+	return s, len(s) == codeLen && !strings.Contains(s, "?")
+}
+
+// 코드가 짧으므로 열쇠를 만드는 데 일부러 시간이 걸리게 한다 (PBKDF2, SHA-256).
+// 중계 서버를 지나는 것을 모아 두고 코드를 하나씩 넣어 보는 일을 막는다
+func stretch(code string) []byte {
+	h := hmac.New(sha256.New, []byte(code))
+	h.Write([]byte("SoccerCast link v2\x00\x00\x00\x01"))
+	u := h.Sum(nil)
+	out := append([]byte{}, u...)
+	for i := 1; i < 1_000_000; i++ {
+		h.Reset()
+		h.Write(u)
+		u = h.Sum(u[:0])
+		for j := range out {
+			out[j] ^= u[j]
+		}
 	}
-	return groupCode(s), true
+	return out
 }
 
 type channelKey struct {
@@ -70,14 +91,15 @@ type channelKey struct {
 }
 
 func keyOf(code string) channelKey {
+	master := stretch(code)
 	mac := func(label string) []byte {
-		h := hmac.New(sha256.New, []byte("SoccerCast link v1 "+code))
+		h := hmac.New(sha256.New, master)
 		h.Write([]byte(label))
 		return h.Sum(nil)
 	}
 	b, _ := aes.NewCipher(mac("key"))
 	g, _ := cipher.NewGCM(b)
-	base := "sc1/" + hex.EncodeToString(mac("topic")[:16])
+	base := "sc2/" + hex.EncodeToString(mac("topic")[:16])
 	return channelKey{g, base + "/h", base + "/m"}
 }
 
@@ -212,10 +234,10 @@ func (a *App) linkApply() {
 func (a *App) linkStart() {
 	a.linkStop()
 	a.E.mu.Lock()
-	if _, ok := cleanCode(a.Cfg.LinkCode); !ok {
-		a.Cfg.LinkCode = newCode()
+	if a.linkCode == "" {
+		a.linkCode = newCode()
 	}
-	code := a.Cfg.LinkCode
+	code := a.linkCode
 	a.E.mu.Unlock()
 	h := &linkHost{key: keyOf(code), sid: randID(), peers: map[string]*peer{}, acks: map[string]string{}, seen: &seenSet{}, kick: make(chan struct{}, 1)}
 	h.r = newRelay(h.key.toHost, func(b []byte) { a.hostGot(h, b) }, func() { go a.changed() })
@@ -488,6 +510,7 @@ type linkGuest struct {
 	skew  int64 // 방송 컴퓨터의 시계 - 이 컴퓨터의 시계
 	heard time.Time
 	bye   bool
+	began time.Time
 	wait  map[string]chan string
 	seen  *seenSet
 }
@@ -499,8 +522,10 @@ func (a *App) guestNow() *linkGuest {
 }
 
 func (a *App) guestJoin(code, name string) {
+	a.linkDo.Lock()
+	defer a.linkDo.Unlock()
 	a.guestLeave()
-	g := &linkGuest{key: keyOf(code), mid: randID(), name: clean(name, 12), wait: map[string]chan string{}, seen: &seenSet{}}
+	g := &linkGuest{began: time.Now(), key: keyOf(code), mid: randID(), name: clean(name, 12), wait: map[string]chan string{}, seen: &seenSet{}}
 	g.r = newRelay(g.key.toOthers, func(b []byte) { a.guestGot(g, b) }, func() {
 		go func() { g.ping(); a.changed() }()
 	})
@@ -553,13 +578,15 @@ func (g *linkGuest) ping() {
 	g.send(m)
 }
 
-// net: 인터넷 연결 중, find: 방송을 찾는 중, ok: 연결됨, lost: 끊김
+// net: 인터넷 연결 중, find: 방송을 찾는 중, none: 그 코드의 방송이 없음, ok: 연결됨, lost: 끊김
 func (g *linkGuest) status() string {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	switch {
 	case g.r.alive() == 0:
 		return "net"
+	case g.state == nil && time.Since(g.began) > 12*time.Second:
+		return "none"
 	case g.state == nil:
 		return "find"
 	case g.bye || time.Since(g.heard) > 20*time.Second:
@@ -628,7 +655,7 @@ func (a *App) guestRun(c Cmd) error {
 		return errors.New("먼저 방송 연결에서 초대 코드를 넣으세요")
 	}
 	if s := g.status(); s != "ok" {
-		return errors.New(map[string]string{"net": "인터넷에 연결되지 않아 보내지 못했습니다", "find": "아직 방송 프로그램을 찾지 못했습니다", "lost": "방송 프로그램과 연결이 끊겨 보내지 못했습니다"}[s])
+		return errors.New(map[string]string{"net": "인터넷에 연결되지 않아 보내지 못했습니다", "find": "아직 방송 프로그램을 찾지 못했습니다", "none": "이 초대 코드의 방송이 없습니다. 코드를 확인하세요", "lost": "방송 프로그램과 연결이 끊겨 보내지 못했습니다"}[s])
 	}
 	id, ch := randID(), make(chan string, 1)
 	g.mu.Lock()
@@ -661,10 +688,10 @@ func (a *App) managerRun(c Cmd) error {
 	case "linkJoin":
 		code, ok := cleanCode(c.S)
 		if !ok {
-			return errors.New("초대 코드는 글자와 숫자 20자리입니다. 방송인에게 받은 코드를 그대로 붙여넣으세요")
+			return errors.New("초대 코드는 영어와 숫자 8자리입니다. 방송인에게 받은 코드를 다시 확인하세요")
 		}
 		a.E.mu.Lock()
-		a.Cfg.LinkCode, a.Cfg.LinkName = code, clean(c.Key, 12)
+		a.Cfg.LinkCode, a.Cfg.LinkName, a.Cfg.LinkAt = code, clean(c.Key, 12), nowMs()
 		err := a.save("config.json", a.Cfg)
 		name := a.Cfg.LinkName
 		a.E.mu.Unlock()

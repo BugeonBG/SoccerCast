@@ -157,8 +157,8 @@ a{color:var(--lk)}
 /* 매니저 */
 #asd[hidden]{display:none}
 #mgE>div{display:grid;grid-template-columns:52px auto 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line)}#mgE>div:first-child{border-top:0}#mgE .num{color:var(--mut)}
-#nav button:disabled{opacity:.45;cursor:default}#jnF .fld{display:block;max-width:420px}#jnF input{width:100%}#jnC{font-size:19px;font-weight:600;text-transform:uppercase}#jnC::placeholder{text-transform:none;font-weight:400}
-#mgO .spo[aria-expanded=true]{font-size:19px;letter-spacing:.02em}.mg .kt .sv,.mg .kt .do,.mg .kt .rs,.mg label:has(#oKitC){display:none}
+#nav button:disabled{opacity:.45;cursor:default}#jnF .fld{display:block;max-width:420px}#jnF input{width:100%}#jnC{font-size:24px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}#jnC::placeholder{text-transform:none;font-weight:400}
+#mgO .spo[aria-expanded=true]{font-size:24px;letter-spacing:.12em;padding:2px 10px}.mg .kt .sv,.mg .kt .do,.mg .kt .rs,.mg label:has(#oKitC){display:none}
 </style></head><body>
 <div id="dead" role="alert">프로그램과 연결이 끊겼습니다. 프로그램 창이 켜져 있는지 확인하세요. 다시 켜면 자동으로 연결됩니다.</div>
 <header><div id="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1A2036"/><path d="M18 10h16L24 54H8z" fill="#0F86AC"/><path d="M40 10h16L46 54H30z" fill="#E4572E"/></svg>SoccerCast</div><h1 id="ttl">축구 입중계</h1><b id="tag" hidden></b><div id="feed" role="status"><i></i><span></span></div>
@@ -235,16 +235,16 @@ a{color:var(--lk)}
  <section class="box"><h3>저장한 설정</h3><div id="ps"></div></section>
  <section class="box"><h3>파일로 옮기기</h3><p class="hint">다른 컴퓨터에서 쓰거나 따로 보관할 때 씁니다.</p><div class="row"><button id="psX">파일로 내보내기</button><button id="psI">파일에서 가져오기</button><input type="file" id="psU" accept=".json,application/json" hidden><button class="txt" id="psR" style="margin-left:auto">처음 설정으로 되돌리기</button></div></section></div>
 <div class="tab" data-t="join" hidden><div class="hd"><h2>방송 연결</h2><span class="hint" id="jnS"></span></div>
- <section class="box" id="jnA"><p style="margin-bottom:14px">방송인에게 받은 초대 코드를 넣으면 이 프로그램에서 누른 골, 득점자, 카드, 교체가 방송 화면에 바로 나갑니다.</p>
-  <form id="jnF"><label class="fld"><span>초대 코드</span><input id="jnC" autocomplete="off" spellcheck="false" maxlength="40" placeholder="예: ABCDE-FGHJK-LMNPQ-RSTUV"></label><label class="fld" style="margin-top:12px"><span>내 이름 (방송인에게 보입니다)</span><input id="jnN" maxlength="12" autocomplete="off" placeholder="매니저"></label><div class="row" style="margin-top:16px"><button class="pri">연결</button></div></form></section>
+ <section class="box" id="jnA"><p style="margin-bottom:14px">방송인에게 받은 초대 코드 8자리를 넣고 연결하세요. 여기서 누른 골, 득점자, 도움, 카드, 교체가 그 방송 화면에 바로 나갑니다.</p>
+  <form id="jnF"><label class="fld"><span>초대 코드</span><input id="jnC" autocomplete="off" spellcheck="false" maxlength="12" placeholder="예: K7M24XQ9"></label><label class="fld" style="margin-top:12px"><span>내 이름 (방송인에게 보입니다)</span><input id="jnN" maxlength="12" autocomplete="off" placeholder="매니저"></label><div class="row" style="margin-top:16px"><button class="pri">연결</button></div></form></section>
  <section class="box" id="jnB" hidden><h3 id="jnT"></h3><p id="jnM"></p><div class="row" style="margin-top:14px"><button class="pri" id="jnG">경기 진행으로</button><button id="jnX">연결 끊기</button></div></section>
  <section class="box"><h3>하는 방법</h3><ol class="ck"><li>골이 들어가면 경기 진행에서 팀의 골 버튼을 누릅니다. 득점자를 모르면 바로 알리기부터 누르세요.</li><li>득점자와 도움은 나중에 경기 기록의 득점자 고르기로 넣으면 방송에 이름이 나옵니다.</li><li>방송이 화면에서 점수를 읽는 중이면 골은 저절로 들어갑니다. 그때는 득점자만 넣으면 됩니다.</li></ol></section></div>
 <div class="tab" data-t="mgr" hidden><div class="hd"><h2>매니저</h2><span class="hint" id="mgS"></span></div>
  <section class="box"><p>데이터가 안 들어올 때 매니저가 다른 집에서 인터넷으로 골, 득점자, 도움, 카드, 교체를 대신 띄웁니다. 매니저는 매니저 프로그램을 씁니다.</p>
   <div class="row" style="margin-top:14px"><button id="mgB"></button></div>
   <div id="mgO" hidden><h3 class="sp">초대 코드</h3><p class="hint">이 코드를 아는 사람은 방송 화면을 바꿀 수 있습니다. 방송에 보이지 않게 하고 매니저에게만 보내세요.</p>
-   <div class="row" style="margin-top:12px"><button id="mgC" class="spo" style="min-width:280px"></button><button class="pri" id="mgP">초대 글 복사</button><button class="txt" id="mgN">코드 새로 만들기</button></div>
-   <p class="hint" style="margin-top:8px">초대 글에는 매니저 프로그램을 받는 주소와 코드가 들어 있습니다.</p>
+   <div class="row" style="margin-top:12px"><button id="mgC" class="spo" style="min-width:190px"></button><button class="pri" id="mgQ">코드 복사</button><button id="mgP">프로그램 주소까지 복사</button><button class="txt" id="mgN">새 코드</button></div>
+   <p class="hint" style="margin-top:8px">코드는 SoccerCast를 켤 때마다 새로 만들어집니다. 매니저 프로그램이 아직 없는 사람에게는 프로그램 주소까지 복사해서 보내세요.</p>
    <h3 class="sp">들어와 있는 매니저</h3><p id="mgL"></p></div></section>
  <section class="box" id="mgH"><h3>매니저가 한 일</h3><div id="mgE"></div></section>
  <section class="box"><h3>연결 방식</h3><p class="hint">두 프로그램은 무료 공개 중계 서버 두 곳(EMQX, HiveMQ)을 함께 거쳐 이어집니다. 내용은 초대 코드로 암호화해 보내므로 중계 서버에서는 볼 수 없습니다. 무료 서버라 드물게 느리거나 끊길 수 있고, 그때는 저절로 다시 잇습니다.</p></section></div>
@@ -632,7 +632,7 @@ async function notes(){let L;try{L=await api('api/notes')}catch{return}
 $('#dNote').onclose=()=>cmd('notesSeen');$('#ntO').onclick=()=>$('#dNote').close();
 $('#ntA').onclick=()=>{$('#dNote').close();if($('#dPick').open)$('#dPick').close();nav('set');$('#ntL').scrollIntoView({block:'center'})};
 // 매니저 연결. 방송 프로그램에서는 초대 코드를 만들고, 매니저 프로그램에서는 그 코드를 넣는다
-const JN={off:['방송과 연결되지 않음',''],net:['인터넷에 연결하는 중','중계 서버에 연결하고 있습니다. 오래 걸리면 인터넷을 확인하세요.'],find:['방송 프로그램을 찾는 중','방송인의 SoccerCast가 켜져 있고 매니저 연결이 켜져 있어야 합니다. 코드가 새로 바뀌었을 수도 있습니다.'],ok:['방송과 연결됨','지금부터 누르는 것이 방송 화면에 나갑니다.'],lost:['방송과 연결이 끊김','저절로 다시 잇는 중입니다. 방송 프로그램이 꺼졌거나 초대 코드가 바뀌었을 수 있습니다.']};
+const JN={off:['방송과 연결되지 않음',''],net:['인터넷에 연결하는 중','중계 서버에 연결하고 있습니다. 오래 걸리면 인터넷을 확인하세요.'],find:['방송 프로그램을 찾는 중','방송인의 SoccerCast가 켜져 있고 매니저 연결이 켜져 있어야 합니다. '],none:['이 코드의 방송이 없음','코드를 다시 확인하세요. 방송 프로그램을 껐다 켜면 코드가 새로 바뀝니다. 방송인의 매니저 연결도 켜져 있어야 합니다.'],ok:['방송과 연결됨','지금부터 누르는 것이 방송 화면에 나갑니다.'],lost:['방송과 연결이 끊김','저절로 다시 잇는 중입니다. 방송 프로그램을 껐다 켰다면 코드가 바뀌었으니 새 코드를 받아 넣으세요.']};
 let LK=null,codeOn=false,lkBusy=false,jnFill=false;
 async function loadLink(){if(lkBusy)return;lkBusy=true;try{LK=await api('api/link')}catch{}lkBusy=false;if(S)renderLink()}
 function codeDraw(){const b=$('#mgC');b.setAttribute('aria-expanded',codeOn);b.textContent=codeOn?LK?.code||'':'눌러서 보기';b.setAttribute('aria-label',codeOn?'초대 코드, 누르면 가리기':'가려진 초대 코드, 누르면 보기')}
@@ -640,16 +640,17 @@ function codeHide(){codeOn=false;codeDraw()}
 function renderLink(){const L=S.link,A=S.admin;
  $$('#nav button').forEach(b=>{const k=b.dataset.n;if(k==='test')return;b.hidden=A?!MG.includes(k):k==='join';b.disabled=!!A&&!L.has&&!['join','set','ask'].includes(k)});
  $('#pickB').hidden=$('#setK').hidden=!!A;$('#asd').hidden=!!A&&!L.has;document.body.classList.toggle('mg',!!A);
- if(A){const [t,m]=JN[L.state],e=$('#nav [data-n=join] small');e.textContent=t;e.className=L.state==='ok'?'ok':'warn';$('#jnS').textContent='';$('#jnA').hidden=L.state!=='off';$('#jnB').hidden=L.state==='off';$('#jnT').textContent=t;$('#jnM').textContent=m;$('#jnG').hidden=!L.has;if(LK&&!jnFill){jnFill=true;$('#jnC').value=LK.code;$('#jnN').value=LK.name}if(!L.has&&!['join','set','ask'].includes(cur)&&cur)nav('join');return}
+ if(A){const [t,m]=JN[L.state],e=$('#nav [data-n=join] small');e.textContent=t;e.className=L.state==='ok'?'ok':'warn';$('#jnS').textContent='';$('#jnA').hidden=!['off','none','lost'].includes(L.state);$('#jnB').hidden=L.state==='off';$('#jnT').textContent=t;$('#jnM').textContent=m;$('#jnG').hidden=!L.has;if(LK&&!jnFill){jnFill=true;$('#jnN').value=LK.name}if(!L.has&&!['join','set','ask'].includes(cur)&&cur)nav('join');return}
  const n=(L.names||[]).length,e=$('#nav [data-n=mgr] small');e.textContent=!L.on?'꺼져 있음':!L.net?'연결하는 중':n?`${n}명 연결됨`:'기다리는 중';e.className=L.on?n?'ok':L.net?'':'warn':'';
  $('#mgS').textContent=!L.on?'':L.net?'켜져 있습니다':'중계 서버에 연결하는 중입니다. 인터넷을 확인하세요';$('#mgB').textContent=L.on?'매니저 연결 끄기':'매니저 연결 켜기';$('#mgB').className=L.on?'':'pri';$('#mgO').hidden=!L.on;codeDraw();
  $('#mgL').textContent=n?L.names.join(', '):'아직 들어온 매니저가 없습니다.';$('#mgH').hidden=!L.on;
  $('#mgE').innerHTML=L.log?.length?[...L.log].reverse().map(x=>{const d=new Date(x.at);return`<div><span class="num">${two(d.getHours())}:${two(d.getMinutes())}</span><b>${esc(x.name||'매니저')}</b><span>${esc(x.text)}</span></div>`}).join(''):'<p class="hint">아직 없습니다.</p>'}
 $('#mgB').onclick=async()=>{if(S.link.on&&S.link.names?.length&&!confirm('들어와 있는 매니저의 연결이 끊어집니다. 끌까요?'))return;if(await cmd('link',{n:S.link.on?0:1}))loadLink()};
 $('#mgC').onclick=()=>{if(String(getSelection())&&codeOn)return;codeOn=!codeOn;codeDraw()};
-$('#mgP').onclick=async()=>{await loadLink();if(!LK?.code)return;const t=`SoccerCast 매니저 초대\n\n${LK.get?`1. 매니저 프로그램 받기: ${LK.get}\n2. 실행한 뒤 방송 연결에 아래 코드를 넣고 연결을 누르세요.\n\n`:'매니저 프로그램의 방송 연결에 아래 코드를 넣고 연결을 누르세요.\n\n'}초대 코드: ${LK.code}\n\n이 코드는 다른 사람에게 보여 주지 마세요.`;toast(await clip(t)?'초대 글을 복사했습니다. 매니저에게만 보내세요':'복사하지 못했습니다. 코드를 눌러 직접 복사하세요',0)};
+$('#mgQ').onclick=async()=>{await loadLink();if(LK?.code)toast(await clip(LK.code)?'초대 코드를 복사했습니다. 매니저에게만 보내세요':'복사하지 못했습니다. 코드를 눌러 직접 복사하세요',0)};
+$('#mgP').onclick=async()=>{await loadLink();if(!LK?.code)return;const t=`SoccerCast 매니저 초대\n\n${LK.get?`1. 매니저 프로그램 받기: ${LK.get}\n2. 실행한 뒤 방송 연결에 아래 코드를 넣고 연결을 누르세요.\n\n`:'매니저 프로그램의 방송 연결에 아래 코드를 넣고 연결을 누르세요.\n\n'}초대 코드: ${LK.code}\n\n이 코드는 다른 사람에게 보여 주지 마세요.`;toast(await clip(t)?'프로그램 주소와 코드를 복사했습니다. 매니저에게만 보내세요':'복사하지 못했습니다. 코드를 눌러 직접 복사하세요',0)};
 $('#mgN').onclick=async()=>{if(!confirm('코드를 새로 만들까요? 예전 코드로 들어온 매니저는 모두 끊어지고, 새 코드를 다시 보내야 합니다.'))return;if(await cmd('linkNew')){codeHide();await loadLink();toast('새 코드를 만들었습니다')}};
-$('#jnF').onsubmit=async e=>{e.preventDefault();if(await cmd('linkJoin',{s:$('#jnC').value,key:$('#jnN').value})){luKey='';luDirty=false}};
+$('#jnF').onsubmit=async e=>{e.preventDefault();if(await cmd('linkJoin',{s:$('#jnC').value,key:$('#jnN').value})){$('#jnC').value='';luKey='';luDirty=false}};
 $('#jnX').onclick=async()=>{if(confirm('방송과 연결을 끊을까요? 다시 들어오려면 초대 코드가 필요합니다.')&&await cmd('linkLeave')){luDirty=false;$('#jnC').value=''}};$('#jnG').onclick=()=>nav('game');
 // 색상
 $('#sw').innerHTML=SW.map(([n,c])=>`<button data-v="${c}"><i style="background:${c||DEF.bg}"></i>${n}</button>`).join('');
@@ -744,7 +745,7 @@ es.addEventListener('bye',()=>{leaving=1;if(S?.own)window.close()});
 let ver='',upK='';$('#oUp').onchange=e=>cmd('autoUpdate',{n:e.target.checked?1:0});
 es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver){leaving=1;if(trk)disconnect();luDirty=false;return location.reload()}ver=S.ver;$('#verT').textContent='버전 '+ver;$('#oUp').checked=S.autoUpdate;$('#upO').style.display=S.canUpdate?'':'none';{const U=S.update,k=U.state+U.ver;if(k!==upK){upK=k;if(U.state==='done')toast(`새 버전(${U.ver})으로 업데이트했습니다`);if(U.state==='fail')toast(`새 버전(${U.ver})이 있지만 업데이트하지 못했습니다. ${U.msg}`,1)}}document.title=S.admin?'SoccerCast 매니저 조작판':S.test?'SoccerCast Dev 조작판':'SoccerCast 조작판';
  skew=S.now-Date.now();$('#dead').style.display='none';render();if(first){first=false;let t='';try{t=sessionStorage.tab}catch{}nav(t||(S.admin&&!S.link.has?'join':S.test?'test':'game'));if(!S.admin&&!dirty()&&!S.plan)openPick();notes()}});
-let jnW='';es.addEventListener('state',()=>{if(!S.admin)return;const l=S.link.state;if(l==='ok'&&jnW&&jnW!=='ok')toast(jnW==='lost'?'방송과 다시 연결되었습니다':'방송과 연결되었습니다');if(l==='ok'&&jnW==='find'&&cur==='join')nav('game');if(l==='lost'&&jnW==='ok')toast('방송과 연결이 끊겼습니다. 다시 잇는 중입니다',1);jnW=l});
+let jnW='';es.addEventListener('state',()=>{if(!S.admin)return;const l=S.link.state;if(l==='ok'&&jnW&&jnW!=='ok')toast(jnW==='lost'?'방송과 다시 연결되었습니다':'방송과 연결되었습니다');if(l==='ok'&&jnW!=='ok'&&jnW!=='lost'&&cur==='join')nav('game');if(l==='lost'&&jnW==='ok')toast('방송과 연결이 끊겼습니다. 다시 잇는 중입니다',1);jnW=l});
 es.addEventListener('mgr',e=>{if(S?.admin)return;const m=JSON.parse(e.data);toast(`${m.name||'매니저'}: ${m.text}`)});
 es.onerror=()=>$('#dead').style.display='block';
 </script></body></html>

@@ -186,12 +186,12 @@ a{color:var(--lk)}
  <section class="box" id="alertDemo"><p>연습 경기에서는 골이 저절로 들어갑니다. 실제 경기를 고르면 여기서 중계 창을 연결합니다.</p></section></div>
 <div class="tab" data-t="lineup" hidden><div class="hd"><h2>라인업</h2><span class="hint" id="luS"></span><button id="luB" class="pri" onclick="saveLu()" disabled>라인업 저장</button></div>
  <section class="box"><p class="hint" style="margin-bottom:12px">한글 이름으로 고쳐 저장하면 다음 경기에도 그대로 나옵니다. 이름 칸에 여러 줄을 붙여넣으면 아래로 차례대로 채워집니다. 선발은 골키퍼부터, 각 줄의 왼쪽 선수부터 적으세요.</p><div class="lu" id="lu"></div></section></div>
-<div class="tab" data-t="sched" hidden><div class="hd"><h2>프리미어리그 일정</h2><span class="hint" id="epS"></span></div>
- <section class="box"><p class="hint" id="epH" style="margin-bottom:12px"></p>
+<div class="tab" data-t="sched" hidden><div class="hd"><h2>경기 일정</h2><span class="hint" id="epS"></span></div>
+ <section class="box"><div class="seg" id="epL" style="margin-bottom:14px"><button data-v="en">프리미어리그</button><button data-v="es">라리가</button><button data-v="cl">챔피언스리그</button></div><p class="hint" id="epH" style="margin-bottom:12px"></p>
   <div class="row ep0"><button id="epP" aria-label="이전 라운드">이전</button><select id="epR" aria-label="라운드"></select><button id="epN" aria-label="다음 라운드">다음</button><select id="epT" aria-label="팀" style="margin-left:auto"></select><button id="epF">새로 받기</button></div>
   <div id="ep" aria-live="polite"></div></section></div>
 <div class="tab" data-t="kit" hidden><div class="hd"><h2>유니폼</h2><span class="hint" id="kitS"></span></div>
- <section class="box"><p class="hint" style="margin-bottom:14px">오늘 입고 나온 유니폼을 고르면 라인업에 바로 나옵니다. 프리미어리그 20팀의 유니폼이 들어 있고, 다른 팀은 색을 직접 고르면 됩니다.</p><div class="lu" id="kits"></div>
+ <section class="box"><p class="hint" style="margin-bottom:14px">오늘 입고 나온 유니폼을 고르면 라인업에 바로 나옵니다. 프리미어리그는 20팀의 홈, 원정, 서드가 들어 있습니다. 라리가와 챔피언스리그 팀은 홈 유니폼만 전통 색으로 들어 있어, 다르면 색을 직접 고르세요.</p><div class="lu" id="kits"></div>
   <div class="opts" style="margin-top:16px"><label><input type="checkbox" id="oKitC">점수판과 라인업의 팀 색도 유니폼에 맞추기</label></div></section></div>
 <div class="tab" data-t="pred" hidden><div class="hd"><h2>승부 예측</h2><span class="hint" id="pn"></span></div>
  <section class="box"><form id="pf"><textarea id="pi" rows="1" aria-label="예측 입력" placeholder="닉네임 2:1  또는  닉네임 홈승"></textarea></form>
@@ -250,7 +250,7 @@ a{color:var(--lk)}
 </main>
 
 <dialog id="dPick"><button class="x txt" onclick="shut(this)">닫기</button><h3>경기 선택</h3>
- <div class="pick" id="pk1"><button id="pkT" hidden><b>아스널 3 : 2 맨유 다시보기로 시험</b><span>2026년 12월 21일 새벽 경기입니다. 라인업과 기록이 들어 있어 API 키가 필요 없습니다</span></button><button onclick="$('#dPick').close();nav('sched')"><b>프리미어리그 일정에서 고르기</b><span>경기를 누르면 팀과 유니폼이 채워집니다. API 키가 있으면 라인업도 자동으로 들어옵니다</span></button><button onclick="showFx()"><b id="pkR">다른 리그 경기 불러오기</b><span id="pkS">날짜별로 모든 리그의 경기를 찾습니다. API 키가 필요합니다</span></button>
+ <div class="pick" id="pk1"><button id="pkT" hidden><b>아스널 3 : 2 맨유 다시보기로 시험</b><span>2026년 12월 21일 새벽 경기입니다. 라인업과 기록이 들어 있어 API 키가 필요 없습니다</span></button><button onclick="$('#dPick').close();nav('sched')"><b>경기 일정에서 고르기</b><span>프리미어리그, 라리가, 챔피언스리그. 경기를 누르면 팀과 유니폼이 채워집니다. API 키가 있으면 라인업도 자동으로 들어옵니다</span></button><button onclick="showFx()"><b id="pkR">다른 리그 경기 불러오기</b><span id="pkS">날짜별로 모든 리그의 경기를 찾습니다. API 키가 필요합니다</span></button>
  <button onclick="start('demo','연습 경기를 시작할까요? 지금 경기 내용은 지워집니다.')"><b>연습 경기로 둘러보기</b><span>가상의 경기가 3분 반 동안 빠르게 진행됩니다. API 키가 없어도 됩니다</span></button>
  <button onclick="start('manual','새 경기를 직접 입력할까요? 지금 경기 내용은 지워집니다.')"><b>직접 입력하기</b><span>팀 이름부터 점수까지 모두 손으로 조작합니다</span></button></div>
  <div id="pk2" hidden>
@@ -360,7 +360,7 @@ function renderNav(){const v=S.view,R=S.replay,on=!!trk,ok=scan?.st==='ok',xi=S.
 }
 let epK='';
 function render(){
- const r=document.documentElement.style,v=S.view;if(!picking)theme(v.bg,v.accent);renderColor();renderSaved();renderKit();{const k=S.plan+S.mode+S.fixtureId;if(k!==epK){epK=k;if(cur==='sched')loadEp()}}
+ const r=document.documentElement.style,v=S.view;if(!picking)theme(v.bg,v.accent);renderColor();renderSaved();renderKit();{const k=S.plan+S.mode+S.fixtureId;if(k!==epK){epK=k;if(cur==='sched'&&EP)loadEp()}}
  S.teams.forEach((t,i)=>{r.setProperty(i?'--a':'--h',t.color);r.setProperty(i?'--at':'--ht',txt(t.color))});
  renderNav();$('#ttl').textContent=S.synced||S.teams[0].name!=='홈팀'?`${S.teams[0].name} 대 ${S.teams[1].name}`:'축구 입중계';
  $$('#scene button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v.scene));
@@ -623,23 +623,25 @@ $$('.cl').forEach(d=>{const k=d.dataset.c,[pk,hx]=$$('input',d);
 function renderColor(){const v=S.view;$$('#sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.bg||'').toUpperCase()));
  $$('.cl').forEach(d=>{const k=d.dataset.c,[pk,hx]=$$('input',d),c=(v[k]||k==='accent'&&getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||DEF[k]).toUpperCase();if(document.activeElement!==pk||!picking)pk.value=c;if(document.activeElement!==hx)hx.value=c;$('button',d).disabled=!v[k]})}
 // 경기 일정
-let EP=null,epR=0,epT='',epB=0;const WD='일월화수목금토';
-async function loadEp(fresh){if(epB)return;epB=1;$('#epF').disabled=true;if(!EP||fresh)$('#epS').textContent='일정을 받는 중';
- try{const o=EP;EP=await api('api/epl'+(fresh?'?fresh=1':''));if(!o)epR=EP.rows.find(r=>r.key===EP.selected)?.round||EP.now||Math.max(...EP.rows.map(r=>r.round));
-  if(!o){const n=Math.max(...EP.rows.map(r=>r.round));$('#epR').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}라운드</option>`).join('')}
-  $('#epT').innerHTML='<option value="">모든 팀</option>'+[...new Set(EP.rows.map(r=>r.home))].sort((a,b)=>a.localeCompare(b,'ko')).map(n=>`<option>${esc(n)}</option>`).join('');drawEp()}catch(e){$('#epS').textContent='';if(!EP)$('#ep').innerHTML=`<p class="empty">${esc(e.message)}</p>`;else toast(e.message,1)}
- epB=0;$('#epF').disabled=false}
-function drawEp(){if(!EP)return;const n=EP.rows.reduce((m,r)=>Math.max(m,r.round),0);$('#epR').value=epR;$('#epT').value=epT;$('#epR').disabled=!!epT;$('#epP').disabled=!!epT||epR<=1;$('#epN').disabled=!!epT||epR>=n;
+let EP=null,epR=0,epT='',epB=0,epL='',epC={},epQ=0;const lgOf=k=>/^(es|cl):/.exec(k||'')?.[1]||'en';const WD='일월화수목금토';
+async function loadEp(fresh){if(epB){epQ=1;return}epB=1;epL||=lgOf(S.plan||(S.mode==='api'&&S.league==='라리가'?'es:':S.mode==='api'&&S.league==='UEFA 챔피언스리그'?'cl:':''));const L=epL;$$('#epL button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===L));$('#epF').disabled=true;if(!EP||fresh){$('#epS').textContent='일정을 받는 중';if(!EP)$('#ep').innerHTML=''}
+ try{const o=EP;const d=await api('api/epl?l='+L+(fresh?'&fresh=1':''));if(L!==epL)throw 0;EP=epC[L]=d;if(!o)epR=EP.rows.find(r=>r.key===EP.selected)?.round||EP.now||Math.max(...EP.rows.map(r=>r.round));
+  $('#epR').innerHTML=EP.rounds.map(r=>`<option value="${r.n}">${r.label}</option>`).join('');
+  $('#epT').innerHTML='<option value="">모든 팀</option>'+[...new Set(EP.rows.map(r=>r.home))].sort((a,b)=>a.localeCompare(b,'ko')).map(n=>`<option>${esc(n)}</option>`).join('');drawEp()}catch(e){if(e){$('#epS').textContent='';if(!EP)$('#ep').innerHTML=`<p class="empty">${esc(e.message)}</p>`;else toast(e.message,1)}}
+ epB=0;$('#epF').disabled=false;if(epQ){epQ=0;loadEp()}}
+function epGo(d){const n=EP.rounds.map(r=>r.n),i=n.indexOf(epR)+d;if(n[i]!=null){epR=n[i];drawEp()}}
+$$('#epL button').forEach(b=>b.onclick=()=>{if(b.dataset.v===epL)return;epL=b.dataset.v;epT='';EP=null;$$('#epL button').forEach(x=>x.setAttribute('aria-pressed',x===b));loadEp()});
+function drawEp(){if(!EP)return;const ns=EP.rounds.map(r=>r.n);$('#epR').value=epR;$('#epT').value=epT;$('#epR').disabled=!!epT;$('#epP').disabled=!!epT||epR<=ns[0];$('#epN').disabled=!!epT||epR>=ns[ns.length-1];
  $('#epS').textContent=EP.season+' 시즌, 한국 시각';$('#epH').textContent=(EP.note?EP.note+'. ':'')+(EP.hasKey?'경기를 누르면 팀과 유니폼이 채워집니다. 경기 전날 데이터가 열리면 저절로 연결되고, 라인업은 발표된 뒤 들어옵니다.':'경기를 누르면 팀과 유니폼이 채워집니다. 설정에서 무료 API 키를 넣으면 라인업도 저절로 들어옵니다.');
  const sel=S.plan||(S.mode==='api'?EP.selected:''),L=EP.rows.filter(r=>epT?(r.home===epT||r.away===epT)&&!['FT','PAST'].includes(r.status):r.round===epR),g={};
  L.forEach(r=>{const d=new Date(r.kick),k=`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`+(r.unset?'|u':'');(g[k]??=[]).push(r)});
  $('#ep').innerHTML=Object.entries(g).map(([k,a])=>{const[d,u]=k.split('|'),past=a.every(r=>['FT','PAST'].includes(r.status));return`<h4>${u?d.replace(/ .요일/,' 무렵'):d}${u&&!past?'<small>날짜와 시각은 바뀔 수 있습니다</small>':''}</h4>`+a.map(r=>{const t=new Date(r.kick),done=r.status==='FT'||r.status==='PAST',on=r.key===sel;
-  return`<button data-k="${esc(r.key)}" aria-pressed="${on}"><span class="t num">${done?'종료':r.status==='PST'?'연기':r.status==='CANC'?'취소':r.unset?'미정':two(t.getHours())+':'+two(t.getMinutes())}</span><span>${esc(r.home)}</span>${r.kits[0]?jx(r.kits[0],'',38):'<i></i>'}<span class="c num">${r.score?r.score.join(' : '):'대'}</span>${r.kits[1]?jx(r.kits[1],'',38):'<i></i>'}<span>${esc(r.away)}</span><span class="g">${on?'고른 경기':epT?r.round+'R':r.status==='LIVE'||r.min?'진행 중':''}</span></button>`}).join('')}).join('')||'<p class="empty">남은 경기가 없습니다.</p>';
+  return`<button data-k="${esc(r.key)}" aria-pressed="${on}"><span class="t num">${done?'종료':r.status==='PST'?'연기':r.status==='CANC'?'취소':r.unset?'미정':two(t.getHours())+':'+two(t.getMinutes())}</span><span>${esc(r.home)}</span>${r.kits[0]?jx(r.kits[0],'',38):'<i></i>'}<span class="c num">${r.score?r.score.join(' : '):'대'}</span>${r.kits[1]?jx(r.kits[1],'',38):'<i></i>'}<span>${esc(r.away)}</span><span class="g">${on?'고른 경기':epT?(EP.league==='cl'?EP.rounds.find(x=>x.n===r.round)?.label.replace('리그 페이즈 ',''):r.round+'R'):r.status==='LIVE'||r.min?'진행 중':''}</span></button>`}).join('')}).join('')||'<p class="empty">남은 경기가 없습니다.</p>';
  $$('#ep button').forEach(b=>b.onclick=()=>pickEp(b.dataset.k))}
 async function pickEp(key){const r=EP.rows.find(r=>r.key===key);if(key===S.plan||key===EP.selected&&S.mode==='api')return nav('kit');
  if(['FT','PAST'].includes(r.status)&&!confirm('이미 끝난 경기입니다. 그래도 고를까요?'))return;if(dirty()&&!confirm(`${r.home} 대 ${r.away} 경기로 바꿀까요? 지금 경기 내용은 지워집니다.`))return;
  luDirty=false;if(await cmd('epl',{s:key})){EP.selected=key;toast(`${r.home} 대 ${r.away} 경기를 골랐습니다. 유니폼을 확인하세요`);nav('kit')}}
-$('#epP').onclick=()=>{epR--;drawEp()};$('#epN').onclick=()=>{epR++;drawEp()};$('#epR').onchange=e=>{epR=+e.target.value;drawEp()};$('#epT').onchange=e=>{epT=e.target.value;drawEp()};$('#epF').onclick=()=>loadEp(1);
+$('#epP').onclick=()=>epGo(-1);$('#epN').onclick=()=>epGo(1);$('#epR').onchange=e=>{epR=+e.target.value;drawEp()};$('#epT').onchange=e=>{epT=e.target.value;drawEp()};$('#epF').onclick=()=>loadEp(1);
 // 유니폼
 const KV={home:'홈',away:'원정',third:'서드'},KC=[['body','몸통'],['sleeve','소매'],['trim','깃과 소매 끝'],['num','등번호'],['col2','무늬 색'],['gk','골키퍼']];
 let KD=null,kBusy=false,kNeed='',kKey=['',''],kFrom=['home','away'];
@@ -665,7 +667,7 @@ function renderKit(){$('#oKitC').checked=!S.view.noKitColor;const id=JSON.string
  $('#kitS').textContent=KD.season+' 시즌';
  S.teams.forEach((t,i)=>{const d=$(`.kt[data-i="${i}"]`),own=KD.keys[i],key=t.kitTeam||own,epl=!!KD.teams[own],s=kSet(t,key),k=JSON.stringify([t,S.teams[1-i].color,key,KD.keys,kFrom[i]]);if(k===kKey[i])return;kKey[i]=k;
   const n=kNow(t),g=kGk(t,i),sel=t.kitSel||'auto',v=t.kitVar;$('h3',d).textContent=t.name;if(KV[sel])kFrom[i]=sel;else if(KV[v])kFrom[i]=v;
-  $('.st',d).textContent=!t.kit?'유니폼 없이 팀 색으로 나오고 있습니다.':t.kitHow==='data'?v?`라인업 데이터의 색에 맞춰 ${KV[v]} 유니폼으로 골랐습니다.`:'라인업 데이터에 있는 색입니다.':t.kitHow==='guess'?`${KV[v]} 유니폼으로 예상했습니다. 중계 화면과 다르면 바꾸세요.`:sel==='custom'?'직접 고른 색입니다.':`${KV[sel]||''} 유니폼입니다.`;
+  $('.st',d).textContent=!t.kit?'유니폼 없이 팀 색으로 나오고 있습니다.':t.kitHow==='data'?v?`라인업 데이터의 색에 맞춰 ${KV[v]} 유니폼으로 골랐습니다.`:'라인업 데이터에 있는 색입니다.':t.kitHow==='guess'?!v?'두 팀 색이 겹쳐 임시 색을 입혔습니다. 색을 직접 고르거나 라인업이 들어오길 기다리세요.':`${KV[v]} 유니폼으로 예상했습니다. 중계 화면과 다르면 바꾸세요.`:sel==='custom'?'직접 고른 색입니다.':`${KV[sel]||''} 유니폼입니다.`;
   $('.tk',d).hidden=epl;const q=$('.tk select',d);if(!epl){const h='<option value="">고르지 않음</option>'+Object.entries(KD.teams).map(([a,b])=>`<option value="${esc(a)}">${esc(b.name)}</option>`).join('');if(q.innerHTML.length<50)q.innerHTML=h;q.value=KD.teams[t.kitTeam]?t.kitTeam:''}else q.value='';
   $('.pv',d).innerHTML=jx(n,10,124)+jx(KIT.plain(g),1,84);
   $('.kv',d).innerHTML=`<button data-v="auto" aria-pressed="${sel==='auto'&&!!t.kit}"><span class="a">데이터에<br>맞춰</span>자동</button>`+Object.keys(KV).map(x=>`<button data-v="${x}" aria-pressed="${!!t.kit&&sel===x}" ${s[x]?'':'disabled'}>${s[x]?jx(s[x],'',44):'<span class="a">없음</span>'}${KV[x]}</button>`).join('');

@@ -19,7 +19,7 @@
 
 ## 알아두기
 
-- 프리미어리그 일정은 퍼블릭 도메인 자료인 [openfootball](https://github.com/openfootball/football.json)에서 받습니다.
+- 프리미어리그와 라리가 일정은 퍼블릭 도메인 자료인 [openfootball](https://github.com/openfootball/football.json)에서 받습니다. 챔피언스리그 일정과 라리가의 확정 시각은 이 저장소의 `web/cl.json`, `web/times.json`에서 받습니다. 두 파일을 고쳐 `main`에 올리면 새 버전 없이도 프로그램에 반영됩니다.
 - 라인업과 득점자는 [API-Football](https://www.api-football.com/)에서 받습니다. 키는 각자 발급받아 프로그램에 넣습니다. 키는 그 컴퓨터에만 저장되고 이 저장소에는 없습니다.
 - 골은 보고 있는 중계 창의 점수 숫자를 읽어 알립니다. 캡처한 화면은 저장하거나 보내지 않습니다.
 - 팀 로고와 경기 데이터의 권리는 각 권리자에게 있습니다.

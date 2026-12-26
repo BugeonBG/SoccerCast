@@ -79,6 +79,7 @@ type apiFixture struct {
 		ID      int    `json:"id"`
 		Name    string `json:"name"`
 		Country string `json:"country"`
+		Round   string `json:"round"`
 	} `json:"league"`
 	Teams struct {
 		Home apiTeam `json:"home"`

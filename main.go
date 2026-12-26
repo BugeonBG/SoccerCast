@@ -117,7 +117,7 @@ type App struct {
 
 	fxMu    sync.Mutex
 	fxCache map[string]fxEntry
-	Sched   Schedule
+	Scheds  []*Schedule
 	eplURL  string // 시험용
 }
 type fxEntry struct {
@@ -139,7 +139,7 @@ func newApp(dir, base string) *App {
 	a.initSeen(fresh)
 	a.load("names.json", a.Names)
 	a.load("presets.json", &a.Presets)
-	a.load("schedule.json", &a.Sched)
+	a.loadScheds()
 	if a.Names.Teams == nil {
 		a.Names.Teams = map[string]TeamName{}
 	}

@@ -88,6 +88,9 @@ func kitKey(t Team) string {
 	if _, ok := kitFile.Teams[t.Orig]; ok {
 		return t.Orig
 	}
+	if k, ok := nameIndex[foldName(t.Orig)]; ok && t.Orig != "" && kitFile.Teams[k].Home != nil {
+		return k
+	}
 	n := strings.ReplaceAll(t.Name, " ", "")
 	for k := range kitFile.Teams {
 		for _, a := range strings.Split(teamDict[k], "|") {
@@ -186,6 +189,17 @@ func (e *Engine) autoKits(names *Names) {
 					if d > 120 {
 						break
 					}
+				}
+				if far < 90 { // 가진 유니폼이 모두 겹치면 임시 색을 입힌다
+					w := "#F2F2F2"
+					if kitDist(h.Body, w) < 200 || two(h) && kitDist(h.Col2, w) < 90 {
+						w = "#1B2340"
+					}
+					if kitDist(h.Body, w) < 110 {
+						w = "#F2C230"
+					}
+					k, _ := Kit{Body: w}.valid()
+					t.Kit, t.KitVar = &k, ""
 				}
 			}
 		}

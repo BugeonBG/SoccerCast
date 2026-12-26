@@ -20,7 +20,7 @@ func TestUKTime(t *testing.T) {
 }
 
 func TestScheduleFile(t *testing.T) {
-	s := &Schedule{}
+	s := &Schedule{lg: leagues[0]}
 	now := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
 	rows := s.rows(now)
 	if len(rows) != 380 {
@@ -59,13 +59,17 @@ func TestEplPickLink(t *testing.T) {
 	date, blockID := "", true
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		if strings.HasSuffix(r.URL.Path, "en.1.json") {
+		if strings.HasSuffix(r.URL.Path, "epl.json") {
 			ms := []string{}
 			for i := 0; i < 120; i++ {
 				ms = append(ms, fmt.Sprintf(`{"round":"Matchday %d","date":"2027-05-%02d","time":"15:00","team1":"Home %d FC","team2":"Away FC"}`, i/10+20, i/10+1, i))
 			}
 			ms = append(ms, fmt.Sprintf(`{"round":"Matchday 17","date":%q,"time":%q,"team1":"Newcastle United FC","team2":"Manchester City FC"},{"round":"Matchday 1","date":"2026-08-22","time":"15:00","team1":"Arsenal FC","team2":"Everton FC","score":[2,1]},{"round":"Matchday 1","date":"2026-08-22","time":"15:00","team1":"Chelsea FC","team2":"Everton FC","score":{"ht":[0,0],"ft":[1,1]}},{"round":"Matchday 1","date":"2026-08-22","time":"15:00","team1":"Leeds United FC","team2":"Everton FC","score":"-"}`, uk.Format("2006-01-02"), uk.Format("15:04")))
 			w.Write([]byte(`{"matches":[` + strings.Join(ms, ",") + `]}`))
+			return
+		}
+		if strings.HasSuffix(r.URL.Path, "times.json") {
+			http.NotFound(w, r)
 			return
 		}
 		calls[r.URL.Path+"?"+map[bool]string{true: "id", false: ""}[q.Has("id")]]++
@@ -101,7 +105,7 @@ func TestEplPickLink(t *testing.T) {
 	}))
 	defer srv.Close()
 	a := newApp(t.TempDir(), srv.URL)
-	a.eplURL = srv.URL + "/en.1.json"
+	a.eplURL = srv.URL + "/"
 	h := a.handler()
 	list := func() (out struct {
 		Now      int
@@ -123,8 +127,8 @@ func TestEplPickLink(t *testing.T) {
 	for _, r := range l.Rows {
 		got[r.Key] = r.Score
 	}
-	if a.Sched.At == 0 || got["Arsenal|Everton"] == nil || *got["Arsenal|Everton"] != [2]int{2, 1} || got["Chelsea|Everton"] == nil || got["Leeds|Everton"] != nil {
-		t.Fatal("인터넷에서 받은 일정", a.Sched.At, got["Arsenal|Everton"])
+	if a.Scheds[0].At == 0 || got["Arsenal|Everton"] == nil || *got["Arsenal|Everton"] != [2]int{2, 1} || got["Chelsea|Everton"] == nil || got["Leeds|Everton"] != nil {
+		t.Fatal("인터넷에서 받은 일정", a.Scheds[0].At, got["Arsenal|Everton"])
 	}
 	if l.Now != 17 || len(calls) != 0 {
 		t.Fatal(l.Now, calls)
@@ -179,5 +183,90 @@ func TestOpenDay(t *testing.T) {
 	}
 	if !c.open("2026-12-27", now.Add(time.Hour)) {
 		t.Error("한국시간 오전 9시부터 다음 날이 열린다")
+	}
+}
+
+func TestOtherLeagues(t *testing.T) {
+	now := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
+	es, cl := &Schedule{lg: leagues[1]}, &Schedule{lg: leagues[2]}
+	find := func(s *Schedule, k string) eplRow {
+		r, ok := s.find(k, now)
+		if !ok {
+			t.Fatal("경기가 없다", k)
+		}
+		return r
+	}
+	kick := func(r eplRow) string { return time.UnixMilli(r.Kick).UTC().Format("2006-01-02 15:04") }
+	rows := es.rows(now)
+	if len(rows) != 380 {
+		t.Fatal(len(rows))
+	}
+	exact := 0
+	for _, r := range append(rows, cl.rows(now)...) {
+		for _, o := range r.orig {
+			if teamDict[o] == "" || kitFile.Teams[o].Home == nil && o != "Sabah FA" {
+				t.Fatal("팀을 찾지 못했다", o)
+			}
+		}
+		if r.Round == 18 && !r.Unset {
+			exact++
+		}
+	}
+	if exact != 10 {
+		t.Fatal("라리가 18라운드 시각", exact)
+	}
+	// 스페인 시각과 서머타임, 따로 넣은 시각
+	if r := find(es, "es:Real Madrid|Getafe"); kick(r) != "2027-01-03 15:15" || r.Unset {
+		t.Fatal(kick(r))
+	}
+	if r := find(es, "es:Real Madrid|Real Betis"); !r.Unset || r.Round != 21 {
+		t.Fatal(r)
+	}
+	n := 0
+	for _, m := range es.Matches {
+		if m.Date == "2026-08-28" && m.Time == "21:30" {
+			n++
+			if r := find(es, "es:"+eplName(m.Team1)+"|"+eplName(m.Team2)); kick(r) != "2026-08-28 19:30" {
+				t.Fatal(kick(r))
+			}
+		}
+	}
+	if r := find(cl, "cl:Arsenal|Sabah FA@2027-01"); kick(r) != "2027-01-27 20:00" || r.Unset || r.Round != 8 {
+		t.Fatal(r)
+	}
+	if r := find(cl, "cl:Arsenal|Real Madrid@2026-12"); r.Status != "FT" || *r.Score != [2]int{2, 4} {
+		t.Fatal(r)
+	}
+	// 데이터의 이름이 조금 달라도 같은 경기로 보고, 자료에 없는 토너먼트 경기는 더한다
+	a := &App{dir: t.TempDir(), E: &Engine{}, Names: &Names{}, Scheds: []*Schedule{{lg: leagues[0]}, es, cl}}
+	fx := func(id, lg int, h, w, round string, at string) (f apiFixture) {
+		k, _ := time.Parse("2006-01-02 15:04", at)
+		f.Fixture.ID, f.Fixture.Timestamp, f.Fixture.Status.Short = id, k.Unix(), "NS"
+		f.League.ID, f.League.Round, f.Teams.Home.Name, f.Teams.Away.Name = lg, round, h, w
+		return
+	}
+	before := len(cl.rows(now))
+	a.eplFixes([]apiFixture{fx(1, 2, "Slovan Bratislava", "Inter Milano", "League Stage - 8", "2027-01-27 20:00"), fx(2, 2, "Bodo/Glimt", "Atletico Madrid", "League Stage - 7", "2027-01-19 17:45"),
+		fx(3, 2, "Arsenal", "Real Madrid", "Round of 16", "2027-03-09 20:00"), fx(4, 2, "Lille", "Napoli", "Knockout Round Play-offs", "2027-02-16 20:00"), fx(5, 140, "Real Madrid", "Real Betis", "Regular Season - 21", "2027-01-23 20:00"), fx(6, 78, "Bayern München", "VfB Stuttgart", "Regular Season - 18", "2027-01-23 14:30")})
+	if g := len(cl.rows(now)); g != before+2 {
+		t.Fatal(before, g)
+	}
+	if r := find(cl, "cl:Slovan Bratislava|Inter@2027-01"); r.fix == nil || r.fix.ID != 1 {
+		t.Fatal("이름이 다른 경기", r)
+	}
+	if r := find(cl, "cl:Arsenal|Real Madrid@2027-03"); r.Round != 10 || r.fix.ID != 3 {
+		t.Fatal(r)
+	}
+	if r := find(cl, "cl:Arsenal|Real Madrid@2026-12"); r.Status != "FT" || r.fix != nil {
+		t.Fatal("지난 경기가 바뀌면 안 된다", r)
+	}
+	if r := find(cl, "cl:Lille|Napoli@2027-02"); r.Round != 9 || leagues[2].label(9) != "플레이오프" {
+		t.Fatal(r)
+	}
+	if r := find(es, "es:Real Madrid|Real Betis"); r.Unset || kick(r) != "2027-01-23 20:00" {
+		t.Fatal(r)
+	}
+	if err := a.eplPick("es:Real Madrid|Getafe"); err != nil || a.E.M.League != "라리가" || a.E.M.Teams[0].Name != "레알 마드리드" || a.E.M.Teams[1].KitVar != "home" {
+		t.Fatal(err, a.E.M.League, a.E.M.Teams)
 	}
 }

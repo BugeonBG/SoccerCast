@@ -3,9 +3,7 @@ package main
 import "testing"
 
 func TestKitFile(t *testing.T) {
-	if len(kitFile.Teams) != 20 {
-		t.Fatal(len(kitFile.Teams))
-	}
+	full := 0
 	for n, s := range kitFile.Teams {
 		if teamDict[n] == "" {
 			t.Error("한글 이름 없음", n)
@@ -13,8 +11,12 @@ func TestKitFile(t *testing.T) {
 		for _, v := range kitVars {
 			k := *s.at(v)
 			if k == nil {
-				t.Fatal(n, v)
+				if v == "home" || (s.Away == nil) != (s.Third == nil) {
+					t.Fatal(n, v)
+				}
+				continue
 			}
+			full++
 			if g, err := k.valid(); err != nil || g != *k {
 				t.Error(n, v, g, *k, err)
 			}
@@ -25,6 +27,9 @@ func TestKitFile(t *testing.T) {
 				t.Error("등번호가 묻힌다", n, v, d)
 			}
 		}
+	}
+	if full != 20*3+len(kitFile.Teams)-20 {
+		t.Error("프리미어리그는 세 벌, 나머지는 홈만", full)
 	}
 }
 

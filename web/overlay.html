@@ -24,7 +24,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #bug .sc{background:var(--dk);color:var(--dkt);display:flex;align-items:center;justify-content:center;font-size:56px;padding:0 20px;gap:16px}
 #bug .sc i{width:3px;height:34px;background:currentColor;opacity:.45;transform:skewX(-14deg)}
 #bug .sub{position:absolute;left:48px;top:120px;display:flex}
-#bug .sub .clk{height:46px;font-size:36px;min-width:0;padding:0 10px;box-sizing:border-box}#bug .sub .clk.word{font-size:25px}
+#bug .flo{position:absolute;display:none;white-space:nowrap;filter:drop-shadow(0 3px 5px rgba(10,14,30,.35))}#bug .flo.on{display:flex}
+#bug .sub .clk,#bug .flo .clk{height:46px;font-size:36px;min-width:0;padding:0 10px;box-sizing:border-box}#bug .flo .clk{padding:0 14px}#bug .sub .clk.word,#bug .flo .clk.word{font-size:25px}
 #bug .add{background:var(--dk);color:var(--dkt);font-size:32px;height:46px;min-width:138px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
 #bug .pen{background:var(--plate);color:var(--plt);height:46px;display:flex;align-items:center;padding:0 20px;font-weight:700;font-size:26px;gap:12px}
 #bug .pen .num{font-size:34px}
@@ -258,6 +259,7 @@ body.al #ask{visibility:hidden}
 #low .bd .num{font-size:46px} #low .bd span.k{font-weight:700;font-size:34px}
 #low .bd .cardi{width:38px;height:54px;border-radius:4px;box-shadow:none}
 #low .io{font-size:30px;font-weight:700}
+#ed{position:absolute;inset:0}#ed .h{position:absolute;border:3px dashed #1A2036;outline:3px solid #fff;outline-offset:0;border-radius:4px;cursor:grab;touch-action:none}#ed .h[data-k=clk]{border-color:#C2410C}#ed .h.on{cursor:grabbing;border-style:solid}#ed .h:focus-visible{box-shadow:0 0 0 8px rgba(26,32,54,.35)}#ed i{position:absolute;background:#C2410C;display:none}#ed .gx{top:0;bottom:0;width:2px}#ed .gy{left:0;right:0;height:2px}
 body.pv{background:repeating-conic-gradient(#cdbfa5 0 25%,#c3b498 0 50%) 0 0/40px 40px}
 body.gr{background:#00FF00}
 </style></head><body>
@@ -278,6 +280,7 @@ body.gr{background:#00FF00}
  <div class="layer" id="bug">
   <div class="bar"><div class="clk num"></div><div class="tm h"></div><div class="sc num"><span></span><i></i><span></span></div><div class="tm a"></div></div>
   <div class="sub"><div class="add num"></div><div class="pen"></div></div>
+  <div class="flo"></div>
  </div>
  <div id="swap"></div>
  <div id="low"></div>
@@ -329,6 +332,28 @@ function shrink(el,max,w,h){let s=max;el.style.fontSize=s+'px';while(s>30&&(el.s
 
 const midX=()=>S.view.scene==='side'&&S.view.style!=='band'?960:0; // 새 모양일 때 가운데
 const isMid=()=>S.view.scene==='pred'||S.view.scene==='side'&&(S.view.sideTeam||'both')==='both';
+// 점수판과 시계를 놓는다. 직접 옮긴 자리가 있으면 그곳에, 없으면 화면마다 정해 둔 자리에 놓는다
+const EDIT=q.has('edit');let draft=null; // 조작판의 옮기기 창에서 아직 방송에 내보내지 않은 자리
+const spot=()=>EDIT&&draft||S.view.spot?.[S.view.scene]||{};
+function bugPlace(){
+ const v=S.view,p=spot(),free=!!p.clk,mid=isMid(),bar=$('#bug .bar'),sb=$('#bug .sub'),fl=$('#bug .flo'),k=$('#bug .clk'),ad=$('#bug .add'),pen=$('#bug .pen'),sc=$('#bug .sc');
+ pen.style.display=S.hasPen?'':'none';pen.innerHTML=`${S.status==='P'&&!v.clockSide&&!free?'':'승부차기 '}<span class="num">${S.pen[0]} : ${S.pen[1]}</span>`;
+ for(const e of[bar,sb,fl])e.style.zoom=1;
+ {const to=free?fl:v.clockSide?bar:sb;if(k.parentNode!==to)to.prepend(k);if(ad.parentNode!==(free?fl:sb))free?fl.append(ad):sb.insertBefore(ad,pen);fl.classList.toggle('on',free)}
+ k.style.minWidth=v.clockSide||free?'':sc.offsetWidth+'px';sb.style.paddingLeft=v.clockSide&&!free?'':sc.offsetLeft+'px'; // 시계는 점수 숫자 바로 아래 가운데에 둔다
+ const z=mid?Math.min(1,830/bar.offsetWidth):1,w=bar.offsetWidth*z; // 두 라인업 사이에 맞춘다
+ let x=mid?(midX()||1030)-w/2:v.scene==='side'&&!v.right?712:48,y=v.scene==='side'||mid?40:44;
+ if(p.bug){x=p.bug.x-(p.bug.a==='r'?w:p.bug.a==='c'?w/2:0);y=Math.max(0,Math.min(1080-76*z,p.bug.y));x=Math.max(0,Math.min(1920-w,x))}
+ const up=y+122*z>1080; // 맨 아래에 두면 시계는 점수판 위로 올라간다
+ for(const e of[bar,sb,fl])e.style.zoom=z;
+ bar.style.left=sb.style.left=x/z+'px';bar.style.top=y/z+'px';sb.style.top=y/z+(up?-46:76)+'px';
+ if(free){fl.style.left=p.clk.x/z+'px';fl.style.top=Math.min(1080-46*z,p.clk.y)/z+'px';fl.style.translate=p.clk.a==='r'?'-100% 0':p.clk.a==='c'?'-50% 0':'0 0'}
+}
+// 화면 안에서의 자리(1920x1080 기준)
+function boxOf(e){const r=e.getBoundingClientRect(),q=$('#stage').getBoundingClientRect(),k=q.width/1920||1;return r.width?{x:(r.left-q.left)/k,y:(r.top-q.top)/k,w:r.width/k,h:r.height/k}:null}
+// 옮긴 점수판이나 시계를 아래 자막이 가리면 그 위로 올린다
+function dodge(x,y,w,h){if(!$('#bug').classList.contains('on')||!Object.keys(spot()).length)return y;const L=['#bug .bar','#bug .sub','#bug .flo'].map(e=>boxOf($(e))).filter(b=>b&&b.h>5);
+ for(let n=0;n<3;n++)for(const b of L)if(x<b.x+b.w&&b.x<x+w&&y<b.y+b.h+8&&b.y<y+h+8&&b.y-h-16>0)y=b.y-h-16;return y}
 function render(){
  if(S.view.scene!==swapIn)$('#swap').innerHTML=''; // 교체 도중 화면을 바꾸면 카드를 바로 치운다
  const v=S.view,r=document.documentElement.style,[H,A]=S.teams;
@@ -339,12 +364,7 @@ function render(){
  // 점수판
  $('#bug .tm.h').textContent=H.short;$('#bug .tm.a').textContent=A.short;
  const sc=document.querySelectorAll('#bug .sc span');const bs=bugHold||S.score;sc[0].textContent=bs[0];sc[1].textContent=bs[1];
- const pen=$('#bug .pen');pen.style.display=S.hasPen?'':'none';pen.innerHTML=`${S.status==='P'&&!v.clockSide?'':'승부차기 '}<span class="num">${S.pen[0]} : ${S.pen[1]}</span>`;
- const both=(v.sideTeam||'both')==='both',mid=isMid(),bx=v.scene==='side'&&(both||!v.right)?(both?'622px':'712px'):'48px',by=v.scene==='side'||mid?40:44;
- $('#bug .bar').style.left=$('#bug .sub').style.left=bx;$('#bug .bar').style.top=by+'px';$('#bug .sub').style.top=by+76+'px';
- const bar=$('#bug .bar'),sb=$('#bug .sub');bar.style.zoom=1;sb.style.zoom=1; // 두 라인업 사이(가운데 1030)에 맞춘다
- {const k=$('#bug .clk'),to=v.clockSide?bar:sb;if(k.parentNode!==to)to.prepend(k);const q=$('#bug .sc');k.style.minWidth=v.clockSide?'':q.offsetWidth+'px';sb.style.paddingLeft=v.clockSide?'':q.offsetLeft+'px'} // 시계는 점수 숫자 바로 아래 가운데에 둔다
- if(mid){const z=Math.min(1,830/bar.offsetWidth),l=(midX()||1030)-bar.offsetWidth*z/2;for(const e of[bar,sb]){e.style.zoom=z;e.style.left=l/z+'px'}bar.style.top=by/z+'px';sb.style.top=by/z+76+'px'}
+ bugPlace();
  // 보드
  $('#lg').textContent=S.league||'축구 입중계';
  [['h',H,0],['a',A,1]].forEach(([c,t,i])=>{
@@ -566,6 +586,7 @@ function place(){
  g.style.left=sd?x+'px':'0';g.style.width=tw?midX()?'856px':'796px':sd?(S.view.right?'1160px':'1272px'):'1920px';
  if(b){l.style.left='50%';l.style.translate='-50% 0';l.style.top='524px'}else{l.style.left=sd?x+'px':'48px';l.style.translate=tw?'-50% 0':'0 0';if(tw)l.style.left=(midX()||904)+'px';l.style.top=S.view.scene==='lineup'?'820px':sd?'928px':'900px'}
  l.style.transformOrigin='50% 100%';l.style.scale=tw&&l.offsetWidth?Math.min(1,796/l.offsetWidth):1;
+ if(!b){const G=boxOf(g),Lw=boxOf(l);if(G)g.style.top=dodge(G.x,G.y,G.w,G.h)+'px';if(Lw&&Lw.h>5)l.style.top=parseFloat(l.style.top)+dodge(Lw.x,Lw.y,Lw.w,Lw.h)-Lw.y+'px'}
 }
 function fitLine(){const p=$('#goal p');if(!p)return;p.style.fontSize='';let s=parseFloat(getComputedStyle(p).fontSize);while(p.scrollWidth>p.clientWidth+1&&s>16){s-=1;p.style.fontSize=s+'px'}}
 function fitName(){const h=$('#goal h1');let s=S.view.scene==='side'||isMid()?76:104;h.style.fontSize=s+'px';while(h.scrollWidth>h.clientWidth+1&&s>28){s-=4;h.style.fontSize=s+'px'}}
@@ -656,7 +677,7 @@ async function swap(a){
 }
 // 중계 느낌: 점수판이 GOAL로 덮이고, 팀 색 띠가 화면을 훑은 뒤, 아래에 등번호와 이름 자막이 열린다
 const fxOf=()=>S.view.goalFx||(S.view.smallGoal?'small':'cast'),EO='cubic-bezier(.12,.86,.2,1)',EI='cubic-bezier(.6,0,.9,.4)';
-function bugBox(){const b=$('#bug .bar');if(!$('#bug').classList.contains('on'))return null;const r=b.getBoundingClientRect(),q=$('#stage').getBoundingClientRect(),k=q.width/1920||1;return r.width?{x:(r.left-q.left)/k,y:(r.top-q.top)/k,w:r.width/k,h:r.height/k}:null}
+const bugBox=()=>$('#bug').classList.contains('on')?boxOf($('#bug .bar')):null;
 function open3(el,d,ms,right){const w=el.offsetWidth,h=el.offsetHeight,c=right?`polygon(${w}px 0,${w}px 0,${w-h*.139}px 100%,${w-h*.139}px 100%)`:`polygon(${h*.139}px 0,${h*.139}px 0,0 100%,0 100%)`,o=`polygon(${h*.139}px 0,${w}px 0,${w-h*.139}px 100%,0 100%)`;el._c=c;el._o=o;return el.animate([{clipPath:c},{clipPath:o}],{duration:ms,delay:d,easing:EO,fill:'both'})}
 const shut3=(el,d)=>el.animate([{clipPath:el._o},{clipPath:el._c}],{duration:300,delay:d,easing:EI,fill:'both'});
 function castName(root,name,team){ // 이름을 칸에 맞추고, 자리가 모자라면 팀 이름을 뺀다
@@ -673,7 +694,7 @@ const crest=t=>{const u=logo(t);return u?`<div class="lg"><img src="${esc(u)}" a
 let cast=null;
 async function broadcast(a,ms,quick){
  const box=$('#cast'),t=S.teams[a.side],wn=a.kind==='winners',C=wn?'#FFD21F':t.color,ct=txt(C),li=ct===ink,rev=!wn&&a.side===1,sc=S.view.scene,H=castHTML(a),B=quick||wn?null:bugBox();
- const one=sc==='side'&&!isMid(),wd=one?(S.view.right?1150:1200):1220,x=one?(S.view.right?40:690):350,y=sc==='board'?848:sc==='lineup'?690:sc==='side'&&midX()?838:772,z=wd/1220;
+ const one=sc==='side'&&!isMid(),wd=one?(S.view.right?1150:1200):1220,x=one?(S.view.right?40:690):350,z=wd/1220,y=dodge(x,sc==='board'?848:sc==='lineup'?690:sc==='side'&&midX()?838:772,wd,230*z);
  box.style.cssText=`--c:${C};--ct:${ct};--gp:${li?ink:'#fff'};--gt:${li?'#fff':ink};--mc:${li?'#FFD21F':ct==='#fff'&&!wn?C:ink}`;
  const RB=quick?[]:[[0,430,`color-mix(in srgb,${C} 62%,#000)`],[50,330,C],[95,540,C],[130,90,li?ink:'#fff'],[170,380,`color-mix(in srgb,${C} 62%,#000)`],[210,260,C],[255,60,wn?'#fff':'#FFD21F'],[290,160,`color-mix(in srgb,${C} 62%,#000)`]];
  box.innerHTML=RB.map(([d,w,c])=>`<i class="rb" style="width:${w}px;background:${c};transform:translateX(-1000px)"></i>`).join('')+(B?`<div class="gw" style="left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;font-size:${B.h*.8}px;clip-path:polygon(0 0,0 0,0 0,0 0)"><span>GOAL</span></div>`:'')+
@@ -746,9 +767,35 @@ async function show(a){
 }
 const es=new EventSource('stream');
 let ver='';
-es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver){const go=()=>busy||Q.length?setTimeout(go,500):location.reload();go()}else ver=S.ver; // 프로그램이 새 버전으로 바뀌면, 나가던 알림이 끝난 뒤 화면도 새로 연다
+es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver&&!EDIT){const go=()=>busy||Q.length?setTimeout(go,500):location.reload();go()}else ver=S.ver; // 프로그램이 새 버전으로 바뀌면, 나가던 알림이 끝난 뒤 화면도 새로 연다
  skew=S.now-Date.now();render()});
-es.addEventListener('alert',e=>{const a=JSON.parse(e.data);if(a.kind==='scorer'&&(fillScorer(a)||castScorer(a)||!S?.view.scorerPop))return; // 늦게 안 득점자는 라인업의 공으로만 보인다
+es.addEventListener('alert',e=>{if(EDIT)return;const a=JSON.parse(e.data);if(a.kind==='scorer'&&(fillScorer(a)||castScorer(a)||!S?.view.scorerPop))return; // 늦게 안 득점자는 라인업의 공으로만 보인다
  if(a.kind==='goal'&&S&&!busy&&fxOf()==='cast'&&S.view.alerts&&$('#bug').classList.contains('on')&&a.score[a.side]>S.score[a.side])bugHold=[...S.score];if(a.kind==='sub'&&a.event){hold.add(a.event.key);if(S)render()}Q.push(a);run()});
 const refit=()=>{$('#side')._h=$('#pred')._h='';S&&render();if($('#goal h1')){fitName();fitLine()}};document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit); // 글꼴이 늦게 와도 자리를 다시 맞춘다
+// 점수판과 시계를 끌어 옮긴다. 조작판의 '점수판과 시계 옮기기' 창(overlay?preview&edit)에서만 켜지고, 거기서 누르기 전에는 방송에 나가지 않는다
+if(EDIT){
+ const ed=document.createElement('div');ed.id='ed';ed.innerHTML='<i class="gx"></i><i class="gy"></i><div class="h" data-k="bug" tabindex="0" role="button" aria-label="점수판. 화살표 키로 옮깁니다"></div><div class="h" data-k="clk" tabindex="0" role="button" aria-label="시계. 화살표 키로 옮깁니다"></div>';$('#stage').append(ed);
+ const H={bug:$('[data-k=bug]',ed),clk:$('[data-k=clk]',ed)},gx=$('.gx',ed),gy=$('.gy',ed),of=k=>boxOf(k==='bug'?$('#bug .bar'):draft?.clk?$('#bug .flo'):$('#bug .clk'));
+ const sync=()=>{if(!S||!draft)return;const on=$('#bug').classList.contains('on');for(const k in H){const b=on&&of(k);H[k].style.display=b?'':'none';if(b){H[k].style.cssText+=`;left:${b.x-6}px;top:${b.y-6}px;width:${b.w+6}px;height:${b.h+6}px`}}};
+ const line=(x,y)=>{gx.style.display=x==null?'none':'block';gy.style.display=y==null?'none':'block';if(x!=null)gx.style.left=x-1+'px';if(y!=null)gy.style.top=y-1+'px'};
+ const done=()=>{bugPlace();sync();try{parent.mvChanged?.()}catch{}};
+ // 가운데가 (cx,cy)에 오게 옮긴다. snap 이면 가운데와 가장자리에 달라붙는다
+ function move(k,cx,cy,snap){
+  let near=null;
+  if(k==='clk'){if(!draft.clk){if(snap){near=of('clk')}else near=null}else if(snap){const was=draft.clk;delete draft.clk;bugPlace();near=of('clk');draft.clk=was}
+   if(near&&Math.abs(cx-near.x-near.w/2)<26&&Math.abs(cy-near.y-near.h/2)<20){delete draft.clk;line();return done()}
+   draft.clk??={a:'c',x:cx,y:0};bugPlace()}
+  const{w,h}=of(k),B=of('bug'),Q=boxOf($('#bug .sc'));let x=cx-w/2,y=cy-h/2,lx=null,ly=null;
+  if(snap){const X=[[960-w/2,960],[48,48],[1872-w,1872]],Y=[[40,40],[1040-h,1040],[540-h/2,540]];if(k==='clk'){X.push([Q.x+Q.w/2-w/2,Q.x+Q.w/2]);Y.push([B.y+B.h/2-h/2,B.y+B.h/2])}
+   const best=(l,v)=>l.map(q=>[Math.abs(q[0]-v),...q]).sort((a,b)=>a[0]-b[0])[0],bx=best(X,x),by=best(Y,y);if(bx[0]<12){x=bx[1];lx=bx[2]}if(by[0]<12){y=by[1];ly=by[2]}}
+  x=Math.max(0,Math.min(1920-w,x));y=Math.max(0,Math.min(1080-h,y));const c=x+w/2,a=Math.abs(c-960)<2?'c':x<=60||c<640?'l':x+w>=1860||c>1280?'r':'c';
+  draft[k]={a,x:Math.round(a==='l'?x:a==='r'?x+w:c),y:Math.round(y)};line(lx,ly);done()}
+ for(const k in H){const e=H[k];let d=null;
+  e.onpointerdown=v=>{if(v.button)return;const b=of(k);d={x:v.clientX,y:v.clientY,cx:b.x+b.w/2,cy:b.y+b.h/2,go:false};e.setPointerCapture(v.pointerId)};
+  e.onpointermove=v=>{if(!d)return;const s=$('#stage').getBoundingClientRect().width/1920,dx=(v.clientX-d.x)/s,dy=(v.clientY-d.y)/s;if(!d.go&&Math.hypot(dx,dy)<6)return;d.go=true;e.classList.add('on');move(k,d.cx+dx,d.cy+dy,true)};
+  e.onpointerup=e.onpointercancel=()=>{d=null;e.classList.remove('on');line()};
+  e.onkeydown=v=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[v.key];if(!m)return;v.preventDefault();const b=of(k),n=v.shiftKey?10:1;move(k,b.x+b.w/2+m[0]*n,b.y+b.h/2+m[1]*n,false)}}
+ es.addEventListener('state',()=>{draft??=structuredClone(S.view.spot?.[S.view.scene]||{});done()});setInterval(sync,200);
+ window.mv={get:()=>draft,reset(){draft={};done()},attach(){delete draft.clk;done()}};
+}
 </script></body></html>

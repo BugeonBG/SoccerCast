@@ -849,3 +849,12 @@ func TestRandomDelays(t *testing.T) {
 		}
 	}
 }
+
+func TestSpotValid(t *testing.T) {
+	v := defaultView()
+	v.Spot = map[string]Spot{"side": {Bug: &Pos{"c", 960, 5000}, Clk: &Pos{"x", 1, 1}}, "pred": {}, "board": {Bug: &Pos{"l", 1, 1}}}
+	v = v.valid()
+	if len(v.Spot) != 1 || *v.Spot["side"].Bug != (Pos{"c", 960, 1080}) || v.Spot["side"].Clk != nil {
+		t.Fatalf("%+v", v.Spot)
+	}
+}

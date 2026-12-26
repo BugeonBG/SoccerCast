@@ -125,6 +125,21 @@ type View struct {
 	ScorerPop  bool   `json:"scorerPop,omitempty"`  // 골 알림이 사라진 뒤에 알게 된 득점자를 따로 한 번 더 알린다
 	ClockSide  bool   `json:"clockSide,omitempty"`  // 시계를 점수판 아래가 아니라 왼쪽에 둔다
 	NoKitColor bool   `json:"noKitColor,omitempty"` // 팀 색을 유니폼에 맞추지 않는다
+
+	Spot map[string]Spot `json:"spot,omitempty"` // 화면마다 직접 옮긴 점수판과 시계 자리
+}
+
+// 점수판과 시계 자리. 없으면 처음 자리다. 시계만 없으면 점수판에 붙어 다닌다
+type Spot struct {
+	Bug *Pos `json:"bug,omitempty"`
+	Clk *Pos `json:"clk,omitempty"`
+}
+
+// 1920x1080 화면에서의 자리. 팀 이름이 길어져도 맞춰 둔 쪽이 움직이지 않게 왼쪽(l), 가운데(c), 오른쪽(r) 가운데 하나를 기준으로 잡는다
+type Pos struct {
+	A string `json:"a"`
+	X int    `json:"x"`
+	Y int    `json:"y"`
 }
 
 type Feed struct {

@@ -38,6 +38,8 @@ main{display:grid;grid-template-columns:216px minmax(0,1fr) minmax(340px,480px);
 .tab>.hd{display:flex;align-items:center;gap:12px;min-height:44px}.tab>.hd h2{font-size:26px;font-weight:800;line-height:1.2;margin-right:auto}
 h3{font-size:18px;font-weight:700;margin-bottom:12px}h3.sp{margin-top:24px}
 aside{position:sticky;top:20px;display:flex;flex-direction:column}aside h3:not(:first-child){margin-top:20px}aside #scene{display:grid;grid-template-columns:repeat(3,1fr)}aside #scene button{padding:11px 6px}
+.hdB{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.hdB h3{margin:0!important}
+#dMove{width:min(1240px,calc(100vw - 32px))}#mvV{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 290px)*16/9));margin:12px auto 0;border-radius:6px;overflow:hidden}#mvV iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #pv{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
 #pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
@@ -220,7 +222,7 @@ a{color:var(--lk)}
   <div class="seg" id="steam" style="margin-top:10px"><button data-v="both">양쪽에 한 팀씩</button><button data-v="one">한 경기장에 두 팀</button><button data-v="auto">두 팀 번갈아</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
   <div id="lsty"></div>
   <div class="opts" id="sopt"><label id="lRight"><input type="checkbox" id="oRight">오른쪽에 두기</label><label><input type="checkbox" id="oBug">점수판 함께 표시</label><label><input type="checkbox" id="oFlip">선수 좌우 뒤집기</label></div>
-  <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label><input type="checkbox" id="oCkD">시계를 점수판 아래에 두기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div></section>
+  <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label><input type="checkbox" id="oCkD">시계를 점수판 아래에 두기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div><div class="row" id="mvR2" style="margin-top:16px"><button id="mvB2">점수판과 시계 옮기기</button></div></section>
  <section class="box"><h3>알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label><label><input type="checkbox" id="oSp">늦게 확인된 득점자를 따로 알리기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
  <label class="fld" style="display:block;margin-top:14px"><span>골과 당첨자 발표 연출</span><select id="gB"><option value="cast">중계 느낌 (띠가 지나가고 아래에 자막)</option><option value="big">화면 전체 (약 4초 동안 덮은 뒤 아래 띠)</option><option value="small">작게 (아래 띠만)</option></select></label>
  </section>
@@ -276,11 +278,15 @@ a{color:var(--lk)}
  <div class="row" style="margin-top:14px"><button onclick="quit()">프로그램 끝내기</button></div></section>
  <section class="box"><h3>패치노트</h3><div id="ntL" class="nt"></div></section></div>
 </div>
-<aside id="asd"><h3>방송에 나가는 화면</h3><div id="pv"><iframe src="overlay?preview" title="방송 화면 미리보기" tabindex="-1"></iframe></div>
+<aside id="asd"><div class="hdB"><h3>방송에 나가는 화면</h3><button id="mvB">점수판 옮기기</button></div><div id="pv"><iframe src="overlay?preview" title="방송 화면 미리보기" tabindex="-1"></iframe></div>
  <section id="cap" hidden><div class="ch"><i></i><b role="status"></b><button id="capB"></button></div><div class="cb"><canvas aria-label="지금 읽고 있는 점수판"></canvas><div><span>읽은 점수</span><strong class="num" id="capR"></strong></div><div><span>방송 점수</span><strong class="num" id="capS"></strong></div></div><p id="capM"></p></section>
  <h3>화면 바꾸기</h3><div class="seg" id="scene"><button data-v="side">옆 라인업</button><button data-v="pred">승부 예측</button><button data-v="board">중계 보드</button><button data-v="bug">점수판만</button><button data-v="lineup">전체 라인업</button><button data-v="off">모두 숨기기</button></div></aside>
 </main>
 
+<dialog id="dMove"><button class="x txt" onclick="shut(this)">닫기</button><h3>점수판과 시계 옮기기</h3>
+ <p class="hint" id="mvH">점수판이나 시계를 끌어서 옮기세요. 시계를 끌면 시계만 따로 움직이고, 점수판 옆에 가져가면 다시 붙습니다. 화살표 키로는 조금씩 움직입니다.</p>
+ <div id="mvV"></div><div class="opts" style="margin:14px 0 0"><label><input type="checkbox" id="mvA"><span id="mvAt"></span></label></div>
+ <div class="foot"><button id="mvR">처음 자리로</button><button id="mvT">시계를 점수판에 붙이기</button><button class="pri" id="mvO">방송 화면에 적용</button></div></dialog>
 <dialog id="dPick"><button class="x txt" onclick="shut(this)">닫기</button><h3>경기 선택</h3>
  <div class="pick" id="pk1"><button id="pkT" hidden><b>아스널 3 : 2 맨유 다시보기로 시험</b><span>2026년 12월 21일 새벽 경기입니다. 라인업과 기록이 들어 있어 API 키가 필요 없습니다</span></button><button onclick="$('#dPick').close();nav('sched')"><b>경기 일정에서 고르기</b><span>프리미어리그, 라리가, 챔피언스리그. 경기를 누르면 팀과 유니폼이 채워집니다. API 키가 있으면 라인업도 자동으로 들어옵니다</span></button><button onclick="showFx()"><b id="pkR">다른 리그 경기 불러오기</b><span id="pkS">날짜별로 모든 리그의 경기를 찾습니다. API 키가 필요합니다</span></button>
  <button onclick="start('demo','연습 경기를 시작할까요? 지금 경기 내용은 지워집니다.')"><b>연습 경기로 둘러보기</b><span>가상의 경기가 3분 반 동안 빠르게 진행됩니다. API 키가 없어도 됩니다</span></button>
@@ -419,7 +425,7 @@ function render(){
  $$('#lsty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.style||'shirt')));$('#steam').style.display=v.scene==='side'?'':'none';$$('#steam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.sideTeam||'both')));$('#lRight').style.display=v.sideTeam==='both'?'none':'';
  if(first){$('#lsO').open=!!$('#lsO [aria-pressed=true]');$('#obs2').open=S.lan.on}
  $('#sopt').style.display=v.scene==='side'?'':'none';$('#lCam').style.display=v.scene==='board'?'':'none';$('#lLogo').style.display=v.scene==='side'||v.scene==='lineup'?'':'none';$('#oRight').checked=v.right;$('#oBug').checked=!v.hideBug;$('#oLogo').checked=!v.hideLogo;$('#oFlip').checked=v.flip;
- $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oSp').checked=!!v.scorerPop;$('#oMin').checked=v.clockMode==='min';$('#oCkD').checked=!v.clockSide;
+ $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oSp').checked=!!v.scorerPop;$('#oMin').checked=v.clockMode==='min';$('#oCkD').checked=!v.clockSide&&!v.spot?.[v.scene]?.clk;{const h=!hasBug();$('#mvB').hidden=$('#mvR2').hidden=h||!!S.admin;if($('#dMove').open&&mvSc!==v.scene){$('#dMove').close();toast('화면이 바뀌어 옮기기 창을 닫았습니다')}}
  $('#ck .st').textContent=ST[S.status]||'';
  $('#per').innerHTML=(NEXT[S.status]||[]).map(([s,l],i)=>`<button class="${i?'':'pri'}" data-s="${s}">${l}</button>`).join('')+(S.mode==='api'?'<button data-r="1">지금 갱신</button>':'');
  $$('#per [data-s]').forEach(b=>b.onclick=()=>cmd('status',{s:b.dataset.s}));$('#per [data-r]')?.addEventListener('click',()=>cmd('refresh'));
@@ -443,6 +449,15 @@ function render(){
  renderPred();renderLu();renderT();renderLink();tick();
 }
 // 화면 설정
+// 점수판과 시계 옮기기
+const BUGS={side:'옆 라인업',pred:'승부 예측',bug:'점수판만'},hasBug=()=>S.view.scene in BUGS&&!(S.view.scene==='side'&&S.view.hideBug);let mvSc='';
+const mvWin=()=>$('#mvV iframe')?.contentWindow.mv;
+function mvChanged(){const p=mvWin()?.get();$('#mvT').disabled=!p?.clk;$('#mvR').disabled=!p?.clk&&!p?.bug}
+function mvTip(){if(S.view.spot?.side?.bug)toast('점수판은 옮겨 둔 자리에 그대로 있습니다. 겹치면 점수판 옮기기로 바꾸세요')}
+$('#mvB').onclick=$('#mvB2').onclick=()=>{mvSc=S.view.scene;$('#mvA').checked=false;$('#mvAt').textContent=`${Object.keys(BUGS).filter(k=>k!==mvSc).map(k=>BUGS[k]).join(', ')} 화면에도 같은 자리에 두기`;$('#mvT').disabled=$('#mvR').disabled=true;$('#mvV').innerHTML='<iframe src="overlay?preview&edit" title="점수판과 시계 자리"></iframe>';dlg('dMove')};
+$('#dMove').addEventListener('close',()=>$('#mvV').replaceChildren());
+$('#mvR').onclick=()=>mvWin()?.reset();$('#mvT').onclick=()=>mvWin()?.attach();
+$('#mvO').onclick=async()=>{const p=mvWin()?.get();if(!p)return;const spot={...S.view.spot};for(const k of $('#mvA').checked?Object.keys(BUGS):[mvSc])spot[k]=p;if(await setView({spot})){$('#dMove').close();toast('방송 화면에 적용했습니다')}};
 const setView=x=>S.admin?cmd('scene',{s:x.scene}):cmd('view',{view:{...S.view,...x}});
 $$('#scene button').forEach(b=>b.onclick=()=>setView({scene:b.dataset.v}));
 $$('#lside button').forEach(b=>b.onclick=()=>setView({lineup:b.dataset.v}));
@@ -459,8 +474,9 @@ $$('#lside button').forEach(b=>b.onclick=()=>setView({lineup:b.dataset.v}));
   ['clear','투명',wrap(dot((x,y)=>`<circle cx="${x}" cy="${y-1}" r="5" fill="${R}" stroke="#fff" stroke-width="1.300"/><rect x="${x-7}" y="${y+4.500}" width="14" height="3.500" rx="1" fill="#1A2036"/>`),'<rect x="4" y="5" width="82" height="86" fill="none" stroke="#9C8F78" stroke-dasharray="4 4"/>')],
   ['band','사선 띠',wrap(dot((x,y)=>{const X=x*.72+22-y*.13;return`<rect x="${X-2}" y="${y-4}" width="4" height="5" fill="#fff"/><rect x="${X-5}" y="${y+3}" width="10" height="2" fill="#fff"/>`}),`<path d="M20 5H86L72 91H6Z" fill="${R}"/>`)]];
  const B=l=>l.map(([k,n,g])=>`<button data-v="${k}">${g}<span>${n}</span></button>`).join(''),z=T.indexOf(0);$('#lsty').innerHTML=`<p class="hint">유니폼 라인업</p><div>${B(T.slice(0,z))}</div><details class="fold" id="lsO"><summary>다른 모양</summary><div>${B(T.slice(z+1))}</div></details>`}
-$$('#lsty button').forEach(b=>b.onclick=()=>setView({style:b.dataset.v}));$$('#steam button').forEach(b=>b.onclick=()=>setView({sideTeam:b.dataset.v}));$('#oRight').onchange=e=>setView({right:e.target.checked});$('#oBug').onchange=e=>setView({hideBug:!e.target.checked});$('#oLogo').onchange=e=>setView({hideLogo:!e.target.checked});$('#oFlip').onchange=e=>setView({flip:e.target.checked});
-$('#oCam').onchange=e=>setView({cam:e.target.checked});$('#oSp').onchange=e=>setView({scorerPop:e.target.checked});$('#oAl').onchange=e=>setView({alerts:e.target.checked});$('#oCkD').onchange=e=>setView({clockSide:!e.target.checked});$('#oMin').onchange=e=>setView({clockMode:e.target.checked?'min':'full'});
+$$('#lsty button').forEach(b=>b.onclick=()=>setView({style:b.dataset.v}));$$('#steam button').forEach(b=>b.onclick=()=>{setView({sideTeam:b.dataset.v});mvTip()});$('#oRight').onchange=e=>{setView({right:e.target.checked});mvTip()};$('#oBug').onchange=e=>setView({hideBug:!e.target.checked});$('#oLogo').onchange=e=>setView({hideLogo:!e.target.checked});$('#oFlip').onchange=e=>setView({flip:e.target.checked});
+$('#oCam').onchange=e=>setView({cam:e.target.checked});$('#oSp').onchange=e=>setView({scorerPop:e.target.checked});$('#oAl').onchange=e=>setView({alerts:e.target.checked});$('#oCkD').onchange=e=>{const spot={};for(const k in S.view.spot||{})spot[k]={...S.view.spot[k],clk:undefined};setView({clockSide:!e.target.checked,spot})}; // 따로 떼어 둔 시계도 다시 붙인다
+$('#oMin').onchange=e=>setView({clockMode:e.target.checked?'min':'full'});
 
 // 라인업
 function renderLu(){

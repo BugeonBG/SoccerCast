@@ -45,6 +45,22 @@ func (v View) valid() View {
 			*c = ""
 		}
 	}
+	at := func(p *Pos) *Pos {
+		if p == nil || p.A != "l" && p.A != "c" && p.A != "r" {
+			return nil
+		}
+		return &Pos{p.A, min(max(p.X, 0), 1920), min(max(p.Y, 0), 1080)}
+	}
+	spots := map[string]Spot{}
+	for _, k := range []string{"side", "pred", "bug"} { // 점수판이 나오는 화면
+		if s := (Spot{at(v.Spot[k].Bug), at(v.Spot[k].Clk)}); s.Bug != nil || s.Clk != nil {
+			spots[k] = s
+		}
+	}
+	v.Spot = nil
+	if len(spots) > 0 {
+		v.Spot = spots
+	}
 	return v
 }
 

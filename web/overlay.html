@@ -333,11 +333,11 @@ function render(){
  // 점수판
  $('#bug .tm.h').textContent=H.short;$('#bug .tm.a').textContent=A.short;
  const sc=document.querySelectorAll('#bug .sc span');const bs=bugHold||S.score;sc[0].textContent=bs[0];sc[1].textContent=bs[1];
- const pen=$('#bug .pen');pen.style.display=S.hasPen?'':'none';pen.innerHTML=`승부차기 <span class="num">${S.pen[0]} : ${S.pen[1]}</span>`;
+ const pen=$('#bug .pen');pen.style.display=S.hasPen?'':'none';pen.innerHTML=`${S.status==='P'&&!v.clockSide?'':'승부차기 '}<span class="num">${S.pen[0]} : ${S.pen[1]}</span>`;
  const both=(v.sideTeam||'both')==='both',mid=isMid(),bx=v.scene==='side'&&(both||!v.right)?(both?'622px':'712px'):'48px',by=v.scene==='side'||mid?40:44;
  $('#bug .bar').style.left=$('#bug .sub').style.left=bx;$('#bug .bar').style.top=by+'px';$('#bug .sub').style.top=by+76+'px';
  const bar=$('#bug .bar'),sb=$('#bug .sub');bar.style.zoom=1;sb.style.zoom=1; // 두 라인업 사이(가운데 1030)에 맞춘다
- {const k=$('#bug .clk'),to=v.clockSide?bar:sb;if(k.parentNode!==to)to.prepend(k);k.style.minWidth=v.clockSide?'':Math.max(118,$('#bug .tm.h').offsetWidth)+'px'} // 시계는 점수판의 홈팀 아래에 둔다
+ {const k=$('#bug .clk'),to=v.clockSide?bar:sb;if(k.parentNode!==to)to.prepend(k);const q=$('#bug .sc');k.style.minWidth=v.clockSide?'':q.offsetWidth+'px';sb.style.paddingLeft=v.clockSide?'':q.offsetLeft+'px'} // 시계는 점수 숫자 바로 아래 가운데에 둔다
  if(mid){const z=Math.min(1,830/bar.offsetWidth),l=(midX()||1030)-bar.offsetWidth*z/2;for(const e of[bar,sb]){e.style.zoom=z;e.style.left=l/z+'px'}bar.style.top=by/z+'px';sb.style.top=by/z+76+'px'}
  // 보드
  $('#lg').textContent=S.league||'축구 입중계';

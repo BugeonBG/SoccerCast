@@ -160,6 +160,8 @@ a{color:var(--lk)}
 /* 캡처 상태 */
 #cap{background:var(--p);border-radius:10px;padding:12px 14px;border-left:5px solid var(--mut)}#cap[hidden]{display:none}#cap.ok{border-color:var(--ok)}#cap.bad{border-color:var(--warn)}#cap .ch{display:flex;align-items:center;gap:10px}#cap .ch b{flex:1;font-size:17px}#cap.ok .ch b{color:var(--ok)}#cap.bad .ch b{color:var(--warn)}#cap .ch i{width:12px;height:12px;border-radius:50%;background:var(--mut);flex:none}#cap.ok .ch i{background:var(--ok)}#cap.bad .ch i{background:var(--warn)}
 #cap .ch button{padding:6px 12px}#cap .cb{display:flex;align-items:center;gap:16px;margin-top:10px}#cap .cb[hidden]{display:none}#cap canvas{height:44px;max-width:190px;object-fit:contain;background:#D9CCB4;border-radius:4px;margin-right:auto}#cap .cb div{text-align:center}#cap .cb span{display:block;font-size:14px;color:var(--mut)}#cap strong{font-size:24px;line-height:1.2}#cap p{margin-top:8px;font-size:15px;color:var(--mut)}#cap p:empty{display:none}
+/* 이미 들어간 골 */
+.near{background:var(--p2);border-radius:8px;padding:12px 14px;margin-bottom:14px}.near p{margin-bottom:10px;font-weight:600}
 /* API 상태 */
 .kst{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;background:var(--p2);margin-bottom:16px}.kst>i{width:12px;height:12px;border-radius:50%;background:var(--mut);flex:none}.kst.ok>i{background:var(--ok)}.kst.bad>i{background:var(--warn)}.kst>div{flex:1;min-width:0}.kst b{display:block;font-size:18px}.kst.ok b{color:var(--ok)}.kst.bad b{color:var(--warn)}.kst span{font-size:15px;color:var(--mut)}.kst button{background:var(--p)}
 /* 매니저 */
@@ -429,9 +431,9 @@ function render(){
  pb.innerHTML='<b>승부차기</b>'+[0,1].map(i=>`<button data-p="${i},-1" aria-label="${esc(S.teams[i].short)} 승부차기 내리기">-</button><span class="num" style="font-size:28px">${S.pen[i]}</span><button data-p="${i},1">${esc(S.teams[i].short)} 성공</button>`).join('')+'<button class="txt" data-h>숨기기</button>';
  $$('[data-p]',pb).forEach(b=>b.onclick=()=>{const[a,n]=b.dataset.p.split(',');cmd('pen',{side:+a,n:+n})});$('[data-h]',pb).onclick=()=>cmd('penHide');
  $('#off').style.display=S.mode!=='manual'&&S.mode!=='replay'&&!(S.mode==='api'&&S.feed.source==='screen'&&S.feed.level!=='all')&&(S.offset[0]||S.offset[1])?'flex':'none';
- $('#ev').innerHTML=S.events.length?[...S.events].reverse().map(e=>`<div><span class="num">${mt(e.min,e.extra)}</span><i style="background:${S.teams[e.side].color}"></i><span>${LB[e.kind]} ${e.kind==='sub'?`${esc(e.assist||'?')} 들어오고 ${esc(e.player||'?')} 나감`:e.kind==='var'?esc(e.note):esc(e.player)}${e.assist&&(e.kind==='goal')?`, 도움 ${esc(e.assist)}`:''}</span>${e.manual&&['goal','pen','own'].includes(e.kind)&&!e.player?`<button data-who="${esc(e.key)}">득점자 고르기</button>`:`<button class="txt" data-re="${esc(e.key)}">다시 알리기</button>`}<button class="txt" data-del="${esc(e.key)}">지우기</button></div>`).join(''):'<p class="e">아직 기록이 없습니다. 골, 카드, 교체가 생기면 여기에 쌓입니다.</p>';
+ $('#ev').innerHTML=S.events.length?[...S.events].reverse().map(e=>`<div><span class="num">${mt(e.min,e.extra)}</span><i style="background:${S.teams[e.side].color}"></i><span>${LB[e.kind]} ${e.kind==='sub'?`${esc(e.assist||'?')} 들어오고 ${esc(e.player||'?')} 나감`:e.kind==='var'?esc(e.note):esc(e.player)}${e.assist&&(e.kind==='goal')?`, 도움 ${esc(e.assist)}`:''}</span>${e.manual&&['goal','pen','own'].includes(e.kind)&&!e.player?`<button data-who="${esc(e.key)}">득점자 고르기</button>`:`${e.manual&&GK.includes(e.kind)?`<button class="txt" data-who="${esc(e.key)}">득점자 바꾸기</button>`:''}<button class="txt" data-re="${esc(e.key)}">다시 알리기</button>`}<button class="txt" data-del="${esc(e.key)}">지우기</button></div>`).join(''):'<p class="e">아직 기록이 없습니다. 골, 카드, 교체가 생기면 여기에 쌓입니다.</p>';
  $$('[data-re]').forEach(b=>b.onclick=()=>cmd('replayAlert',{key:b.dataset.re}));
- $$('[data-who]').forEach(b=>b.onclick=()=>{const e=S.events.find(x=>x.key===b.dataset.who);if(e){openEv('goal',e.side);E.edit=e.key;drawEv()}});
+ $$('[data-who]').forEach(b=>b.onclick=()=>{const e=S.events.find(x=>x.key===b.dataset.who);if(e){openEv('goal',e.side);E.near=null;E.kind=e.kind;E.edit=e.key;drawEv()}});
  $$('[data-del]').forEach(b=>b.onclick=()=>{const e=S.events.find(x=>x.key===b.dataset.del);if(!['goal','pen','own'].includes(e?.kind)||confirm('이 골을 지우면 점수도 1점 내려갑니다. 지울까요?'))cmd('deleteEvent',{key:b.dataset.del})});
  $$('#src button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.feed.source));$('#scr').hidden=S.feed.source!=='screen';$('#dtx').hidden=S.feed.source==='screen';$$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.feed.level));$('#lvlT').textContent={lineup:'득점자, 카드, 교체는 직접 입력합니다.',scorer:'골이 났을 때만 조회해서 무료 요금제로 넉넉합니다. 카드와 교체는 직접 입력합니다.',all:'경기 내내 조회합니다. 무료 요금제는 1~2분 간격이고 하루 한 경기 정도 쓸 수 있습니다.'}[S.feed.level];if(S.mode==='replay')$('#lvlT').textContent='시험에서는 지난 경기 기록을 쓰므로 조회 횟수가 줄지 않습니다. 실제처럼 화면보다 조금 늦게 들어옵니다.';
  $('#alertBox').hidden=S.mode==='demo';$('#alertDemo').hidden=S.mode!=='demo';fillSet();
@@ -487,11 +489,15 @@ async function saveTeam(e){e.preventDefault();if(await cmd('team',{side:tI,team:
 // 골, 카드, 교체 입력
 let E={};
 function live(i){const t=S.teams[i];let on=t.xi.map(p=>p.id),out=[];S.events.forEach(e=>{if(e.kind==='sub'&&e.side===i){on=on.filter(x=>x!==e.pid);out.push(e.pid);if(e.aid)on.push(e.aid)}});const all=[...t.xi,...t.bench];return{on:on.map(x=>all.find(p=>p.id===x)).filter(Boolean),bench:t.bench.filter(p=>!on.includes(p.id)&&!out.includes(p.id))}}
-function openEv(k,side){E={kind:k,side,pid:0,aid:0,was:S.score[side]};drawEv();if(!$('#dEv').open)dlg('dEv')}
+// 골이 이미 들어가 있으면 골 버튼은 그 골의 득점자를 넣는 것으로 시작한다. 점수가 또 올라가지 않게
+const GK=['goal','pen','own'];
+function justNow(side){const l=S.events.filter(e=>e.manual&&e.side===side&&GK.includes(e.kind)).sort((a,b)=>a.at-b.at).at(-1);if(!l)return null;const age=Date.now()+skew-l.at;return age<(l.player?4:15)*60e3?l:null}
+function openEv(k,side){E={kind:k,side,pid:0,aid:0,was:S.score[side]};if(k==='goal'){const l=justNow(side);if(l){E.near=l;E.edit=l.key;E.kind=l.kind}}drawEv();if(!$('#dEv').open)dlg('dEv')}
 function drawEv(){
  const g=['goal','pen','own','penmiss'].includes(E.kind),t=S.teams[E.side],ps=E.kind==='own'?1-E.side:E.side,L=live(ps),B=(l,f)=>`<div class="pg">${l.map(p=>`<button type="button" data-f="${f}" data-id="${p.id}" aria-pressed="${E[f]===p.id}"><span class="num">${p.num||''}</span>${esc(p.name)}</button>`).join('')}</div>`;
  const inp=(id,ph)=>`<input id="${id}" maxlength="30" placeholder="${ph}" aria-label="${ph}">`;
- $('#evT').textContent=`${t.name} ${g?'골':LB[E.kind]}`;let h='';
+ $('#evT').textContent=`${t.name} ${g?E.edit?'득점자 넣기':'골':LB[E.kind]}`;let h='';
+ if(E.near)h+=`<div class="near"><p>${mt(E.near.min,E.near.extra)}에 들어간 골이 이미 있습니다${E.near.player?`(${esc(E.near.player)})`:''}. 점수 ${S.score.join(' : ')}</p><div class="seg" id="nr"><button data-v="1" aria-pressed="${!!E.edit}">그 골의 득점자 ${E.near.player?'바꾸기':'넣기'}</button><button data-v="" aria-pressed="${!E.edit}">새로운 골, 점수 +1</button></div></div>`;
  if(g&&!E.edit)h+=`<button class="pri" style="width:100%;font-size:18px;padding:14px;margin-bottom:14px" id="fast">득점자 없이 바로 알리기</button>`;if(g)h+=`<div class="seg" id="gk">${['goal','pen','own','penmiss'].filter(k=>!E.edit||k!=='penmiss').map(k=>`<button data-k="${k}" aria-pressed="${E.kind===k}">${LB[k]}</button>`).join('')}</div>`;
  const who=E.kind==='sub'?'나가는 선수':g?(E.kind==='own'?'자책골 선수':E.kind==='penmiss'?'찬 선수':'득점 선수'):'선수';
  h+=`<h2 style="margin-top:14px">${who}</h2>`+B(L.on,'pid')+inp('fp','목록에 없으면 이름 입력');
@@ -502,6 +508,7 @@ function drawEv(){
  $$('#gk button').forEach(b=>b.onclick=()=>{const was=E.kind==='own',now=b.dataset.k==='own';E.kind=b.dataset.k;if(was!==now)E.pid=0;if(E.kind!=='goal')E.aid=0;drawEv()});
  $$('#evB [data-f]').forEach(b=>b.onclick=()=>{const f=b.dataset.f,id=+b.dataset.id;E[f]=E[f]===id?0:id;drawEv()});
  const send=async(silent,bare)=>{const ev={kind:E.kind,side:E.side};if(!bare){ev.pid=E.pid;ev.aid=E.aid;if(!E.pid)ev.player=$('#fp').value;if(!E.aid&&$('#fa2'))ev.assist=$('#fa2').value;if(E.kind!=='goal'&&E.kind!=='pen'&&E.kind!=='own'&&!ev.pid&&!ev.player.trim())return toast('선수를 고르거나 이름을 입력하세요',1)}if(E.edit){if(!ev.pid&&!ev.player.trim())return toast('선수를 고르거나 이름을 입력하세요',1);if(await cmd('setScorer',{key:E.edit,event:ev}))$('#dEv').close();return}if(await cmd('event',{event:ev,silent,n:E.was+1}))$('#dEv').close()};
+ $$('#nr button').forEach(b=>b.onclick=()=>{E.edit=b.dataset.v?E.near.key:'';drawEv()});
  if($('#fast')){$('#fast').hidden=E.kind==='penmiss';$('#fast').onclick=()=>send(false,true)}if($('#evQ'))$('#evQ').onclick=()=>send(true);$('#evG').onclick=()=>send(false);
 }
 $('#dEv').addEventListener('close',()=>$('#evB').innerHTML='');

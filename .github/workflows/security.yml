@@ -114,11 +114,12 @@ jobs:
           $env:SOCCERCAST_NOBROWSER = '1'
           $p = Start-Process C:\chk\rel\SoccerCast.exe -PassThru
           $env:SOCCERCAST_NOBROWSER = $null
-          $conn = @{}; $kids = @{}; $did = $false; $web = @()
+          $names = @{}; $first = @{}; $conn = @{}; $kids = @{}; $did = $false; $web = @()
           while (((Get-Date) - $t0).TotalSeconds -lt 120) {
             Get-NetTCPConnection -OwningProcess $p.Id -EA SilentlyContinue | ForEach-Object {
               $n = if ($_.State -eq 'Listen') { "LISTEN $($_.LocalAddress):$($_.LocalPort)" } elseif ($_.RemoteAddress -notin '127.0.0.1','::1','0.0.0.0','::') { "OUT $($_.RemoteAddress):$($_.RemotePort)" }
-              if ($n) { $conn[$n] = 1 } }
+              if ($n) { $conn[$n] = 1; if (-not $first[$n]) { $first[$n] = [math]::Round(((Get-Date) - $t0).TotalSeconds, 1) } } }
+            Get-DnsClientCache -EA SilentlyContinue | Where-Object { $_.Data } | ForEach-Object { $names["$($_.Entry) -> $($_.Data)"] = 1 }
             Get-NetUDPEndpoint -OwningProcess $p.Id -EA SilentlyContinue | ForEach-Object { $conn["UDP $($_.LocalAddress):$($_.LocalPort)"] = 1 }
             if (-not $did -and ((Get-Date) - $t0).TotalSeconds -gt 12) { $did = $true
               Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | ForEach-Object { $kids[$_.CommandLine] = 1 }
@@ -128,14 +129,18 @@ jobs:
               try { Invoke-RestMethod http://localhost:7780/api/cmd -Method Post -ContentType 'application/json' -Body $b | Out-Null; $web += '경기 고르기 성공' } catch { $web += "경기 고르기 $($_.Exception.Message)" } }
             Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | ForEach-Object { $kids["$($_.Name) $($_.CommandLine)"] = 1 }
             Start-Sleep -Milliseconds 100 }
-          $dns = Get-DnsClientCache | Where-Object { $_.Data } | ForEach-Object { "$($_.Entry) -> $($_.Data)" } | Sort-Object -Unique
+          $dns = $names.Keys | Sort-Object
+          $cert = foreach ($c in $conn.Keys | Where-Object { $_ -like 'OUT*' }) { $ip = ($c -replace '^OUT ', '') -replace ':\d+$', ''
+            foreach ($h in 'github.com', 'release-assets.githubusercontent.com', 'raw.githubusercontent.com') {
+              try { $t = [Net.Sockets.TcpClient]::new($ip, 443); $l = [Net.Security.SslStream]::new($t.GetStream()); $l.AuthenticateAsClient($h); "$ip 는 $h 의 올바른 인증서를 가지고 있음 ($($l.RemoteCertificate.Subject))"; $t.Close() } catch { "$ip 는 $h 아님" } } }
           $alive = -not $p.HasExited; $p.Refresh(); $mem = [math]::Round($p.WorkingSet64 / 1MB); $cpu = [math]::Round($p.TotalProcessorTime.TotalSeconds, 1)
           if ($alive) { Stop-Process -Id $p.Id }
           Start-Sleep 1; $after = Snap
           & {
             "실행 120초, 켜져 있음=$alive, 메모리 ${mem}MB, CPU 사용 ${cpu}초"; $web
-            "== 이 프로그램의 연결"; $conn.Keys | Sort-Object
+            "== 이 프로그램의 연결 (처음 본 때)"; $conn.Keys | Sort-Object | ForEach-Object { "$_  $($first[$_])초" }
             "== 그 주소의 이름 (DNS)"; foreach ($c in $conn.Keys | Where-Object { $_ -like 'OUT*' }) { $ip = ($c -replace '^OUT ', '') -replace ':\d+$', ''; $dns | Where-Object { $_ -like "*-> $ip" } }
+            "== 그 주소의 인증서 확인"; $cert
             "== 이 프로그램이 띄운 프로그램"; if ($kids.Count) { $kids.Keys } else { '없음' }
             "== 시작 뒤 이름에 SoccerCast 가 들어간 곳에 생기거나 바뀐 파일"
             Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA, C:\chk\rel, $env:ProgramData, $env:USERPROFILE\Documents, $env:USERPROFILE\Desktop -Recurse -Force -File -EA SilentlyContinue | Where-Object { $_.LastWriteTime -ge $t0 -and ($_.FullName -match 'SoccerCast|\\chk\\') } | ForEach-Object { "$($_.Length) $($_.FullName)" }

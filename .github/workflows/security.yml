@@ -47,6 +47,11 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/bin"; (cd "$RUNNER_TEMP" && GOBIN="$RUNNER_TEMP/bin" go install golang.org/x/vuln/cmd/govulncheck@latest)
           { "$RUNNER_TEMP/bin/govulncheck" -version; echo "== 소스"; GOOS=windows "$RUNNER_TEMP/bin/govulncheck" ./...; echo "== EXE"; "$RUNNER_TEMP/bin/govulncheck" -mode=binary "$RUNNER_TEMP/rel/SoccerCast.exe"; } 2>&1 | tee "$RUNNER_TEMP/out/4-govulncheck.txt" || true
+      - name: 최신 Go 로 만들면 취약점이 없어지는지 (시험만 하고 배포하지 않음)
+        run: |
+          v=$(curl -s 'https://go.dev/VERSION?m=text' | head -1); export GOTOOLCHAIN=$v
+          { go version; go vet ./... && go test ./...; bash tools/build.sh "${TAG#v}" "$REPO" >/dev/null; "$RUNNER_TEMP/bin/govulncheck" -mode=binary dist/SoccerCast.exe; } 2>&1 | tee "$RUNNER_TEMP/out/6-newgo.txt" || true
+          rm -rf dist
       - name: 코드 점검 (gosec)
         env:
           GOTOOLCHAIN: auto
@@ -70,9 +75,11 @@ jobs:
     steps:
       - name: 배포 파일 받기
         run: |
+          trap { "::error::$($_.Exception.Message) / $($_.InvocationInfo.Line.Trim())"; exit 1 }
           'rel', 'out', 'ctl' | ForEach-Object { New-Item -ItemType Directory "C:\chk\$_" -Force | Out-Null }
           Remove-MpPreference -ExclusionPath (Get-MpPreference).ExclusionPath -EA SilentlyContinue
-          gh release download --repo $env:REPO --dir C:\chk\rel
+          $m = gh release download (gh release view --repo $env:REPO --json tagName --jq .tagName) --repo $env:REPO --dir C:\chk\rel 2>&1 | Out-String
+          if ($m) { "::warning::gh $m" }
           if ($LASTEXITCODE) { throw "받기 실패" }
           Get-FileHash C:\chk\rel\*.exe | Format-Table Hash, Path -AutoSize | Out-String -Width 200 | Tee-Object C:\chk\out\1-hash.txt
           Get-AuthenticodeSignature C:\chk\rel\*.exe | Format-Table Status, Path -AutoSize | Out-String -Width 200 | Tee-Object -FilePath C:\chk\out\1-hash.txt -Append
@@ -91,6 +98,7 @@ jobs:
           exit 0
       - name: 실제로 켜서 관찰
         run: |
+          trap { "::error::$($_.Exception.Message) / $($_.InvocationInfo.Line.Trim())"; exit 1 }
           function Snap {
             $o = @()
             foreach ($k in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run','HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\Software\Microsoft\Windows\CurrentVersion\Run','HKLM:\Software\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run') {

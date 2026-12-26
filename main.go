@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"html"
 	"io"
 	"io/fs"
 	"net"
@@ -57,12 +56,6 @@ func dataName() string {
 	}
 	return appName
 }
-
-const guideHTML = `<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>사용법</title>
-<style>@font-face{font-family:Pret;src:url(fonts/pretendard.woff2) format("woff2");font-weight:45 920}
-body{background:#EFE5D3;color:#29241D;font:500 16px/1.75 Pret,sans-serif;max-width:820px;margin:auto;padding:32px 20px;word-break:keep-all}
-pre{font:inherit;white-space:pre-wrap;margin:0}details{margin-top:40px;color:#6B5F4E;font-size:14px}summary{cursor:pointer}</style>
-<pre>%s</pre><details><summary>글꼴 라이선스</summary><pre>%s</pre></details></html>`
 
 type Config struct {
 	SeenVer   string `json:"seenVer,omitempty"`   // 패치노트를 확인한 버전
@@ -733,6 +726,13 @@ func (a *App) run(c Cmd) error {
 	case "notesSeen":
 		a.Cfg.SeenVer = version
 		return a.save("config.json", a.Cfg)
+	case "show": // 방송 화면에 시험으로 띄워 본다. 경기 기록에는 남지 않는다
+		switch c.S {
+		case "goal", "late", "own", "yellow", "red", "sub", "cancel", "var", "winners":
+			a.send("test", c.S)
+		default:
+			return errors.New("시험할 수 없는 알림입니다")
+		}
 	case "updCheck":
 		go a.lookUpdate(true)
 	case "autoUpdate":
@@ -989,14 +989,21 @@ func (a *App) handler() http.Handler {
 	mux.HandleFunc("GET /overlay", page("overlay.html"))
 	mux.HandleFunc("GET /practice", page("practice.html"))
 	static := http.FileServer(http.FS(web))
-	mux.HandleFunc("GET /guide", func(w http.ResponseWriter, r *http.Request) {
-		b, _ := fs.ReadFile(web, "guide.txt")
-		l, _ := fs.ReadFile(web, "fonts/LICENSE.txt")
-		if testBuild != "" {
-			b = append([]byte(replayGuide), b...)
-		}
+	mux.Handle("GET /guide", http.RedirectHandler("/manual", http.StatusFound)) // 예전 주소
+	mux.HandleFunc("GET /manual", func(w http.ResponseWriter, r *http.Request) {
+		b, _ := fs.ReadFile(web, "manual.html")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		fmt.Fprintf(w, guideHTML, html.EscapeString(string(b)), html.EscapeString(string(l)))
+		w.Header().Set("Cache-Control", "no-cache")
+		dev := ""
+		if testBuild != "" {
+			dev = replayGuide
+		}
+		strings.NewReplacer("<!--v-->", version+" 기준", "<!--dev-->", dev).WriteString(w, string(b))
+	})
+	mux.Handle("GET /manual/", static)
+	mux.HandleFunc("GET /manual.pdf", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		static.ServeHTTP(w, r)
 	})
 	mux.Handle("GET /fonts/", static)
 	for _, f := range []string{"recog.js", "scan.js", "model.json", "kit.js"} {

@@ -568,7 +568,7 @@ func TestLanOnlyOverlay(t *testing.T) {
 		{"GET", "/abc/overlay", "192.168.0.9:5000", 200}, {"GET", "/abc/fonts/pretendard.woff2", "10.0.0.2:5000", 200}, {"GET", "/abc/kit.js", "10.0.0.2:5000", 200}, {"GET", "/abc/kits.json", "10.0.0.2:5000", 403}, {"GET", "/abc/api/kits", "10.0.0.2:5000", 403},
 		{"GET", "/overlay", "192.168.0.9:5000", 403}, {"GET", "/abd/overlay", "192.168.0.9:5000", 403}, {"GET", "/abc/overlay", "8.8.8.8:5000", 403},
 		{"GET", "/abc/", "192.168.0.9:5000", 403}, {"POST", "/abc/api/cmd", "192.168.0.9:5000", 403}, {"GET", "/abc/api/fixtures", "192.168.0.9:5000", 403},
-		{"POST", "/abc/overlay", "192.168.0.9:5000", 403}, {"GET", "/abc/fonts/../api/ping", "192.168.0.9:5000", 403}, {"GET", "/abc/guide", "192.168.0.9:5000", 403}, {"GET", "/", "192.168.0.9:5000", 403},
+		{"POST", "/abc/overlay", "192.168.0.9:5000", 403}, {"GET", "/abc/fonts/../api/ping", "192.168.0.9:5000", 403}, {"GET", "/abc/manual", "192.168.0.9:5000", 403}, {"GET", "/", "192.168.0.9:5000", 403},
 	} {
 		if got := try(x.m, x.p, x.r); got != x.want {
 			t.Errorf("%s %s %s = %d", x.m, x.p, x.r, got)

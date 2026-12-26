@@ -262,6 +262,7 @@ body.al #ask{visibility:hidden}
 #fx .who2 img{height:1.02em;width:1.02em;object-fit:contain;vertical-align:-.2em;margin-right:.22em;background:#fff;border-radius:.12em;padding:.06em}
 #cast .sh{position:absolute;top:0;left:-200px;width:170px;height:120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-8deg)}
 #cast .p3{left:170px;top:134px;width:834px;height:42px;background:var(--gp);color:var(--gt)}#cast .p3 div{position:absolute;left:68px;top:0;height:42px;display:flex;gap:22px;align-items:center;font-size:28px;font-weight:700;white-space:nowrap}#cast .p3 .num{font-size:36px;color:var(--mc)}
+#fly{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}#fly svg{position:absolute;left:-60px;top:-60px;width:120px;height:120px;overflow:visible}#fly .rg{position:absolute;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;border:9px solid #fff;box-sizing:border-box}#fly .sh{position:absolute;width:9px;height:30px;margin:-15px 0 0 -4px}.ball.w{opacity:0}
 #cf{position:absolute;inset:0;pointer-events:none;z-index:2}#fx{z-index:2}#goal,#low{z-index:3}
 /* 한 줄 알림 */
 #low{position:absolute;height:104px;display:flex;align-items:stretch;background:var(--gp);color:var(--gt);visibility:hidden;filter:drop-shadow(0 3px 6px rgba(10,14,30,.35))}
@@ -298,6 +299,7 @@ body.gr{background:#00FF00}
  <div id="goal"></div>
  <div id="fx"></div>
  <div id="cast"></div>
+ <div id="fly"></div>
  <canvas id="cf" width="1920" height="1080"></canvas>
 </div>
 <script src="kit.js"></script>
@@ -373,7 +375,7 @@ function boxOf(e){const r=e.getBoundingClientRect(),q=$('#stage').getBoundingCli
 function dodge(x,y,w,h){if(!$('#bug').classList.contains('on')||!Object.keys(spot()).length)return y;const L=['#bug .bar','#bug .sub','#bug .flo'].map(e=>boxOf($(e))).filter(b=>b&&b.h>5);
  for(let n=0;n<3;n++)for(const b of L)if(x<b.x+b.w&&b.x<x+w&&y<b.y+b.h+8&&b.y<y+h+8&&b.y-h-16>0)y=b.y-h-16;return y}
 function render(){
- mascot();
+ mascot();watchGoals();
  if(S.view.scene!==swapIn)$('#swap').innerHTML=''; // 교체 도중 화면을 바꾸면 카드를 바로 치운다
  const v=S.view,r=document.documentElement.style,[H,A]=S.teams;
  r.setProperty('--h',H.color);r.setProperty('--ht',txt(H.color));r.setProperty('--a',A.color);r.setProperty('--at',txt(A.color));
@@ -406,6 +408,7 @@ function render(){
 }
 
 // 교체와 카드를 반영한 현재 선수. 알림 차례를 기다리는 교체(hold)는 아직 반영하지 않는다
+const air={}; // 날아가는 중인 공: 선수 → 개수
 let bugHold=null; // 중계 느낌 연출에서 점수판 숫자가 바뀌는 순간을 띠 뒤로 미룬다
 const hold=new Set();let swapIn='';
 function current(i){
@@ -417,11 +420,12 @@ function current(i){
    if(k>=0&&n){used.add(n.id);xi[k]={...n,row:xi[k].row,col:xi[k].col};M(n.id).in=1}}
   else if(e.pid){if(e.kind==='goal'||e.kind==='pen')M(e.pid).g++;if(e.kind==='yellow')M(e.pid).y=1;if(e.kind==='red')M(e.pid).r=1}
  }
+ for(const p in air)if(mark[p])mark[p].w=Math.min(air[p],mark[p].g);
  return{xi,bench:t.bench.filter(p=>!used.has(p.id)),mark};
 }
 // 골은 공으로 표시한다. 세 골까지는 공을 놓고, 더 많으면 숫자를 붙인다
 // 넣은 만큼 모두 그린다. 네 개부터는 정해진 길이 안에 들어가게 겹친다
-const balls=n=>`<svg class="ball"${n>3?` style="--f:${(2.6/(n-1)).toFixed(3)}"`:''}><use href="#ball"/></svg>`.repeat(n);
+const balls=(n,w=0)=>Array.from({length:n},(_,k)=>`<svg class="ball${k>=n-w?' w':''}"${n>3?` style="--f:${(2.6/(n-1)).toFixed(3)}"`:''}><use href="#ball"/></svg>`).join(''); // 뒤의 w개는 아직 날아오는 중이라 자리만 잡아 둔다
 const mixc=(a,b,k)=>{const f=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=f(a),B=f(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const dist=(a,b)=>[1,3,5].reduce((s,i)=>s+Math.abs(parseInt(a.slice(i,i+2),16)-parseInt(b.slice(i,i+2),16)),0);
 // 골키퍼는 두 팀 색과 가장 다른 색을 입힌다
@@ -452,7 +456,7 @@ const lit=c=>{const k=(S.view.lit||100)/100;return k===1?c:'#'+[1,3,5].map(i=>Ma
 // 잔디색. 유니폼이 잔디와 비슷한 초록이면 묻히지 않게 진하게 한다
 const turf=(...i)=>{const g=S.view.grass||'#46A35F';return i.some(n=>dist(S.teams[n].kit?.body||S.teams[n].color,g)<120)?mixc(g,'#0B2A18',.5):g};
 function jr(i,p,k,as){const st=as||STY(),gk=p.row===1,c=gk?keeper(i):S.teams[i].color,kt=SHIRTS.includes(st)&&S.teams[i].kit?gk?KIT.plain(c):S.teams[i].kit:null,eg=kt?KIT.edge(kt):'',art=kt?KIT.svg(kt,st):SHIRTS.includes(st)?shirt(c,st):st==='chalk'?chalkO(mixc(S.teams[i].color,'#FFFFFF',lumi(S.teams[i].color)<.25?.62:.45),(p.num||1)+i*3,gk):'<div class="tk"></div>';
- return`<div class="jr s-${st}${SHIRTS.includes(st)?near(gk?c:kt?.body||c):''}" style="${eg?`--je:${eg};`:''}--jt:${kt?kt.num:st==='vivid'?(lumi(c)>.6?c:onWhite(c)):txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num${eg?' eg':''}">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div>`}
+ return`<div class="jr s-${st}${SHIRTS.includes(st)?near(gk?c:kt?.body||c):''}" style="${eg?`--je:${eg};`:''}--jt:${kt?kt.num:st==='vivid'?(lumi(c)>.6?c:onWhite(c)):txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num${eg?' eg':''}">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g,k.w)}</div>`:''}</div>`}
 const near=c=>dist(c,S.view.grass||'#46A35F')<150&&['shirt','night'].includes(STY())?' gl':'';
 let jersey=true;
 function lineup(){
@@ -472,7 +476,7 @@ function lineup(){
    if(i&&!one){x=W-x;y=HH-y}
    const k=cur.mark[p.id]||{};
    const nm=p.name;
-   h+=`<div class="pl ${c}${k.r?' off':''}" data-pid="${p.id}" style="left:${x}px;top:${y}px">${jersey?jr(i,p,k):`<div class="m num">${p.num||''}</div>`}<div class="n">${esc(nm)}</div><div class="bd">${jersey?'':`${k.g?`<span class="balls">${balls(k.g)}</span>`:''}${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="g" style="color:#167A44">IN</span>':''}`}</div></div>`;
+   h+=`<div class="pl ${c}${k.r?' off':''}" data-pid="${p.id}" style="left:${x}px;top:${y}px">${jersey?jr(i,p,k):`<div class="m num">${p.num||''}</div>`}<div class="n">${esc(nm)}</div><div class="bd">${jersey?'':`${k.g?`<span class="balls">${balls(k.g,k.w)}</span>`:''}${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="g" style="color:#167A44">IN</span>':''}`}</div></div>`;
   }
   const f=one?' full':'';
   head+=`<div class="hd ${c}${f}">${logo(t)?`<div class="em"><img src="${esc(logo(t))}" alt=""></div>`:''}<span class="t">${esc(t.name)}</span><span class="f num">${esc(t.formation)}</span>${t.coach?`<span class="c">감독 ${esc(t.coach)}</span>`:''}</div>`;
@@ -518,7 +522,7 @@ const NOXI=(W,y)=>`<div class="no0" style="left:${W/2}px;top:${y}px;color:#fff;t
 function sideList(i,W){const t=S.teams[i],cur=current(i),H=682,L=[...cur.xi].sort((a,b)=>a.row-b.row||(S.view.flip?b.col-a.col:a.col-b.col)),g=new Set(L.map(p=>p.row)).size-1,u=(H-28-g*10)/Math.max(11,L.length),blk=lumi(t.color)<.2;
  let h=khead(t)+`<div class="flt" style="position:absolute;left:0;right:0;top:108px;height:${H}px;background:${blk?'#30343F':mixc(t.color,'#0D0D12',.78)};opacity:.96"></div>`,y=108+14,last=0;
  for(const p of L){if(last&&p.row!==last)y+=10;last=p.row;const k=cur.mark[p.id]||{},c=p.row===1?keeper(i):t.color;
-  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-l" data-w="${W-40-74-30-(k.g?(k.g>3?122:k.g*35)+16:0)-(k.y||k.r?37:0)-(k.in?56:0)}" style="left:${W/2}px;top:${y+u/2}px;--rh:${u-6}px;--s:${Math.min(30*nz(),(u-6)*.84)}px;--jc:${c};--jt:${txt(c)}"><div class="rw"><div class="num">${p.num||''}</div><div class="nm">${esc(p.name)}</div>${k.in?'<span class="in">IN</span>':''}${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?`<div class="balls">${balls(k.g)}</div>`:''}</div></div>`;y+=u}
+  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-l" data-w="${W-40-74-30-(k.g?(k.g>3?122:k.g*35)+16:0)-(k.y||k.r?37:0)-(k.in?56:0)}" style="left:${W/2}px;top:${y+u/2}px;--rh:${u-6}px;--s:${Math.min(30*nz(),(u-6)*.84)}px;--jc:${c};--jt:${txt(c)}"><div class="rw"><div class="num">${p.num||''}</div><div class="nm">${esc(p.name)}</div>${k.in?'<span class="in">IN</span>':''}${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?`<div class="balls">${balls(k.g,k.w)}</div>`:''}</div></div>`;y+=u}
  return h+(L.length?'':NOXI(W,108+H*.45))}
 // 선수 카드, 전술판, 네온, 투명: 위에서 내려다본 경기장 위의 포메이션
 function sideFlat(i,W,st){const v=S.view,t=S.teams[i],cur=current(i),H=766,Y0=st==='chalk'?112:st==='card'?108:114,n=Math.max(0,...cur.xi.map(p=>p.row))||5,cnt={},gl=glow(t.color),ck=mixc(t.color,'#FFFFFF',lumi(t.color)<.25?.62:.45),m=st==='clear'?0:st==='chalk'?20:14;
@@ -532,7 +536,7 @@ function sideFlat(i,W,st){const v=S.view,t=S.teams[i],cur=current(i),H=766,Y0=st
  const rh=(H-14)/n;
  for(const p of cur.xi){const c=cnt[p.row],q=(n-p.row+.5)/n,sp={1:1,2:.62,3:.96}[c]||1;let f=(p.col-.5)/c;if(v.flip)f=1-f;
   const IW=W-(st==='chalk'?28:12),x=W/2+(f-.5)*sp*IW,y=Y0+7+q*(H-14),slot=IW*sp/c,k=cur.mark[p.id]||{},gk=p.row===1,col=gk?keeper(i):t.color,j=Math.min(Math.min(W>500?106:92,rh*.64)*kz(),slot*(kz()>1?1.02:.9)),ns=28*nz(),head=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}"`;
-  if(st==='card'){const cw=Math.min(slot-6,(W>500?132:122)*kz()),ch=Math.min(rh-10,cw*1.06);h+=`${head} data-w="${cw-10}" style="left:${x}px;top:${y}px;--cw:${cw}px;--ch:${ch}px;--s:${Math.min(26*nz(),ch*.29)}px;--nc:${onWhite(col)};--nt:${mixc(col,'#FFFFFF',.72)}"><div class="cdk"><div class="num">${p.num||''}</div><div class="nm"><span>${esc(p.name)}</span></div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div></div>`}
+  if(st==='card'){const cw=Math.min(slot-6,(W>500?132:122)*kz()),ch=Math.min(rh-10,cw*1.06);h+=`${head} data-w="${cw-10}" style="left:${x}px;top:${y}px;--cw:${cw}px;--ch:${ch}px;--s:${Math.min(26*nz(),ch*.29)}px;--nc:${onWhite(col)};--nt:${mixc(col,'#FFFFFF',.72)}"><div class="cdk"><div class="num">${p.num||''}</div><div class="nm"><span>${esc(p.name)}</span></div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g,k.w)}</div>`:''}</div></div>`}
   else h+=`${head} data-w="${Math.min(slot-(st==='clear'?4:6),180*Math.max(1,nz()))}" style="left:${x}px;top:${y}px;${numUp(rh,j,ns)}--j:${j}px;--s:${ns}px;--gl:${gl}">${jr(i,p,k)}<div class="nm"${lift(rh,j,ns)}>${esc(p.name)}</div></div>`}
  return h+(cur.xi.length?'':NOXI(W,Y0+H*.42))}
 const sideAny=(i,W)=>{const st=STY();return SHIRTS.includes(st)?sideShirt(i,W):st==='list'?sideList(i,W):sideFlat(i,W,st)};
@@ -546,7 +550,7 @@ function sideHTML(i,W){
   for(const p of cur.xi){
   const y=HD+(n-p.row+.5)*rh,c=cnt[p.row];let f=(p.col-.5)/c;if(v.flip)f=1-f;
   const sp=c===2?.8:c===3?.94:1,x=X(y)+W/2+(f-.5)*(W-8)*sp,slot=(W-8)*sp/c,num=Math.min(Math.min(86,rh*.56)*kz(),slot*.95),k=cur.mark[p.id]||{};
-  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${slot-6}" style="left:${x}px;top:${y}px;--n:${num}px;--s:${30*nz()}px"><div class="no num">${p.num||'&nbsp;'}<div class="bd">${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?balls(k.g):''}${k.in?'<span class="g">IN</span>':''}</div></div><div class="nm">${esc(p.name)}</div></div>`}
+  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${slot-6}" style="left:${x}px;top:${y}px;--n:${num}px;--s:${30*nz()}px"><div class="no num">${p.num||'&nbsp;'}<div class="bd">${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?balls(k.g,k.w):''}${k.in?'<span class="g">IN</span>':''}</div></div><div class="nm">${esc(p.name)}</div></div>`}
  if(!cur.xi.length){const y=HD+(PH-HD)/2;h+=`<div class="no0" style="left:${X(y)+W/2}px;top:${y}px">라인업 발표 전</div>`}
  return h}
 // 세로 경기장 하나에 두 팀. 아래가 홈팀, 위가 원정팀
@@ -679,7 +683,8 @@ async function takeover(a){
  await wait(330);
 }
 // 라인업에서 골 넣은 선수를 튀게 한다
-function cheer(e){if(!e||!e.pid)return;document.querySelectorAll(`#side .p[data-pid="${e.pid}"]`).forEach(p=>p.animate([1,1.42,1,1.3,1,1.18,1].map(k=>({transform:`translate(-50%,-50%) scale(${k})`})),{duration:1700,easing:'ease-in-out'}))}
+function cheer(e){if(!e||!e.pid||e.kind==='goal'||e.kind==='pen')return; // 골은 공이 날아가 박히는 것으로 보여 준다
+ document.querySelectorAll(`#side .p[data-pid="${e.pid}"]`).forEach(p=>p.animate([1,1.42,1,1.3,1,1.18,1].map(k=>({transform:`translate(-50%,-50%) scale(${k})`})),{duration:1700,easing:'ease-in-out'}))}
 // 교체: 라인업 자리에서 카드가 커지고, 나가는 선수가 밀려 내려가면 들어온 선수가 그 자리를 채운다
 function release(a){if(a.event&&hold.delete(a.event.key)&&S)render()}
 function center(el){const r=el.getBoundingClientRect(),q=$('#stage').getBoundingClientRect(),k=q.width/1920||1;return[((r.left+r.right)/2-q.left)/k,((r.top+r.bottom)/2-q.top)/k]}
@@ -723,6 +728,53 @@ function castHTML(a){ // 자막에 들어갈 내용
   score:wn?'':`<i style="${a.side?'':'opacity:1'}">${a.score[0]}</i><i>:</i><i style="${a.side?'opacity:1':''}">${a.score[1]}</i>`}}
 // 득점한 팀의 로고. 로고가 없거나 숨겼으면 자리를 만들지 않는다
 const crest=t=>{const u=logo(t,1);return u?`<div class="lg"><img src="${esc(u)}" alt=""></div>`:''};
+// ---------- 득점자에게 날아가 박히는 공 ----------
+// 라인업에서 어느 선수의 골이 늘어나면(바로 알았든 나중에 확인됐든) 그 공을 잠깐 감춰 두고,
+// 점수판에서 튀어나온 공이 날아가 유니폼에 박힌 다음에 보인다. 골 자막이 나오는 중이면 띠가 지나간 뒤에 날린다
+const FQ=[];let seenG=null,seenK='',flying=false,cover=false;
+function watchGoals(){
+ const g={},sd={},k=JSON.stringify([S.fixtureId,S.mode,S.teams.map(t=>t.xi.length>0)]),up=[];
+ for(const e of S.events)if((e.kind==='goal'||e.kind==='pen')&&e.pid){g[e.pid]=(g[e.pid]||0)+1;sd[e.pid]=e.side}
+ if(seenG&&k===seenK&&!EDIT&&S.view.alerts)for(const p in g)for(let n=seenG[p]||0;n<g[p];n++)up.push([sd[p],+p]);
+ if(up.length<3)for(const[i,p]of up){air[p]=(air[p]||0)+1;FQ.push({i,p,at:Date.now()})} // 한꺼번에 많이 늘면 경기를 새로 불러온 것이다
+ for(const p in air){air[p]=Math.min(air[p],g[p]||0);if(!air[p])delete air[p]} // 취소된 골
+ seenG=g;seenK=k;if(FQ.length)setTimeout(flyRun)}
+async function flyRun(){
+ if(flying)return;flying=true;
+ while(FQ.length){const f=FQ[0];
+  while(Date.now()-f.at<40000&&(cover||Q.some(a=>a.kind==='goal')||cast&&performance.now()<cast.go))await wait(100);
+  if(air[f.p]){const n=air[f.p];try{await flyOne(f)}catch(e){}if(air[f.p]===n)land(f.p)}
+  FQ.shift()}
+ flying=false}
+function land(p){if(air[p]&&!--air[p])delete air[p];render()}
+async function flyOne({i,p}){
+ const sc=S.view.scene,root=sc==='side'?$('#side'):sc==='lineup'?$('#lineup'):null,cell=()=>root?.querySelector(`[data-pid="${p}"]`),box=$('#fly');
+ let c=cell(),sp=c?.closest('.sp');if(!c)return;
+ if(sp?.classList.contains('out')){force={side:i,until:Date.now()+skew+7000};turn();if(sp.classList.contains('out'))return;await wait(560);c=cell();if(!c)return}
+ const w=$('.ball.w',c),t=w&&boxOf(w);if(!t)return;
+ const X=t.x+t.w/2,Y=t.y+t.h/2,d=$('#bug').classList.contains('on')&&boxOf(document.querySelectorAll('#bug .sc span')[i]);
+ const s=d?{x:d.x+d.w/2,y:d.y+d.h/2}:{x:960,y:1160},h={x:s.x+(X<s.x?34:-34),y:d&&s.y<700?s.y+165:s.y-(d?165:300)},dir=X<h.x?-1:1; // 튀어나와 잠깐 머무는 자리
+ const m={x:(h.x+X)/2-(Y-h.y)*.16*dir,y:(h.y+Y)/2-130},T1=300,T2=170,T3=400,T=T1+T2+T3,N=48,mix2=(a,b,u)=>a+(b-a)*u,F=[],G=[];
+ for(let q=0;q<=N;q++){const ms=q/N*T;let x,y,k,r,o=1,v=0;
+  if(ms<T1){const u=1-(1-ms/T1)**3;x=mix2(s.x,h.x,u);y=mix2(s.y,h.y,u);k=mix2(.25,1.35,u);r=dir*200*u}
+  else if(ms<T1+T2){const u=(ms-T1)/T2;x=h.x-dir*16*u;y=h.y-10*Math.sin(u*Math.PI/2);k=1.35+.12*u;r=dir*(200-40*u)}
+  else{const u=((ms-T1-T2)/T3)**1.75,a=(1-u)*(1-u),b=2*u*(1-u),x0=h.x-dir*16,y0=h.y-10;x=a*x0+b*m.x+u*u*X;y=a*y0+b*m.y+u*u*Y;k=mix2(1.47,t.w/120,u);r=dir*(160+1080*u);v=u>0?1:0}
+  const z=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(0)}deg) scale(${k.toFixed(3)})`;F.push({transform:z,opacity:o});G.push({transform:z,opacity:v})}
+ const col=S.teams[i].color,bl='<svg viewBox="0 0 100 100"><use href="#ball"/></svg>';
+ box.innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2,1].map(k=>`<svg viewBox="0 0 100 100" class="gh" style="--k:${k}"><circle cx="50" cy="50" r="${(45-k*1.900).toFixed(1)}" fill="${k<5?'#fff':glow(col)}" fill-opacity="${(.34-k*.02).toFixed(2)}"/></svg>`).join('')+bl;
+ box.querySelectorAll('.gh').forEach(g=>g.animate(G,{duration:T,delay:+g.style.getPropertyValue('--k')*8,fill:'both'}));
+ const fb=box.lastElementChild;fb.style.filter='drop-shadow(0 8px 10px rgba(0,0,0,.35))';fb.animate(F,{duration:T,fill:'both'});await wait(T);
+ // 박히는 순간
+ land(p);c=cell();const L=Math.hypot(X-m.x,Y-m.y)||1,ux=(X-m.x)/L,uy=(Y-m.y)/L;
+ box.innerHTML=`<i class="rg" style="left:${X}px;top:${Y}px"></i><i class="rg" style="left:${X}px;top:${Y}px;border-color:${glow(col)}"></i>`+Array.from({length:12},(_,k)=>`<i class="sh" style="left:${X}px;top:${Y}px;background:${['#fff','#FFD21F',glow(col)][k%3]}"></i>`).join('');
+ box.querySelectorAll('.rg').forEach((r,k)=>r.animate([{transform:'scale(.25)',opacity:1},{transform:`scale(${1.9+k*.7})`,opacity:0}],{duration:460+k*140,delay:k*70,easing:'cubic-bezier(.1,.7,.3,1)',fill:'both'}));
+ box.querySelectorAll('.sh').forEach((r,k)=>{const a=k*30+Math.random()*18,R=80+Math.random()*60;r.animate([{transform:`rotate(${a}deg) translateY(-14px) scaleY(.6)`,opacity:1},{transform:`rotate(${a}deg) translateY(${-R}px) scaleY(1)`,opacity:1,offset:.55},{transform:`rotate(${a}deg) translateY(${-R*1.25}px) scaleY(.1)`,opacity:0}],{duration:460,easing:'cubic-bezier(.1,.7,.3,1)',fill:'both'})});
+ if(c){const b=[...c.querySelectorAll('.ball:not(.w)')].pop(),u=$('.jr,.cdk,.rw,.no',c)||c;
+  b?.animate([{transform:'scale(1.9)'},{transform:'scale(.78)',offset:.3},{transform:'scale(1.16)',offset:.62},{transform:'none'}],{duration:420,easing:'ease-out'});
+  u.animate([{transform:'none'},{transform:`translate(${ux*17}px,${uy*17}px) rotate(${dir*9}deg) scale(.92,1.05)`,offset:.16},{transform:`translate(${-ux*8}px,${-uy*8}px) rotate(${-dir*5}deg) scale(1.1,.97)`,offset:.42},{transform:`translate(${ux*3}px,${uy*3}px) rotate(${dir*2}deg) scale(1.04)`,offset:.7},{transform:'none'}],{duration:760,easing:'ease-out'});
+  c.closest('.sp')?.animate([{transform:'none'},{transform:`translate(${ux*7}px,${uy*7}px)`,offset:.2},{transform:`translate(${-ux*4}px,${-uy*4}px)`,offset:.5},{transform:'none'}],{duration:320,easing:'ease-out'})}
+ await wait(720);box.innerHTML='';
+}
 let cast=null;
 async function broadcast(a,ms,quick){
  const box=$('#cast'),t=S.teams[a.side],wn=a.kind==='winners',C=wn?'#FFD21F':t.color,ct=txt(C),li=ct===ink,rev=!wn&&a.side===1,sc=S.view.scene,H=castHTML(a),B=quick||wn?null:bugBox();
@@ -741,7 +793,7 @@ async function broadcast(a,ms,quick){
   setTimeout(()=>{if(g.isConnected)g.animate([{clipPath:on},{clipPath:end}],{duration:380,easing:'cubic-bezier(.6,0,.3,1)',fill:'both'});setTimeout(roll,140)},1750)}
  else roll();
  box.querySelectorAll('.rb').forEach((r,i)=>{const w=RB[i][1],A=`translateX(${-w-260}px) skewX(-8deg)`,Z='translateX(2180px) skewX(-8deg)';r.animate([{transform:rev?Z:A},{transform:rev?A:Z}],{duration:i%2?760:840,delay:T-400+RB[i][0],easing:'cubic-bezier(.55,.05,.45,.95)',fill:'both'})});
- const l3=$('.l3',box),P=k=>$('.p'+k,box);castName(box,H.name,H.team);cast={a,box};
+ const l3=$('.l3',box),P=k=>$('.p'+k,box);castName(box,H.name,H.team);cast={a,box,go:performance.now()+(B?2150:T+650)};
  open3(P(0),T,430);open3(P(1),T+110,560);open3(P(3),T+400,520);if(P(4))open3(P(4),T+290,480,1);
  P(0).firstElementChild.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:560,delay:T+80,easing:EO,fill:'both'});
  const letters=d=>box.querySelectorAll('.nm b').forEach((b,i)=>b.animate([{transform:'translateY(110%)'},{transform:'none'}],{duration:560,delay:d+Math.min(i,9)*60,easing:EO,fill:'both'}));letters(T+290);cast.letters=letters;
@@ -765,7 +817,7 @@ async function show(a){
  if(a.kind==='goal'||a.kind==='winners'){
   const g=$('#goal'),dir=a.side?1:-1,own=e&&e.kind==='own',pk=e&&e.kind==='pen';
   const line=[a.minTxt,own?'자책골':pk?'페널티킥':'',e&&e.assist?`도움 ${e.assist}`:''].filter(Boolean);
-  const wn=a.kind==='winners',big=fxOf()==='big'&&!busyN;if(big)await takeover(a);setTimeout(()=>cheer(a.event),500);
+  const wn=a.kind==='winners',big=fxOf()==='big'&&!busyN;if(big){cover=true;try{await takeover(a)}finally{cover=false}}setTimeout(()=>cheer(a.event),500);
   g.style.cssText=wn?'--c:#1A2036;--ct:#fff;--gp:#fff;--gt:#1A2036':css;place();
   g.innerHTML=`<div class="bg"></div><div class="in"><div class="shout">${wn?'적중!':'골!'}</div>${wn?'':crest(t)}<div class="who"><h1>${wn?(a.count?a.count+'명 당첨':'당첨자 없음'):esc(e&&e.player||t.name)}</h1><p>${wn?esc(a.text):line.map(esc).join('&ensp;')}</p></div><div class="rs"${wn?' style="display:none"':''}>${esc(S.teams[0].short)} vs ${esc(S.teams[1].short)}<span class="num">${a.score[0]} : ${a.score[1]}</span></div></div>`;
   g.style.visibility='visible';fitName();shown=wn?null:a;fitLine();
@@ -799,10 +851,42 @@ async function show(a){
 }
 const es=new EventSource('stream');
 let ver='';
-es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver&&!EDIT){const go=()=>busy||Q.length?setTimeout(go,500):location.reload();go()}else ver=S.ver; // 프로그램이 새 버전으로 바뀌면, 나가던 알림이 끝난 뒤 화면도 새로 연다
- skew=S.now-Date.now();render()});
-es.addEventListener('alert',e=>{if(EDIT)return;const a=JSON.parse(e.data);if(a.kind==='scorer'&&(fillScorer(a)||castScorer(a)||!S?.view.scorerPop))return; // 늦게 안 득점자는 라인업의 공으로만 보인다
- if(a.kind==='goal'&&S&&!busy&&fxOf()==='cast'&&S.view.alerts&&$('#bug').classList.contains('on')&&a.score[a.side]>S.score[a.side])bugHold=[...S.score];if(a.kind==='sub'&&a.event){hold.add(a.event.key);if(S)render()}Q.push(a);run()});
+es.addEventListener('state',e=>{const n=JSON.parse(e.data);if(ver&&n.ver!==ver&&!EDIT){const go=()=>busy||Q.length?setTimeout(go,500):location.reload();go()}else ver=n.ver; // 프로그램이 새 버전으로 바뀌면, 나가던 알림이 끝난 뒤 화면도 새로 연다
+ skew=n.now-Date.now();if(real){real=n;S={...S,view:simView(n.view)}}else S=n;render()});
+function onAlert(a){if(a.kind==='scorer'&&(fillScorer(a)||castScorer(a)||!S?.view.scorerPop))return; // 늦게 안 득점자는 라인업의 공으로만 보인다
+ if(a.kind==='goal'&&S&&!busy&&fxOf()==='cast'&&S.view.alerts&&$('#bug').classList.contains('on')&&a.score[a.side]>S.score[a.side])bugHold=[...S.score];if(a.kind==='sub'&&a.event){hold.add(a.event.key);if(S)render()}Q.push(a);run()}
+es.addEventListener('alert',e=>{if(EDIT)return;if(real)simEnd();onAlert(JSON.parse(e.data))});
+es.addEventListener('test',e=>{if(!EDIT&&!q.has('preview'))sim(JSON.parse(e.data))}); // 조작판의 '방송 화면에 시험으로 띄우기'
+
+// ---------- 시험해 보기 ----------
+// 조작판의 시험 버튼을 누르면 이 화면에서만 흉내 낸다. 진짜 점수와 기록은 따로 두었다가 끝나면 그대로 돌아온다.
+// 시험하는 도중에 진짜 알림이 오면 바로 그만둔다
+let real=null,simN=0,simI=0;
+const simView=v=>({...v,alerts:true,hideBug:false,scene:v.scene==='off'?'side':v.scene});
+function simEnd(){if(!real)return;S=real;real=null;simN++;seenG=null;hold.clear();render()}
+function simBase(r){const s=structuredClone(r);s.view=simView(s.view);
+ s.teams.forEach((t,i)=>{if(!t.xi.length){let n=0;t.formation='4-3-3';t.xi=[1,4,3,3].flatMap((c,j)=>Array.from({length:c},(_,k)=>({id:-1000*(i+1)-(++n),num:n,name:'선수 '+n,row:j+1,col:k+1})))}if(!t.bench.length)t.bench=[12,13,14].map(n=>({id:-1000*(i+1)-n,num:n,name:'교체 '+n}))});
+ if(!CAP[s.status]){s.status='2H';s.clock={...s.clock,baseMs:63*60000,running:false,added:0}}return s}
+async function sim(kind){
+ if(!S||EDIT)return;if(!real){real=S;S=simBase(S);render();await wait(60)}
+ const my=++simN,i=simI^=1,pick=l=>l[Math.floor(Math.random()*l.length)],min=Math.max(1,Math.ceil((S.clock.baseMs+(S.clock.running?Date.now()+skew-S.clock.anchor:0))/60000)),on=j=>current(j).xi.filter(p=>p.row>1),p=pick(on(i).filter(p=>p.row>2))||pick(on(i)),z=pick(on(i).filter(x=>x.id!==p.id)),o=pick(on(1-i));
+ const ev=(k,x)=>({key:'sim'+my+k,kind:k,side:i,min,extra:0,pid:p.id,player:p.name,aid:0,assist:'',manual:true,...x}),send=(k,e,x)=>onAlert({id:my,kind:k,side:i,score:[...S.score],minTxt:min+"'",event:e,text:'',...x}),put=e=>{S={...S,events:[...S.events,e]};render()};
+ const goal=e=>{const sc=[...S.score];sc[i]++;send('goal',e.pid?e:null,{score:sc});S={...S,score:sc};put(e)};
+ let hang=1200;
+ if(kind==='goal')goal(ev('goal',{aid:z.id,assist:z.name}));
+ if(kind==='own')goal(ev('own',{pid:o.id,player:o.name}));
+ if(kind==='late'){const e=ev('goal',{pid:0,player:''});goal(e);await wait(600);while(my===simN&&busy)await wait(100);await wait(500);if(my!==simN)return;const f={...e,pid:p.id,player:p.name,aid:z.id,assist:z.name};onAlert({id:my,kind:'scorer',side:i,score:[...S.score],minTxt:min+"'",event:f,text:''});S={...S,events:S.events.map(x=>x.key===e.key?f:x)};render();await wait(400)}
+ if(kind==='yellow'||kind==='red'||kind==='penmiss'){const e=ev(kind);send(kind,e);put(e)}
+ if(kind==='sub'){const n=pick(current(i).bench);if(n){const e=ev('sub',{aid:n.id,assist:n.name});send('sub',e);put(e)}}
+ if(kind==='cancel'){const sc=[...S.score];if(!sc[i]){sc[i]=1;S={...S,score:[...sc]};render();await wait(700)}sc[i]--;send('cancel',null,{score:sc});S={...S,score:sc};render()}
+ if(kind==='var')send('var',null,{text:'골 확인 중'});
+ if(kind==='winners')send('winners',null,{text:'점수 적중 3명, 승무패 적중 8명',count:11});
+ const show=x=>{S={...S,...x};lastCk='';render();hang=6500};
+ if(kind==='ht')show({status:'HT'});
+ if(kind==='added')show({status:'2H',clock:{...S.clock,baseMs:90*60000+75000,running:false,added:4}});
+ if(kind==='pens')show({status:'P',hasPen:true,pen:[3,2]});
+ if(kind==='pred'){const N=['먼지','구름','별빛','하늘','바다','나무','노을','새벽','봄날'];show({view:{...S.view,scene:'pred'},predClosed:false,preds:N.map((name,k)=>k<5?{id:k,name,kind:'score',h:[2,2,1,3,2][k],a:[1,1,1,0,1][k],pick:0,st:['live','live','out','live','live'][k]}:{id:k,name,kind:'wdl',h:0,a:0,pick:[0,0,2,1][k-5],st:'live'})})}
+ await wait(300);while(my===simN&&(busy||flying||FQ.length))await wait(100);await wait(hang);if(my===simN)simEnd()}
 const refit=()=>{$('#side')._h=$('#pred')._h='';S&&render();if($('#goal h1')){fitName();fitLine()}};document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit); // 글꼴이 늦게 와도 자리를 다시 맞춘다
 // 점수판과 시계를 끌어 옮긴다. 조작판의 '점수판과 시계 옮기기' 창(overlay?preview&edit)에서만 켜지고, 거기서 누르기 전에는 방송에 나가지 않는다
 if(EDIT){

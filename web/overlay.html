@@ -687,7 +687,7 @@ function castHTML(a){ // 자막에 들어갈 내용
  const e=a.event,t=S.teams[a.side],wn=a.kind==='winners',ps=e&&e.kind==='own'?1-a.side:a.side,p=e&&e.pid?[...S.teams[ps].xi,...S.teams[ps].bench].find(x=>x.id===e.pid):null;
  const name=wn?(a.count?a.count+'명 당첨':'당첨자 없음'):e&&e.player||t.name,kd=e&&(e.kind==='own'?'자책골':e.kind==='pen'?'페널티킥':'');
  return{name,team:wn||name===t.name?'':t.short,box:wn?'<div class="k">적중</div>':p&&p.num?`<div class="num">${p.num}</div>`:'<div class="k">골!</div>',
-  sub:wn?`<span>${esc(a.text)}</span>`:(a.minTxt?`<span class="num">${esc(a.minTxt)}</span>`:'')+(kd?`<span>${kd}</span>`:'')+(e&&e.assist?`<span>도움 ${esc(e.assist)}</span>`:'')+(!(e&&e.player)&&S.mode!=='manual'&&S.feed.level!=='lineup'?'<span>득점자 확인 중</span>':!kd&&!(e&&e.assist)&&name!==t.name?`<span>${esc(t.name)}</span>`:''),
+  sub:wn?`<span>${esc(a.text)}</span>`:(a.minTxt?`<span class="num">${esc(a.minTxt)}</span>`:'')+(kd?`<span>${kd}</span>`:'')+(e&&e.assist?`<span>도움 ${esc(e.assist)}</span>`:'')+(!kd&&!(e&&e.assist)&&name!==t.name?`<span>${esc(t.name)}</span>`:''),
   score:wn?'':`<i style="${a.side?'':'opacity:1'}">${a.score[0]}</i><i>:</i><i style="${a.side?'opacity:1':''}">${a.score[1]}</i>`}}
 // 득점한 팀의 로고. 로고가 없거나 숨겼으면 자리를 만들지 않는다
 const crest=t=>{const u=logo(t);return u?`<div class="lg"><img src="${esc(u)}" alt=""></div>`:''};
@@ -698,7 +698,7 @@ async function broadcast(a,ms,quick){
  box.style.cssText=`--c:${C};--ct:${ct};--gp:${li?ink:'#fff'};--gt:${li?'#fff':ink};--mc:${li?'#FFD21F':ct==='#fff'&&!wn?C:ink}`;
  const RB=quick?[]:[[0,430,`color-mix(in srgb,${C} 62%,#000)`],[50,330,C],[95,540,C],[130,90,li?ink:'#fff'],[170,380,`color-mix(in srgb,${C} 62%,#000)`],[210,260,C],[255,60,wn?'#fff':'#FFD21F'],[290,160,`color-mix(in srgb,${C} 62%,#000)`]];
  box.innerHTML=RB.map(([d,w,c])=>`<i class="rb" style="width:${w}px;background:${c};transform:translateX(-1000px)"></i>`).join('')+(B?`<div class="gw" style="left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;font-size:${B.h*.8}px;clip-path:polygon(0 0,0 0,0 0,0 0)"><span>GOAL</span></div>`:'')+
-  `<div class="l3${!wn&&logo(t)?' wl':''}" style="left:${x}px;top:${y}px;transform:scale(${z})"><div class="p p3"><div>${H.sub}</div></div><div class="p p1"><div class="nm"></div><div class="tn"></div>${wn?'':crest(t)}<div class="sh"></div></div><div class="p p0">${H.box}</div>${H.score?`<div class="p p4"><div class="num">${H.score}</div></div>`:''}</div>`;
+  `<div class="l3${!wn&&logo(t)?' wl':''}" style="left:${x}px;top:${y}px;transform:scale(${z})"><div class="p p3"${H.sub?'':' style="visibility:hidden"'}><div>${H.sub}</div></div><div class="p p1"><div class="nm"></div><div class="tn"></div>${wn?'':crest(t)}<div class="sh"></div></div><div class="p p0">${H.box}</div>${H.score?`<div class="p p4"><div class="num">${H.score}</div></div>`:''}</div>`;
  const T=quick?0:B?850:420,roll=()=>{ // 띠가 걷히면 점수판 숫자가 굴러 바뀐다
   const was=bugHold;bugHold=null;render();if(!was)return;const el=document.querySelectorAll('#bug .sc span')[a.side];if(el)el.animate([{transform:'translateY(100%)',opacity:0,color:'#FFD21F'},{transform:'none',opacity:1,color:'#FFD21F',offset:.35},{color:'#FFD21F',offset:.85},{}],{duration:1500,easing:'ease-out'})};
  if(B){const g=$('.gw',box),s=$('span',g),bar=$('#bug .bar'),w=B.w,h=B.h,off=`polygon(0 0,0 0,0 100%,0 100%)`,on=`polygon(0 0,${w}px 0,${w}px 100%,0 100%)`,end=`polygon(${w}px 0,${w}px 0,${w}px 100%,${w}px 100%)`;
@@ -723,7 +723,7 @@ async function broadcast(a,ms,quick){
 // 자막이 떠 있는 동안 득점자가 확인되면 그 자리에서 바꾼다
 function castScorer(a){
  if(!cast||cast.a.kind!=='goal'||cast.a.side!==a.side||cast.a.event&&cast.a.event.player)return false;
- const b=cast.box,H=castHTML({...a,score:cast.a.score});cast.a={...cast.a,event:a.event};$('.p0',b).innerHTML=H.box;$('.p3 div',b).innerHTML=H.sub;castName(b,H.name,H.team);cast.letters(0);
+ const b=cast.box,H=castHTML({...a,score:cast.a.score});cast.a={...cast.a,event:a.event};$('.p0',b).innerHTML=H.box;$('.p3 div',b).innerHTML=H.sub;$('.p3',b).style.visibility=H.sub?'':'hidden';castName(b,H.name,H.team);cast.letters(0);
  $('.p0',b).firstElementChild.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:460,easing:EO});cheer(a.event);return true}
 async function show(a){
  force={side:a.side,until:Date.now()+skew+12000};turn();

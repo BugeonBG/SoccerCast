@@ -730,6 +730,7 @@ const es=new EventSource('stream');
 let ver='';
 es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver)return location.reload();ver=S.ver; // 프로그램이 새 버전으로 바뀌면 화면도 새로 연다
  skew=S.now-Date.now();render()});
-es.addEventListener('alert',e=>{const a=JSON.parse(e.data);if(a.kind==='scorer'&&(fillScorer(a)||castScorer(a)))return;if(a.kind==='goal'&&S&&!busy&&fxOf()==='cast'&&S.view.alerts&&$('#bug').classList.contains('on')&&a.score[a.side]>S.score[a.side])bugHold=[...S.score];if(a.kind==='sub'&&a.event){hold.add(a.event.key);if(S)render()}Q.push(a);run()});
+es.addEventListener('alert',e=>{const a=JSON.parse(e.data);if(a.kind==='scorer'&&(fillScorer(a)||castScorer(a)||!S?.view.scorerPop))return; // 늦게 안 득점자는 라인업의 공으로만 보인다
+ if(a.kind==='goal'&&S&&!busy&&fxOf()==='cast'&&S.view.alerts&&$('#bug').classList.contains('on')&&a.score[a.side]>S.score[a.side])bugHold=[...S.score];if(a.kind==='sub'&&a.event){hold.add(a.event.key);if(S)render()}Q.push(a);run()});
 const refit=()=>{$('#side')._h=$('#pred')._h='';S&&render();if($('#goal h1')){fitName();fitLine()}};document.fonts.ready.then(refit);document.fonts.addEventListener('loadingdone',refit); // 글꼴이 늦게 와도 자리를 다시 맞춘다
 </script></body></html>

@@ -740,8 +740,13 @@ func (a *App) run(c Cmd) error {
 
 // 득점자를 모르는 골이 생기면 데이터가 들어올 시간을 조금 두고 조회를 시작한다
 func (a *App) askScorer() {
-	if a.E.M.Mode == "api" && a.Cfg.level() == "scorer" && a.E.scorerNeeded() > 0 {
-		time.AfterFunc(10*time.Second, a.feed.poke)
+	_, limit := a.API.quota()
+	lv, wait := a.Cfg.level(), 10*time.Second
+	if limit >= 1000 { // 유료 요금제는 바로 찾기 시작한다
+		wait = 3 * time.Second
+	}
+	if a.E.M.Mode == "api" && (lv == "scorer" || lv == "all" && limit >= 1000) && a.E.scorerNeeded() > 0 {
+		time.AfterFunc(wait, a.feed.poke)
 	}
 }
 

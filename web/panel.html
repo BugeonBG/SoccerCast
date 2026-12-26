@@ -217,7 +217,7 @@ a{color:var(--lk)}
   <div id="lsty"></div>
   <div class="opts" id="sopt"><label id="lRight"><input type="checkbox" id="oRight">오른쪽에 두기</label><label><input type="checkbox" id="oBug">점수판 함께 표시</label><label><input type="checkbox" id="oFlip">선수 좌우 뒤집기</label></div>
   <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label><input type="checkbox" id="oCkD">시계를 점수판 아래에 두기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div></section>
- <section class="box"><h3>알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
+ <section class="box"><h3>알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label><label><input type="checkbox" id="oSp">늦게 확인된 득점자를 따로 알리기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
  <label class="fld" style="display:block;margin-top:14px"><span>골과 당첨자 발표 연출</span><select id="gB"><option value="cast">중계 느낌 (띠가 지나가고 아래에 자막)</option><option value="big">화면 전체 (약 4초 동안 덮은 뒤 아래 띠)</option><option value="small">작게 (아래 띠만)</option></select></label>
  </section>
  <section class="box"><h3>제목</h3><label class="fld" style="display:block;"><span>중계 보드 위쪽 제목</span><input id="lgN" maxlength="30"></label>
@@ -246,7 +246,7 @@ a{color:var(--lk)}
  <section class="box" id="jnA"><p style="margin-bottom:14px">방송인에게 받은 초대 코드 8자리를 넣고 연결하세요. 여기서 누른 골, 득점자, 도움, 카드, 교체가 그 방송 화면에 바로 나갑니다.</p>
   <form id="jnF"><label class="fld"><span>초대 코드</span><input id="jnC" autocomplete="off" spellcheck="false" maxlength="12" placeholder="예: K7M24XQ9"></label><label class="fld" style="margin-top:12px"><span>내 이름 (방송인에게 보입니다)</span><input id="jnN" maxlength="12" autocomplete="off" placeholder="매니저"></label><div class="row" style="margin-top:16px"><button class="pri">연결</button></div></form></section>
  <section class="box" id="jnB" hidden><h3 id="jnT"></h3><p id="jnM"></p><div class="row" style="margin-top:14px"><button class="pri" id="jnG">경기 진행으로</button><button id="jnX">연결 끊기</button></div></section>
- <section class="box"><h3>하는 방법</h3><ol class="ck"><li>골이 들어가면 경기 진행에서 팀의 골 버튼을 누릅니다. 득점자를 모르면 바로 알리기부터 누르세요.</li><li>득점자와 도움은 나중에 경기 기록의 득점자 고르기로 넣으면 방송에 이름이 나옵니다.</li><li>방송이 화면에서 점수를 읽는 중이면 골은 저절로 들어갑니다. 그때는 득점자만 넣으면 됩니다.</li></ol></section></div>
+ <section class="box"><h3>하는 방법</h3><ol class="ck"><li>골이 들어가면 경기 진행에서 팀의 골 버튼을 누릅니다. 득점자를 모르면 바로 알리기부터 누르세요.</li><li>득점자와 도움은 나중에 경기 기록의 득점자 고르기로 넣으면 라인업의 그 선수에게 공이 붙습니다.</li><li>방송이 화면에서 점수를 읽는 중이면 골은 저절로 들어갑니다. 그때는 득점자만 넣으면 됩니다.</li></ol></section></div>
 <div class="tab" data-t="mgr" hidden><div class="hd"><h2>매니저</h2><span class="hint" id="mgS"></span><button id="mgX">연결 끄기</button></div>
  <section class="box" id="mgF"><p>다른 집에 있는 매니저가 골, 득점자, 도움, 카드, 교체를 대신 띄울 수 있습니다. 켜면 초대 코드가 나옵니다.</p><div class="row" style="margin-top:16px"><button id="mgB" class="pri">매니저 연결 켜기</button></div></section>
  <section class="box" id="mgO" hidden><h3>초대 코드</h3>
@@ -415,7 +415,7 @@ function render(){
  $$('#lsty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.style||'shirt')));$('#steam').style.display=v.scene==='side'?'':'none';$$('#steam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.sideTeam||'both')));$('#lRight').style.display=v.sideTeam==='both'?'none':'';
  if(first){$('#lsO').open=!!$('#lsO [aria-pressed=true]');$('#obs2').open=S.lan.on}
  $('#sopt').style.display=v.scene==='side'?'':'none';$('#lCam').style.display=v.scene==='board'?'':'none';$('#lLogo').style.display=v.scene==='side'||v.scene==='lineup'?'':'none';$('#oRight').checked=v.right;$('#oBug').checked=!v.hideBug;$('#oLogo').checked=!v.hideLogo;$('#oFlip').checked=v.flip;
- $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oMin').checked=v.clockMode==='min';$('#oCkD').checked=!v.clockSide;
+ $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oSp').checked=!!v.scorerPop;$('#oMin').checked=v.clockMode==='min';$('#oCkD').checked=!v.clockSide;
  $('#ck .st').textContent=ST[S.status]||'';
  $('#per').innerHTML=(NEXT[S.status]||[]).map(([s,l],i)=>`<button class="${i?'':'pri'}" data-s="${s}">${l}</button>`).join('')+(S.mode==='api'?'<button data-r="1">지금 갱신</button>':'');
  $$('#per [data-s]').forEach(b=>b.onclick=()=>cmd('status',{s:b.dataset.s}));$('#per [data-r]')?.addEventListener('click',()=>cmd('refresh'));
@@ -456,7 +456,7 @@ $$('#lside button').forEach(b=>b.onclick=()=>setView({lineup:b.dataset.v}));
   ['band','사선 띠',wrap(dot((x,y)=>{const X=x*.72+22-y*.13;return`<rect x="${X-2}" y="${y-4}" width="4" height="5" fill="#fff"/><rect x="${X-5}" y="${y+3}" width="10" height="2" fill="#fff"/>`}),`<path d="M20 5H86L72 91H6Z" fill="${R}"/>`)]];
  const B=l=>l.map(([k,n,g])=>`<button data-v="${k}">${g}<span>${n}</span></button>`).join(''),z=T.indexOf(0);$('#lsty').innerHTML=`<p class="hint">유니폼 라인업</p><div>${B(T.slice(0,z))}</div><details class="fold" id="lsO"><summary>다른 모양</summary><div>${B(T.slice(z+1))}</div></details>`}
 $$('#lsty button').forEach(b=>b.onclick=()=>setView({style:b.dataset.v}));$$('#steam button').forEach(b=>b.onclick=()=>setView({sideTeam:b.dataset.v}));$('#oRight').onchange=e=>setView({right:e.target.checked});$('#oBug').onchange=e=>setView({hideBug:!e.target.checked});$('#oLogo').onchange=e=>setView({hideLogo:!e.target.checked});$('#oFlip').onchange=e=>setView({flip:e.target.checked});
-$('#oCam').onchange=e=>setView({cam:e.target.checked});$('#oAl').onchange=e=>setView({alerts:e.target.checked});$('#oCkD').onchange=e=>setView({clockSide:!e.target.checked});$('#oMin').onchange=e=>setView({clockMode:e.target.checked?'min':'full'});
+$('#oCam').onchange=e=>setView({cam:e.target.checked});$('#oSp').onchange=e=>setView({scorerPop:e.target.checked});$('#oAl').onchange=e=>setView({alerts:e.target.checked});$('#oCkD').onchange=e=>setView({clockSide:!e.target.checked});$('#oMin').onchange=e=>setView({clockMode:e.target.checked?'min':'full'});
 
 // 라인업
 function renderLu(){
@@ -497,7 +497,7 @@ function drawEv(){
  h+=`<h2 style="margin-top:14px">${who}</h2>`+B(L.on,'pid')+inp('fp','목록에 없으면 이름 입력');
  if(E.kind==='sub')h+=`<h2 style="margin-top:14px">들어오는 선수</h2>`+B(L.bench,'aid')+inp('fa2','목록에 없으면 이름 입력');
  if(E.kind==='goal')h+=`<h2 style="margin-top:14px">도움 (없으면 비워두세요)</h2>`+B(L.on.filter(p=>p.id!==E.pid),'aid')+inp('fa2','목록에 없으면 이름 입력');
- h+=`<div class="foot">${E.edit?'':'<button id="evQ">기록만 남기기</button>'}<button class="pri" id="evG">화면에 알리기</button></div>`;
+ h+=`<div class="foot">${E.edit?'':'<button id="evQ">기록만 남기기</button>'}<button class="pri" id="evG">${E.edit&&!S.view.scorerPop?'득점자 넣기':'화면에 알리기'}</button></div>`;
  const fp=$('#fp')?.value,fa=$('#fa2')?.value;$('#evB').innerHTML=h;if(fp&&!E.fresh)$('#fp').value=fp;if(fa&&$('#fa2'))$('#fa2').value=fa;E.fresh=false;
  $$('#gk button').forEach(b=>b.onclick=()=>{const was=E.kind==='own',now=b.dataset.k==='own';E.kind=b.dataset.k;if(was!==now)E.pid=0;if(E.kind!=='goal')E.aid=0;drawEv()});
  $$('#evB [data-f]').forEach(b=>b.onclick=()=>{const f=b.dataset.f,id=+b.dataset.id;E[f]=E[f]===id?0:id;drawEv()});

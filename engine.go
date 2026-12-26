@@ -117,6 +117,7 @@ type View struct {
 	Plate      string `json:"plate"`                // 방송 화면의 밝은 칸
 	Dark       string `json:"dark"`                 // 방송 화면의 진한 칸
 	Grass      string `json:"grass"`                // 전체 라인업의 잔디
+	ScorerPop  bool   `json:"scorerPop,omitempty"`  // 골 알림이 사라진 뒤에 알게 된 득점자를 따로 한 번 더 알린다
 	ClockSide  bool   `json:"clockSide,omitempty"`  // 시계를 점수판 아래가 아니라 왼쪽에 둔다
 	NoKitColor bool   `json:"noKitColor,omitempty"` // 팀 색을 유니폼에 맞추지 않는다
 }

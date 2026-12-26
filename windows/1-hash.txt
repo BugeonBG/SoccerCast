@@ -1,0 +1,14 @@
+
+Hash                                                             Path
+----                                                             ----
+E72632941B1033AD69428CCB38DB79C0FBE9858D14062BBB2D9B8B5BC3F97F46 C:\chk\rel\SoccerCast-Test.exe
+AB85539EF96AABF382D9C46D82C2ADBF3B2FF1083966A0A64A20A2C3D2C1C1EE C:\chk\rel\SoccerCast.exe
+
+
+
+   Status Path
+   ------ ----
+NotSigned C:\chk\rel\SoccerCast-Test.exe
+NotSigned C:\chk\rel\SoccerCast.exe
+
+

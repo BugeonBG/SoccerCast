@@ -1,0 +1,4 @@
+go: downloading go1.27.5 (linux/amd64)
+go version go1.27.5 linux/amd64
+ok  	soccercast	0.028s
+No vulnerabilities found.

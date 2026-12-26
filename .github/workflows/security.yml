@@ -1,0 +1,19 @@
+name: 매니저 연결 시험
+on:
+  push:
+    branches: [security-check]
+permissions:
+  contents: read
+jobs:
+  relay:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test -v -run TestRealRelay -timeout 12m .
+        env:
+          SOCCERCAST_REAL: 1

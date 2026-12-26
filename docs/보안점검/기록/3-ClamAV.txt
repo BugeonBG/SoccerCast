@@ -1,0 +1,44 @@
+ClamAV 1.5.5/28221/Thu Dec 24 06:26:25 2026
+== 검사기 확인용 EICAR
+/home/runner/work/_temp/ctl/eicar.txt: Eicar-Test-Signature FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628216
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 1
+Data scanned: 68 B
+Data read: 68 B (ratio 1.00:1)
+Time: 7.312 sec (0 m 7 s)
+Start Date: 2026:12:26 00:14:16
+End Date:   2026:12:26 00:14:23
+== 배포 파일
+/home/runner/work/_temp/rel/SoccerCast-Test.exe: OK
+/home/runner/work/_temp/rel/SoccerCast.exe: OK
+/home/runner/work/_temp/rel/latest.json: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628216
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 3
+Infected files: 0
+Data scanned: 19.64 MiB
+Data read: 18.45 MiB (ratio 1.06:1)
+Time: 12.454 sec (0 m 12 s)
+Start Date: 2026:12:26 00:14:23
+End Date:   2026:12:26 00:14:35
+== 소스 저장소
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628216
+Engine version: 1.5.5
+Scanned directories: 7
+Scanned files: 51
+Infected files: 0
+Data scanned: 20.24 MiB
+Data read: 9.55 MiB (ratio 2.12:1)
+Time: 18.397 sec (0 m 18 s)
+Start Date: 2026:12:26 00:14:35
+End Date:   2026:12:26 00:14:54

@@ -1,0 +1,40 @@
+# main 에 올릴 때 VERSION 의 번호로 된 릴리스가 아직 없으면 새로 만든다.
+# 프로그램은 켜질 때 이 릴리스를 보고 스스로 업데이트한다.
+name: 새 버전 배포
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: 시험
+        run: go vet ./... && go test ./...
+      - name: 새 번호인지 확인
+        id: ver
+        run: |
+          v=$(tr -d '[:space:]' < VERSION)
+          [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "VERSION 은 1.2.3 모양이어야 합니다"; exit 1; }
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" --repo "$REPO" >/dev/null 2>&1; then echo "new=no" >> "$GITHUB_OUTPUT"; else echo "new=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: 만들기
+        if: steps.ver.outputs.new == 'yes'
+        run: bash tools/build.sh "${{ steps.ver.outputs.v }}" "$REPO"
+      - name: 배포
+        if: steps.ver.outputs.new == 'yes'
+        run: |
+          awk -v v="[${{ steps.ver.outputs.v }}]" '/^\[/{p=($1==v);next} p&&NF{i=index($0,": ");print "- **" substr($0,1,i-1) "** " substr($0,i+2)}' web/notes.txt > notes.txt
+          gh release create "v${{ steps.ver.outputs.v }}" dist/* --repo "$REPO" --target "$GITHUB_SHA" --title "SoccerCast ${{ steps.ver.outputs.v }}" --notes-file notes.txt

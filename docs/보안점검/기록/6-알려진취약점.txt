@@ -1,0 +1,1900 @@
+Go: go1.23.12
+Scanner: govulncheck@v1.11.0
+DB: https://vuln.go.dev
+DB updated: 2026-12-16 21:59:06 +0000 UTC
+
+== 소스
+=== Symbol Results ===
+
+Vulnerability #1: GO-2026-7052
+    Excessive CPU usage in ReverseProxy when forwarding many trailers in
+    net/http/httputil
+  More info: https://pkg.go.dev/vuln/GO-2026-7052
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.12
+    Example traces found:
+      #1: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls http.http2responseWriterState.declareTrailer
+      #2: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls http.http2responseWriterState.declareTrailer
+      #3: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.http2responseWriterState.writeChunk
+      #4: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.http2responseWriterState.writeChunk
+
+Vulnerability #2: GO-2026-7051
+    Excessive CPU consumption in IDNA processing in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-7051
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.12
+    Example traces found:
+      #1: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls http.Request.write
+      #2: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls http.Request.write
+      #3: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls http.http2authorityAddr
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls http.http2authorityAddr
+      #5: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls http.idnaASCII
+      #6: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls http.idnaASCII
+
+Vulnerability #3: GO-2026-7049
+    HTTPS proxy HTTP/2 connection pooled under target authority in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-7049
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.12
+    Example traces found:
+      #1: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #2: schedule.go:164:59: soccercast.App.eplRefresh calls http.Client.Get
+      #3: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #4: main.go:1016:29: soccercast.main calls http.Post
+
+Vulnerability #4: GO-2026-6859
+    HTTP/1 server crash due to MaxBytesReader header race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6859
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.11
+    Example traces found:
+      #1: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.CanonicalHeaderKey
+      #2: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #3: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #4: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.Header.Del
+      #5: api.go:129:42: soccercast.APIClient.get calls http.Header.Get
+      #6: api.go:122:16: soccercast.APIClient.get calls http.Header.Set
+      #7: api.go:118:29: soccercast.APIClient.get calls http.NewRequest
+      #8: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext
+      #9: main.go:1016:29: soccercast.main calls http.Post
+      #10: main.go:1058:22: soccercast.main calls http.Serve
+      #11: main.go:877:12: soccercast.App.handler calls http.ServeMux.Handle
+      #12: main.go:864:16: soccercast.App.handler calls http.ServeMux.HandleFunc
+      #13: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+      #14: main.go:1017:20: soccercast.main calls http.body.Close
+      #15: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.body.Read
+      #16: main.go:1017:20: soccercast.main calls http.bodyEOFSignal.Close
+      #17: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #18: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bodyLocked.Read
+      #19: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #20: main.go:1017:20: soccercast.main calls http.cancelTimerBody.Close
+      #21: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.cancelTimerBody.Read
+      #22: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.checkConnErrorWriter.Write
+      #23: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.chunkWriter.Write
+      #24: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.connReader.Read
+      #25: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.expectContinueReader.Close
+      #26: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #27: main.go:1017:20: soccercast.main calls http.gzipReader.Close
+      #28: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.gzipReader.Read
+      #29: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.loggingConn.Write
+      #30: main.go:966:56: soccercast.runningApp calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #31: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.onceCloseListener.Close
+      #32: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConn.Read
+      #33: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #34: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.persistConnWriter.Write
+      #35: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.readTrackingBody.Close
+      #36: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #37: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.readWriteCloserBody.Read
+      #38: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.ReadFrom
+      #39: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.response.Write
+      #40: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.WriteString
+      #41: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.transportReadFromServerError.Error
+
+Vulnerability #5: GO-2026-6809
+    Distrust compromised intermediate certificates in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2026-6809
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.26.10
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.Certificate.Verify
+
+Vulnerability #6: GO-2026-6617
+    HTTP/2 server crash due to HPACK encoder race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6617
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.CanonicalHeaderKey
+      #2: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.CanonicalHeaderKey
+      #3: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #5: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #6: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #7: api.go:129:42: soccercast.APIClient.get calls http.Header.Get
+      #8: api.go:129:42: soccercast.APIClient.get calls http.Header.Get
+      #9: api.go:122:16: soccercast.APIClient.get calls http.Header.Set
+      #10: api.go:122:16: soccercast.APIClient.get calls http.Header.Set
+      #11: api.go:118:29: soccercast.APIClient.get calls http.NewRequest
+      #12: api.go:118:29: soccercast.APIClient.get calls http.NewRequest
+      #13: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext
+      #14: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext
+      #15: main.go:1016:29: soccercast.main calls http.Post
+      #16: main.go:1016:29: soccercast.main calls http.Post
+      #17: main.go:1058:22: soccercast.main calls http.Serve
+      #18: main.go:1058:22: soccercast.main calls http.Serve
+      #19: main.go:877:12: soccercast.App.handler calls http.ServeMux.Handle
+      #20: main.go:877:12: soccercast.App.handler calls http.ServeMux.Handle
+      #21: main.go:864:16: soccercast.App.handler calls http.ServeMux.HandleFunc
+      #22: main.go:864:16: soccercast.App.handler calls http.ServeMux.HandleFunc
+      #23: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+      #24: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+      #25: main.go:1017:20: soccercast.main calls http.body.Close
+      #26: main.go:1017:20: soccercast.main calls http.body.Close
+      #27: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.body.Read
+      #28: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.body.Read
+      #29: main.go:1017:20: soccercast.main calls http.bodyEOFSignal.Close
+      #30: main.go:1017:20: soccercast.main calls http.bodyEOFSignal.Close
+      #31: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #32: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #33: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bodyLocked.Read
+      #34: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bodyLocked.Read
+      #35: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #36: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #37: main.go:1017:20: soccercast.main calls http.cancelTimerBody.Close
+      #38: main.go:1017:20: soccercast.main calls http.cancelTimerBody.Close
+      #39: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.cancelTimerBody.Read
+      #40: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.cancelTimerBody.Read
+      #41: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.checkConnErrorWriter.Write
+      #42: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.checkConnErrorWriter.Write
+      #43: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.chunkWriter.Write
+      #44: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.chunkWriter.Write
+      #45: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.connReader.Read
+      #46: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.connReader.Read
+      #47: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #48: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #49: main.go:1017:20: soccercast.main calls http.gzipReader.Close
+      #50: main.go:1017:20: soccercast.main calls http.gzipReader.Close
+      #51: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.gzipReader.Read
+      #52: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.gzipReader.Read
+      #53: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2ConnectionError.Error
+      #54: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2ConnectionError.Error
+      #55: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2ErrCode.String
+      #56: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2ErrCode.String
+      #57: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameHeader.String
+      #58: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameHeader.String
+      #59: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameType.String
+      #60: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameType.String
+      #61: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameWriteRequest.String
+      #62: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameWriteRequest.String
+      #63: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2GoAwayError.Error
+      #64: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2GoAwayError.Error
+      #65: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2Setting.String
+      #66: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2Setting.String
+      #67: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2SettingID.String
+      #68: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2SettingID.String
+      #69: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2StreamError.Error
+      #70: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2StreamError.Error
+      #71: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2chunkWriter.Write
+      #72: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2chunkWriter.Write
+      #73: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2connError.Error
+      #74: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2connError.Error
+      #75: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2duplicatePseudoHeaderError.Error
+      #76: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2duplicatePseudoHeaderError.Error
+      #77: main.go:1017:20: soccercast.main calls http.http2gzipReader.Close
+      #78: main.go:1017:20: soccercast.main calls http.http2gzipReader.Close
+      #79: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2gzipReader.Read
+      #80: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2gzipReader.Read
+      #81: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldNameError.Error
+      #82: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldNameError.Error
+      #83: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldValueError.Error
+      #84: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldValueError.Error
+      #85: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2pseudoHeaderError.Error
+      #86: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2pseudoHeaderError.Error
+      #87: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2requestBody.Read
+      #88: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2requestBody.Read
+      #89: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.http2responseWriter.Write
+      #90: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.http2responseWriter.Write
+      #91: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2responseWriter.WriteString
+      #92: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2responseWriter.WriteString
+      #93: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2stickyErrWriter.Write
+      #94: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2stickyErrWriter.Write
+      #95: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close
+      #96: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close
+      #97: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2transportResponseBody.Read
+      #98: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2transportResponseBody.Read
+      #99: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2writeData.String
+      #100: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2writeData.String
+      #101: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.loggingConn.Write
+      #102: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.loggingConn.Write
+      #103: main.go:966:56: soccercast.runningApp calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #104: main.go:966:56: soccercast.runningApp calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #105: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.onceCloseListener.Close
+      #106: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.onceCloseListener.Close
+      #107: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConn.Read
+      #108: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConn.Read
+      #109: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #110: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #111: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.Write
+      #112: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.Write
+      #113: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #114: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #115: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.readWriteCloserBody.Read
+      #116: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.readWriteCloserBody.Read
+      #117: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.ReadFrom
+      #118: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.ReadFrom
+      #119: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.response.Write
+      #120: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.response.Write
+      #121: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.WriteString
+      #122: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.WriteString
+      #123: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.transportReadFromServerError.Error
+      #124: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.transportReadFromServerError.Error
+
+Vulnerability #7: GO-2026-6613
+    HTTP/1 server connection desynchronization after 2xx CONNECT response in
+    net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6613
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.CanonicalHeaderKey
+      #2: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #3: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #4: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.Header.Del
+      #5: api.go:129:42: soccercast.APIClient.get calls http.Header.Get
+      #6: api.go:122:16: soccercast.APIClient.get calls http.Header.Set
+      #7: api.go:118:29: soccercast.APIClient.get calls http.NewRequest
+      #8: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext
+      #9: main.go:1016:29: soccercast.main calls http.Post
+      #10: main.go:1058:22: soccercast.main calls http.Serve
+      #11: main.go:877:12: soccercast.App.handler calls http.ServeMux.Handle
+      #12: main.go:864:16: soccercast.App.handler calls http.ServeMux.HandleFunc
+      #13: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+      #14: main.go:1017:20: soccercast.main calls http.body.Close
+      #15: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.body.Read
+      #16: main.go:1017:20: soccercast.main calls http.bodyEOFSignal.Close
+      #17: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #18: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bodyLocked.Read
+      #19: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #20: main.go:1017:20: soccercast.main calls http.cancelTimerBody.Close
+      #21: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.cancelTimerBody.Read
+      #22: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.checkConnErrorWriter.Write
+      #23: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.chunkWriter.Write
+      #24: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.connReader.Read
+      #25: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.expectContinueReader.Close
+      #26: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #27: main.go:1017:20: soccercast.main calls http.gzipReader.Close
+      #28: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.gzipReader.Read
+      #29: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.loggingConn.Write
+      #30: main.go:966:56: soccercast.runningApp calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #31: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.onceCloseListener.Close
+      #32: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConn.Read
+      #33: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #34: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.persistConnWriter.Write
+      #35: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls http.readTrackingBody.Close
+      #36: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #37: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.readWriteCloserBody.Read
+      #38: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.ReadFrom
+      #39: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.response.Write
+      #40: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.WriteString
+      #41: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.transportReadFromServerError.Error
+
+Vulnerability #8: GO-2026-6612
+    Double flow control refund on HTTP/2 server streams in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6612
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.CanonicalHeaderKey
+      #2: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.CanonicalHeaderKey
+      #3: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #5: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #6: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #7: api.go:129:42: soccercast.APIClient.get calls http.Header.Get
+      #8: api.go:129:42: soccercast.APIClient.get calls http.Header.Get
+      #9: api.go:122:16: soccercast.APIClient.get calls http.Header.Set
+      #10: api.go:122:16: soccercast.APIClient.get calls http.Header.Set
+      #11: api.go:118:29: soccercast.APIClient.get calls http.NewRequest
+      #12: api.go:118:29: soccercast.APIClient.get calls http.NewRequest
+      #13: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext
+      #14: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext
+      #15: main.go:1016:29: soccercast.main calls http.Post
+      #16: main.go:1016:29: soccercast.main calls http.Post
+      #17: main.go:1058:22: soccercast.main calls http.Serve
+      #18: main.go:1058:22: soccercast.main calls http.Serve
+      #19: main.go:877:12: soccercast.App.handler calls http.ServeMux.Handle
+      #20: main.go:877:12: soccercast.App.handler calls http.ServeMux.Handle
+      #21: main.go:864:16: soccercast.App.handler calls http.ServeMux.HandleFunc
+      #22: main.go:864:16: soccercast.App.handler calls http.ServeMux.HandleFunc
+      #23: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+      #24: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+      #25: main.go:1017:20: soccercast.main calls http.body.Close
+      #26: main.go:1017:20: soccercast.main calls http.body.Close
+      #27: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.body.Read
+      #28: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.body.Read
+      #29: main.go:1017:20: soccercast.main calls http.bodyEOFSignal.Close
+      #30: main.go:1017:20: soccercast.main calls http.bodyEOFSignal.Close
+      #31: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #32: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #33: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bodyLocked.Read
+      #34: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bodyLocked.Read
+      #35: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #36: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #37: main.go:1017:20: soccercast.main calls http.cancelTimerBody.Close
+      #38: main.go:1017:20: soccercast.main calls http.cancelTimerBody.Close
+      #39: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.cancelTimerBody.Read
+      #40: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.cancelTimerBody.Read
+      #41: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.checkConnErrorWriter.Write
+      #42: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.checkConnErrorWriter.Write
+      #43: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.chunkWriter.Write
+      #44: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.chunkWriter.Write
+      #45: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.connReader.Read
+      #46: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.connReader.Read
+      #47: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #48: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #49: main.go:1017:20: soccercast.main calls http.gzipReader.Close
+      #50: main.go:1017:20: soccercast.main calls http.gzipReader.Close
+      #51: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.gzipReader.Read
+      #52: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.gzipReader.Read
+      #53: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2ConnectionError.Error
+      #54: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2ConnectionError.Error
+      #55: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2ErrCode.String
+      #56: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2ErrCode.String
+      #57: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameHeader.String
+      #58: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameHeader.String
+      #59: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameType.String
+      #60: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameType.String
+      #61: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameWriteRequest.String
+      #62: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameWriteRequest.String
+      #63: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2GoAwayError.Error
+      #64: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2GoAwayError.Error
+      #65: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2Setting.String
+      #66: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2Setting.String
+      #67: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2SettingID.String
+      #68: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2SettingID.String
+      #69: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2StreamError.Error
+      #70: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2StreamError.Error
+      #71: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2chunkWriter.Write
+      #72: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2chunkWriter.Write
+      #73: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2connError.Error
+      #74: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2connError.Error
+      #75: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2duplicatePseudoHeaderError.Error
+      #76: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2duplicatePseudoHeaderError.Error
+      #77: main.go:1017:20: soccercast.main calls http.http2gzipReader.Close
+      #78: main.go:1017:20: soccercast.main calls http.http2gzipReader.Close
+      #79: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2gzipReader.Read
+      #80: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2gzipReader.Read
+      #81: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldNameError.Error
+      #82: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldNameError.Error
+      #83: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldValueError.Error
+      #84: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldValueError.Error
+      #85: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2pseudoHeaderError.Error
+      #86: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2pseudoHeaderError.Error
+      #87: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2requestBody.Read
+      #88: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2requestBody.Read
+      #89: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.http2responseWriter.Write
+      #90: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.http2responseWriter.Write
+      #91: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2responseWriter.WriteString
+      #92: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2responseWriter.WriteString
+      #93: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2stickyErrWriter.Write
+      #94: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2stickyErrWriter.Write
+      #95: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close
+      #96: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close
+      #97: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2transportResponseBody.Read
+      #98: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2transportResponseBody.Read
+      #99: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2writeData.String
+      #100: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2writeData.String
+      #101: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.loggingConn.Write
+      #102: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.loggingConn.Write
+      #103: main.go:966:56: soccercast.runningApp calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #104: main.go:966:56: soccercast.runningApp calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #105: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.onceCloseListener.Close
+      #106: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.onceCloseListener.Close
+      #107: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConn.Read
+      #108: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConn.Read
+      #109: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #110: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #111: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.Write
+      #112: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.Write
+      #113: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #114: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #115: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.readWriteCloserBody.Read
+      #116: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.readWriteCloserBody.Read
+      #117: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.ReadFrom
+      #118: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.ReadFrom
+      #119: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.response.Write
+      #120: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.response.Write
+      #121: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.WriteString
+      #122: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.WriteString
+      #123: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.transportReadFromServerError.Error
+      #124: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.transportReadFromServerError.Error
+
+Vulnerability #9: GO-2026-6611
+    Excessive CPU consumption from repeated initial window changes in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6611
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.CanonicalHeaderKey
+      #2: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.CanonicalHeaderKey
+      #3: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #5: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #6: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #7: api.go:129:42: soccercast.APIClient.get calls http.Header.Get
+      #8: api.go:129:42: soccercast.APIClient.get calls http.Header.Get
+      #9: api.go:122:16: soccercast.APIClient.get calls http.Header.Set
+      #10: api.go:122:16: soccercast.APIClient.get calls http.Header.Set
+      #11: api.go:118:29: soccercast.APIClient.get calls http.NewRequest
+      #12: api.go:118:29: soccercast.APIClient.get calls http.NewRequest
+      #13: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext
+      #14: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext
+      #15: main.go:1016:29: soccercast.main calls http.Post
+      #16: main.go:1016:29: soccercast.main calls http.Post
+      #17: main.go:1058:22: soccercast.main calls http.Serve
+      #18: main.go:1058:22: soccercast.main calls http.Serve
+      #19: main.go:877:12: soccercast.App.handler calls http.ServeMux.Handle
+      #20: main.go:877:12: soccercast.App.handler calls http.ServeMux.Handle
+      #21: main.go:864:16: soccercast.App.handler calls http.ServeMux.HandleFunc
+      #22: main.go:864:16: soccercast.App.handler calls http.ServeMux.HandleFunc
+      #23: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+      #24: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+      #25: main.go:1017:20: soccercast.main calls http.body.Close
+      #26: main.go:1017:20: soccercast.main calls http.body.Close
+      #27: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.body.Read
+      #28: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.body.Read
+      #29: main.go:1017:20: soccercast.main calls http.bodyEOFSignal.Close
+      #30: main.go:1017:20: soccercast.main calls http.bodyEOFSignal.Close
+      #31: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #32: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #33: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bodyLocked.Read
+      #34: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bodyLocked.Read
+      #35: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #36: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #37: main.go:1017:20: soccercast.main calls http.cancelTimerBody.Close
+      #38: main.go:1017:20: soccercast.main calls http.cancelTimerBody.Close
+      #39: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.cancelTimerBody.Read
+      #40: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.cancelTimerBody.Read
+      #41: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.checkConnErrorWriter.Write
+      #42: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.checkConnErrorWriter.Write
+      #43: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.chunkWriter.Write
+      #44: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.chunkWriter.Write
+      #45: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.connReader.Read
+      #46: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.connReader.Read
+      #47: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #48: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #49: main.go:1017:20: soccercast.main calls http.gzipReader.Close
+      #50: main.go:1017:20: soccercast.main calls http.gzipReader.Close
+      #51: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.gzipReader.Read
+      #52: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.gzipReader.Read
+      #53: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2ConnectionError.Error
+      #54: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2ConnectionError.Error
+      #55: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2ErrCode.String
+      #56: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2ErrCode.String
+      #57: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameHeader.String
+      #58: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameHeader.String
+      #59: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameType.String
+      #60: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameType.String
+      #61: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameWriteRequest.String
+      #62: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameWriteRequest.String
+      #63: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2GoAwayError.Error
+      #64: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2GoAwayError.Error
+      #65: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2Setting.String
+      #66: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2Setting.String
+      #67: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2SettingID.String
+      #68: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2SettingID.String
+      #69: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2StreamError.Error
+      #70: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2StreamError.Error
+      #71: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2chunkWriter.Write
+      #72: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2chunkWriter.Write
+      #73: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2connError.Error
+      #74: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2connError.Error
+      #75: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2duplicatePseudoHeaderError.Error
+      #76: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2duplicatePseudoHeaderError.Error
+      #77: main.go:1017:20: soccercast.main calls http.http2gzipReader.Close
+      #78: main.go:1017:20: soccercast.main calls http.http2gzipReader.Close
+      #79: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2gzipReader.Read
+      #80: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2gzipReader.Read
+      #81: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldNameError.Error
+      #82: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldNameError.Error
+      #83: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldValueError.Error
+      #84: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldValueError.Error
+      #85: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2pseudoHeaderError.Error
+      #86: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2pseudoHeaderError.Error
+      #87: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2requestBody.Read
+      #88: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2requestBody.Read
+      #89: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.http2responseWriter.Write
+      #90: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.http2responseWriter.Write
+      #91: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2responseWriter.WriteString
+      #92: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2responseWriter.WriteString
+      #93: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2stickyErrWriter.Write
+      #94: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2stickyErrWriter.Write
+      #95: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close
+      #96: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close
+      #97: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2transportResponseBody.Read
+      #98: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2transportResponseBody.Read
+      #99: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2writeData.String
+      #100: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2writeData.String
+      #101: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.loggingConn.Write
+      #102: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.loggingConn.Write
+      #103: main.go:966:56: soccercast.runningApp calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #104: main.go:966:56: soccercast.runningApp calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #105: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.onceCloseListener.Close
+      #106: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.onceCloseListener.Close
+      #107: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConn.Read
+      #108: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConn.Read
+      #109: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #110: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #111: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.Write
+      #112: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.Write
+      #113: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #114: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #115: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.readWriteCloserBody.Read
+      #116: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.readWriteCloserBody.Read
+      #117: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.ReadFrom
+      #118: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.ReadFrom
+      #119: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.response.Write
+      #120: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.response.Write
+      #121: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.WriteString
+      #122: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.WriteString
+      #123: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.transportReadFromServerError.Error
+      #124: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.transportReadFromServerError.Error
+
+Vulnerability #10: GO-2026-6610
+    HTTP/2 transport accepts malformed framing-related headers in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6610
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #2: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #3: schedule.go:164:59: soccercast.App.eplRefresh calls http.Client.Get
+      #4: schedule.go:164:59: soccercast.App.eplRefresh calls http.Client.Get
+      #5: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #6: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #7: main.go:1016:29: soccercast.main calls http.Post
+      #8: main.go:1016:29: soccercast.main calls http.Post
+
+Vulnerability #11: GO-2026-6609
+    Lack of limit on size of parsed Range headers in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6609
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls http.fileHandler.ServeHTTP
+
+Vulnerability #12: GO-2026-6608
+    Memory limit bypass when parsing MIME headers in net/textproto,
+    mime/multipart
+  More info: https://pkg.go.dev/vuln/GO-2026-6608
+  Standard library
+    Found in: net/textproto@go1.23.12
+    Fixed in: net/textproto@go1.26.9
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls textproto.Reader.ReadMIMEHeader
+
+Vulnerability #13: GO-2026-6607
+    Reject malformed ECH outer extension references in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-6607
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.26.9
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls tls.Conn.HandshakeContext
+      #2: main.go:1017:20: soccercast.main calls http.body.Close, which eventually calls tls.Conn.Read
+      #3: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls tls.Conn.Write
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls tls.Dialer.DialContext
+
+Vulnerability #14: GO-2026-6605
+    HTTP/1 client connection desynchronization after CONNECT rejection in
+    net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6605
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #2: schedule.go:164:59: soccercast.App.eplRefresh calls http.Client.Get
+      #3: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #4: main.go:1016:29: soccercast.main calls http.Post
+
+Vulnerability #15: GO-2026-6603
+    HTTP/2 server memory exhaustion due to Trailer headers in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6603
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.CanonicalHeaderKey
+      #2: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.CanonicalHeaderKey
+      #3: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #5: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #6: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #7: api.go:129:42: soccercast.APIClient.get calls http.Header.Get
+      #8: api.go:129:42: soccercast.APIClient.get calls http.Header.Get
+      #9: api.go:122:16: soccercast.APIClient.get calls http.Header.Set
+      #10: api.go:122:16: soccercast.APIClient.get calls http.Header.Set
+      #11: api.go:118:29: soccercast.APIClient.get calls http.NewRequest
+      #12: api.go:118:29: soccercast.APIClient.get calls http.NewRequest
+      #13: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext
+      #14: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext
+      #15: main.go:1016:29: soccercast.main calls http.Post
+      #16: main.go:1016:29: soccercast.main calls http.Post
+      #17: main.go:1058:22: soccercast.main calls http.Serve
+      #18: main.go:1058:22: soccercast.main calls http.Serve
+      #19: main.go:877:12: soccercast.App.handler calls http.ServeMux.Handle
+      #20: main.go:877:12: soccercast.App.handler calls http.ServeMux.Handle
+      #21: main.go:864:16: soccercast.App.handler calls http.ServeMux.HandleFunc
+      #22: main.go:864:16: soccercast.App.handler calls http.ServeMux.HandleFunc
+      #23: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+      #24: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+      #25: main.go:1017:20: soccercast.main calls http.body.Close
+      #26: main.go:1017:20: soccercast.main calls http.body.Close
+      #27: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.body.Read
+      #28: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.body.Read
+      #29: main.go:1017:20: soccercast.main calls http.bodyEOFSignal.Close
+      #30: main.go:1017:20: soccercast.main calls http.bodyEOFSignal.Close
+      #31: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #32: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #33: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bodyLocked.Read
+      #34: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bodyLocked.Read
+      #35: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #36: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #37: main.go:1017:20: soccercast.main calls http.cancelTimerBody.Close
+      #38: main.go:1017:20: soccercast.main calls http.cancelTimerBody.Close
+      #39: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.cancelTimerBody.Read
+      #40: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.cancelTimerBody.Read
+      #41: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.checkConnErrorWriter.Write
+      #42: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.checkConnErrorWriter.Write
+      #43: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.chunkWriter.Write
+      #44: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.chunkWriter.Write
+      #45: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.connReader.Read
+      #46: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.connReader.Read
+      #47: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #48: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #49: main.go:1017:20: soccercast.main calls http.gzipReader.Close
+      #50: main.go:1017:20: soccercast.main calls http.gzipReader.Close
+      #51: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.gzipReader.Read
+      #52: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.gzipReader.Read
+      #53: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2ConnectionError.Error
+      #54: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2ConnectionError.Error
+      #55: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2ErrCode.String
+      #56: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2ErrCode.String
+      #57: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameHeader.String
+      #58: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameHeader.String
+      #59: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameType.String
+      #60: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameType.String
+      #61: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameWriteRequest.String
+      #62: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2FrameWriteRequest.String
+      #63: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2GoAwayError.Error
+      #64: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2GoAwayError.Error
+      #65: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2Setting.String
+      #66: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2Setting.String
+      #67: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2SettingID.String
+      #68: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2SettingID.String
+      #69: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2StreamError.Error
+      #70: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2StreamError.Error
+      #71: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2chunkWriter.Write
+      #72: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2chunkWriter.Write
+      #73: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2connError.Error
+      #74: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2connError.Error
+      #75: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2duplicatePseudoHeaderError.Error
+      #76: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2duplicatePseudoHeaderError.Error
+      #77: main.go:1017:20: soccercast.main calls http.http2gzipReader.Close
+      #78: main.go:1017:20: soccercast.main calls http.http2gzipReader.Close
+      #79: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2gzipReader.Read
+      #80: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2gzipReader.Read
+      #81: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldNameError.Error
+      #82: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldNameError.Error
+      #83: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldValueError.Error
+      #84: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2headerFieldValueError.Error
+      #85: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2pseudoHeaderError.Error
+      #86: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.http2pseudoHeaderError.Error
+      #87: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2requestBody.Read
+      #88: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2requestBody.Read
+      #89: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.http2responseWriter.Write
+      #90: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.http2responseWriter.Write
+      #91: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2responseWriter.WriteString
+      #92: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2responseWriter.WriteString
+      #93: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2stickyErrWriter.Write
+      #94: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.http2stickyErrWriter.Write
+      #95: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close
+      #96: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close
+      #97: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2transportResponseBody.Read
+      #98: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.http2transportResponseBody.Read
+      #99: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2writeData.String
+      #100: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls http.http2writeData.String
+      #101: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.loggingConn.Write
+      #102: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.loggingConn.Write
+      #103: main.go:966:56: soccercast.runningApp calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #104: main.go:966:56: soccercast.runningApp calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #105: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.onceCloseListener.Close
+      #106: main.go:236:15: soccercast.App.saveOnExit calls signal.Notify, which eventually calls http.onceCloseListener.Close
+      #107: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConn.Read
+      #108: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConn.Read
+      #109: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #110: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #111: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.Write
+      #112: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.persistConnWriter.Write
+      #113: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #114: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #115: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.readWriteCloserBody.Read
+      #116: lan.go:29:25: soccercast.App.lanStart calls rand.Read, which eventually calls http.readWriteCloserBody.Read
+      #117: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.ReadFrom
+      #118: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.ReadFrom
+      #119: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.response.Write
+      #120: main.go:1040:15: soccercast.main calls fmt.Println, which eventually calls http.response.Write
+      #121: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.WriteString
+      #122: update.go:151:19: soccercast.download calls io.Copy, which eventually calls http.response.WriteString
+      #123: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.transportReadFromServerError.Error
+      #124: main.go:1059:18: soccercast.main calls net.OpError.Error, which calls http.transportReadFromServerError.Error
+
+Vulnerability #16: GO-2026-6218
+    Avoid quadratic complexity in resolvePath in net/url
+  More info: https://pkg.go.dev/vuln/GO-2026-6218
+  Standard library
+    Found in: net/url@go1.23.12
+    Fixed in: net/url@go1.25.13
+    Example traces found:
+      #1: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls url.URL.Parse
+
+Vulnerability #17: GO-2026-6090
+    Limit handshake messages we are willing to accept post-handshake in
+    crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-6090
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.25.13
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls tls.Conn.HandshakeContext
+      #2: main.go:1017:20: soccercast.main calls http.body.Close, which eventually calls tls.Conn.Read
+      #3: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls tls.Conn.Write
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls tls.Dialer.DialContext
+
+Vulnerability #18: GO-2026-6089
+    Apply ReadHeaderTimeout when doing unencrypted HTTP/2 check in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6089
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.25.13
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve
+      #2: lan.go:39:2: soccercast.App.lanStart calls http.Server.Serve
+
+Vulnerability #19: GO-2026-5972
+    Enforce maximum recursion depth in encoding/asn1
+  More info: https://pkg.go.dev/vuln/GO-2026-5972
+  Standard library
+    Found in: encoding/asn1@go1.23.12
+    Fixed in: encoding/asn1@go1.25.13
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls asn1.Unmarshal
+
+Vulnerability #20: GO-2026-5856
+    Invoking Encrypted Client Hello privacy leak in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-5856
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.25.12
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls tls.Conn.HandshakeContext
+      #2: main.go:1017:20: soccercast.main calls http.body.Close, which eventually calls tls.Conn.Read
+      #3: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls tls.Conn.Write
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls tls.Dialer.DialContext
+
+Vulnerability #21: GO-2026-5039
+    Arbitrary inputs are included in errors without any escaping in
+    net/textproto
+  More info: https://pkg.go.dev/vuln/GO-2026-5039
+  Standard library
+    Found in: net/textproto@go1.23.12
+    Fixed in: net/textproto@go1.25.11
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls textproto.Reader.ReadMIMEHeader
+
+Vulnerability #22: GO-2026-5037
+    Inefficient candidate hostname parsing in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2026-5037
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.25.11
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.Certificate.Verify
+      #2: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.Certificate.VerifyHostname
+      #3: main.go:1010:18: soccercast.main calls fmt.Sprintf, which eventually calls x509.HostnameError.Error
+
+Vulnerability #23: GO-2026-5026
+    Invoking failure to reject ASCII-only Punycode-encoded labels in
+    golang.org/x/net/idna
+  More info: https://pkg.go.dev/vuln/GO-2026-5026
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.25.13
+    Example traces found:
+      #1: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #2: schedule.go:164:59: soccercast.App.eplRefresh calls http.Client.Get
+      #3: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #4: main.go:1016:29: soccercast.main calls http.Post
+
+Vulnerability #24: GO-2026-4971
+    Panic in Dial and LookupPort when handling NUL byte on Windows in net
+  More info: https://pkg.go.dev/vuln/GO-2026-4971
+  Standard library
+    Found in: net@go1.23.12
+    Fixed in: net@go1.25.10
+    Example traces found:
+      #1: lan.go:84:23: soccercast.App.lanInfo calls net.Dial
+      #2: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls net.Dialer.DialContext
+      #3: main.go:1011:23: soccercast.main calls net.Listen
+
+Vulnerability #25: GO-2026-4947
+    Unexpected work during chain building in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2026-4947
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.25.9
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.Certificate.Verify
+
+Vulnerability #26: GO-2026-4946
+    Inefficient policy validation in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2026-4946
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.25.9
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.Certificate.Verify
+
+Vulnerability #27: GO-2026-4918
+    Infinite loop in HTTP/2 transport when given bad SETTINGS_MAX_FRAME_SIZE in
+    net/http/internal/http2 in golang.org/x/net
+  More info: https://pkg.go.dev/vuln/GO-2026-4918
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.25.10
+    Example traces found:
+      #1: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #2: schedule.go:164:59: soccercast.App.eplRefresh calls http.Client.Get
+      #3: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #4: main.go:1016:29: soccercast.main calls http.Post
+
+Vulnerability #28: GO-2026-4870
+    Unauthenticated TLS 1.3 KeyUpdate record can cause persistent connection
+    retention and DoS in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-4870
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.25.9
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls tls.Conn.HandshakeContext
+      #2: main.go:1017:20: soccercast.main calls http.body.Close, which eventually calls tls.Conn.Read
+      #3: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls tls.Conn.Write
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls tls.Dialer.DialContext
+
+Vulnerability #29: GO-2026-4601
+    Incorrect parsing of IPv6 host literals in net/url
+  More info: https://pkg.go.dev/vuln/GO-2026-4601
+  Standard library
+    Found in: net/url@go1.23.12
+    Fixed in: net/url@go1.25.8
+    Example traces found:
+      #1: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext, which calls url.Parse
+      #2: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls url.ParseRequestURI
+      #3: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls url.URL.Parse
+
+Vulnerability #30: GO-2026-4341
+    Memory exhaustion in query parameter parsing in net/url
+  More info: https://pkg.go.dev/vuln/GO-2026-4341
+  Standard library
+    Found in: net/url@go1.23.12
+    Fixed in: net/url@go1.24.12
+    Example traces found:
+      #1: schedule.go:294:22: soccercast.App.eplList calls url.URL.Query
+
+Vulnerability #31: GO-2026-4340
+    Handshake messages may be processed at the incorrect encryption level in
+    crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-4340
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.24.12
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls tls.Conn.HandshakeContext
+      #2: main.go:1017:20: soccercast.main calls http.body.Close, which eventually calls tls.Conn.Read
+      #3: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls tls.Conn.Write
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls tls.Dialer.DialContext
+
+Vulnerability #32: GO-2026-4337
+    Unexpected session resumption in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-4337
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.24.13
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls tls.Conn.HandshakeContext
+      #2: main.go:1017:20: soccercast.main calls http.body.Close, which eventually calls tls.Conn.Read
+      #3: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls tls.Conn.Write
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls tls.Dialer.DialContext
+
+Vulnerability #33: GO-2025-4175
+    Improper application of excluded DNS name constraints when verifying
+    wildcard names in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2025-4175
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.24.11
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.Certificate.Verify
+
+Vulnerability #34: GO-2025-4155
+    Excessive resource consumption when printing error string for host
+    certificate validation in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2025-4155
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.24.11
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.Certificate.Verify
+      #2: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.Certificate.VerifyHostname
+
+Vulnerability #35: GO-2025-4013
+    Panic when validating certificates with DSA public keys in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2025-4013
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.24.8
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.Certificate.Verify
+
+Vulnerability #36: GO-2025-4012
+    Lack of limit when parsing cookies can cause memory exhaustion in net/http
+  More info: https://pkg.go.dev/vuln/GO-2025-4012
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.24.8
+    Example traces found:
+      #1: main.go:960:35: soccercast.runningApp calls http.Client.Do
+      #2: schedule.go:164:59: soccercast.App.eplRefresh calls http.Client.Get
+      #3: main.go:973:20: soccercast.takeOver calls http.Client.Post
+      #4: main.go:1016:29: soccercast.main calls http.Post
+
+Vulnerability #37: GO-2025-4011
+    Parsing DER payload can cause memory exhaustion in encoding/asn1
+  More info: https://pkg.go.dev/vuln/GO-2025-4011
+  Standard library
+    Found in: encoding/asn1@go1.23.12
+    Fixed in: encoding/asn1@go1.24.8
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls asn1.Unmarshal
+
+Vulnerability #38: GO-2025-4010
+    Insufficient validation of bracketed IPv6 hostnames in net/url
+  More info: https://pkg.go.dev/vuln/GO-2025-4010
+  Standard library
+    Found in: net/url@go1.23.12
+    Fixed in: net/url@go1.24.8
+    Example traces found:
+      #1: main.go:959:38: soccercast.runningApp calls http.NewRequestWithContext, which calls url.Parse
+      #2: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls url.ParseRequestURI
+      #3: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls url.URL.Parse
+
+Vulnerability #39: GO-2025-4008
+    ALPN negotiation error contains attacker controlled information in
+    crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2025-4008
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.24.8
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls tls.Conn.HandshakeContext
+      #2: main.go:1017:20: soccercast.main calls http.body.Close, which eventually calls tls.Conn.Read
+      #3: main.go:1017:20: soccercast.main calls http.http2transportResponseBody.Close, which eventually calls tls.Conn.Write
+      #4: main.go:960:35: soccercast.runningApp calls http.Client.Do, which eventually calls tls.Dialer.DialContext
+
+Vulnerability #40: GO-2025-4007
+    Quadratic complexity when checking name constraints in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2025-4007
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.24.9
+    Example traces found:
+      #1: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.Certificate.Verify
+      #2: main.go:1058:22: soccercast.main calls http.Serve, which eventually calls x509.ParseCertificate
+
+Your code is affected by 40 vulnerabilities from the Go standard library.
+This scan also found 9 vulnerabilities in packages you import and 16
+vulnerabilities in modules you require, but your code doesn't appear to call
+these vulnerabilities.
+Use '-show verbose' for more details.
+== EXE
+=== Symbol Results ===
+
+Vulnerability #1: GO-2026-7052
+    Excessive CPU usage in ReverseProxy when forwarding many trailers in
+    net/http/httputil
+  More info: https://pkg.go.dev/vuln/GO-2026-7052
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.12
+    Vulnerable symbols found:
+      #1: http.http2responseWriterState.declareTrailer
+      #2: http.http2responseWriterState.declareTrailer
+      #3: http.http2responseWriterState.declareTrailer
+      #4: http.http2responseWriterState.declareTrailer
+      #5: http.http2responseWriterState.promoteUndeclaredTrailers
+      Use '-show traces' to see the other 17 found symbols
+
+Vulnerability #2: GO-2026-7051
+    Excessive CPU consumption in IDNA processing in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-7051
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.12
+    Vulnerable symbols found:
+      #1: http.Request.write
+      #2: http.Request.write
+      #3: http.Request.write
+      #4: http.Request.write
+      #5: http.http2authorityAddr
+      Use '-show traces' to see the other 13 found symbols
+
+Vulnerability #3: GO-2026-7049
+    HTTPS proxy HTTP/2 connection pooled under target authority in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-7049
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.12
+    Vulnerable symbols found:
+      #1: http.Client.CloseIdleConnections
+      #2: http.Client.CloseIdleConnections
+      #3: http.Client.CloseIdleConnections
+      #4: http.Client.CloseIdleConnections
+      #5: http.Client.CloseIdleConnections
+      Use '-show traces' to see the other 276 found symbols
+
+Vulnerability #4: GO-2026-7039
+    Small field names can pin large Content-Disposition headers in memory in
+    mime/multipart
+  More info: https://pkg.go.dev/vuln/GO-2026-7039
+  Standard library
+    Found in: mime/multipart@go1.23.12
+    Fixed in: mime/multipart@go1.26.12
+    Vulnerable symbols found:
+      #1: multipart.Part.FileName
+      #2: multipart.Part.FileName
+      #3: multipart.Part.FormName
+      #4: multipart.Part.FormName
+      #5: multipart.Reader.ReadForm
+      Use '-show traces' to see the other 2 found symbols
+
+Vulnerability #5: GO-2026-7037
+    Excessive allocations in media type parsing in net/http, net/http/httputil,
+    and mime/multipart
+  More info: https://pkg.go.dev/vuln/GO-2026-7037
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.12
+    Vulnerable symbols found:
+      #1: http.Request.FormFile
+      #2: http.Request.FormFile
+      #3: http.Request.FormFile
+      #4: http.Request.FormFile
+      #5: http.Request.FormFile
+      Use '-show traces' to see the other 73 found symbols
+
+Vulnerability #6: GO-2026-6859
+    HTTP/1 server crash due to MaxBytesReader header race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6859
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.11
+    Vulnerable symbols found:
+      #1: http.CanonicalHeaderKey
+      #2: http.CanonicalHeaderKey
+      #3: http.CanonicalHeaderKey
+      #4: http.CanonicalHeaderKey
+      #5: http.CanonicalHeaderKey
+      Use '-show traces' to see the other 1574 found symbols
+
+Vulnerability #7: GO-2026-6809
+    Distrust compromised intermediate certificates in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2026-6809
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.26.10
+    Vulnerable symbols found:
+      #1: x509.Certificate.Verify
+      #2: x509.Certificate.Verify
+      #3: x509.Certificate.Verify
+      #4: x509.Certificate.Verify
+      #5: x509.Certificate.Verify
+      Use '-show traces' to see the other 3 found symbols
+
+Vulnerability #8: GO-2026-6617
+    HTTP/2 server crash due to HPACK encoder race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6617
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Vulnerable symbols found:
+      #1: http.CanonicalHeaderKey
+      #2: http.CanonicalHeaderKey
+      #3: http.CanonicalHeaderKey
+      #4: http.CanonicalHeaderKey
+      #5: http.CanonicalHeaderKey
+      Use '-show traces' to see the other 4359 found symbols
+
+Vulnerability #9: GO-2026-6613
+    HTTP/1 server connection desynchronization after 2xx CONNECT response in
+    net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6613
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Vulnerable symbols found:
+      #1: http.CanonicalHeaderKey
+      #2: http.CanonicalHeaderKey
+      #3: http.CanonicalHeaderKey
+      #4: http.CanonicalHeaderKey
+      #5: http.CanonicalHeaderKey
+      Use '-show traces' to see the other 1574 found symbols
+
+Vulnerability #10: GO-2026-6612
+    Double flow control refund on HTTP/2 server streams in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6612
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Vulnerable symbols found:
+      #1: http.CanonicalHeaderKey
+      #2: http.CanonicalHeaderKey
+      #3: http.CanonicalHeaderKey
+      #4: http.CanonicalHeaderKey
+      #5: http.CanonicalHeaderKey
+      Use '-show traces' to see the other 4359 found symbols
+
+Vulnerability #11: GO-2026-6611
+    Excessive CPU consumption from repeated initial window changes in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6611
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Vulnerable symbols found:
+      #1: http.CanonicalHeaderKey
+      #2: http.CanonicalHeaderKey
+      #3: http.CanonicalHeaderKey
+      #4: http.CanonicalHeaderKey
+      #5: http.CanonicalHeaderKey
+      Use '-show traces' to see the other 4379 found symbols
+
+Vulnerability #12: GO-2026-6610
+    HTTP/2 transport accepts malformed framing-related headers in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6610
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Vulnerable symbols found:
+      #1: http.Client.CloseIdleConnections
+      #2: http.Client.CloseIdleConnections
+      #3: http.Client.CloseIdleConnections
+      #4: http.Client.CloseIdleConnections
+      #5: http.Client.CloseIdleConnections
+      Use '-show traces' to see the other 733 found symbols
+
+Vulnerability #13: GO-2026-6609
+    Lack of limit on size of parsed Range headers in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6609
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Vulnerable symbols found:
+      #1: http.ServeContent
+      #2: http.ServeContent
+      #3: http.ServeContent
+      #4: http.ServeContent
+      #5: http.ServeContent
+      Use '-show traces' to see the other 50 found symbols
+
+Vulnerability #14: GO-2026-6608
+    Memory limit bypass when parsing MIME headers in net/textproto,
+    mime/multipart
+  More info: https://pkg.go.dev/vuln/GO-2026-6608
+  Standard library
+    Found in: mime/multipart@go1.23.12
+    Fixed in: mime/multipart@go1.26.9
+    Vulnerable symbols found:
+      #1: multipart.Reader.NextPart
+      #2: multipart.Reader.NextRawPart
+      #3: multipart.Reader.ReadForm
+      #4: multipart.Reader.ReadForm
+      #5: multipart.Reader.ReadForm
+      Use '-show traces' to see the other 4 found symbols
+
+Vulnerability #15: GO-2026-6607
+    Reject malformed ECH outer extension references in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-6607
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.26.9
+    Vulnerable symbols found:
+      #1: tls.Conn.Handshake
+      #2: tls.Conn.Handshake
+      #3: tls.Conn.Handshake
+      #4: tls.Conn.Handshake
+      #5: tls.Conn.Handshake
+      Use '-show traces' to see the other 58 found symbols
+
+Vulnerability #16: GO-2026-6605
+    HTTP/1 client connection desynchronization after CONNECT rejection in
+    net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6605
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Vulnerable symbols found:
+      #1: http.Client.CloseIdleConnections
+      #2: http.Client.CloseIdleConnections
+      #3: http.Client.CloseIdleConnections
+      #4: http.Client.CloseIdleConnections
+      #5: http.Client.CloseIdleConnections
+      Use '-show traces' to see the other 282 found symbols
+
+Vulnerability #17: GO-2026-6604
+    Root.Mkdir(All) can follow junctions out of the root on Windows in os
+  More info: https://pkg.go.dev/vuln/GO-2026-6604
+  Standard library
+    Found in: internal/syscall/windows@go1.23.12
+    Fixed in: internal/syscall/windows@go1.26.9
+    Platforms: windows
+    Vulnerable symbols found:
+      #1: os.Root.Chmod
+      #2: os.Root.Chown
+      #3: os.Root.Chtimes
+      #4: os.Root.Lchown
+      #5: os.Root.Link
+      Use '-show traces' to see the other 7 found symbols
+
+Vulnerability #18: GO-2026-6603
+    HTTP/2 server memory exhaustion due to Trailer headers in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6603
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.26.9
+    Vulnerable symbols found:
+      #1: http.CanonicalHeaderKey
+      #2: http.CanonicalHeaderKey
+      #3: http.CanonicalHeaderKey
+      #4: http.CanonicalHeaderKey
+      #5: http.CanonicalHeaderKey
+      Use '-show traces' to see the other 4359 found symbols
+
+Vulnerability #19: GO-2026-6600
+    Recognize yield as regexp preceder keyword in html/template
+  More info: https://pkg.go.dev/vuln/GO-2026-6600
+  Standard library
+    Found in: html/template@go1.23.12
+    Fixed in: html/template@go1.26.9
+    Vulnerable symbols found:
+      #1: template.Template.Execute
+      #2: template.Template.Execute
+      #3: template.Template.Execute
+      #4: template.Template.Execute
+      #5: template.Template.Execute
+      Use '-show traces' to see the other 9 found symbols
+
+Vulnerability #20: GO-2026-6599
+    Reset context tracking on consecutive template expressions in html/template
+  More info: https://pkg.go.dev/vuln/GO-2026-6599
+  Standard library
+    Found in: html/template@go1.23.12
+    Fixed in: html/template@go1.26.9
+    Vulnerable symbols found:
+      #1: template.Template.Execute
+      #2: template.Template.Execute
+      #3: template.Template.Execute
+      #4: template.Template.Execute
+      #5: template.Template.Execute
+      Use '-show traces' to see the other 9 found symbols
+
+Vulnerability #21: GO-2026-6218
+    Avoid quadratic complexity in resolvePath in net/url
+  More info: https://pkg.go.dev/vuln/GO-2026-6218
+  Standard library
+    Found in: net/url@go1.23.12
+    Fixed in: net/url@go1.25.13
+    Vulnerable symbols found:
+      #1: url.URL.Parse
+      #2: url.URL.Parse
+      #3: url.URL.Parse
+      #4: url.URL.ResolveReference
+
+Vulnerability #22: GO-2026-6091
+    Fix Javascript regexp context tracking in html/template
+  More info: https://pkg.go.dev/vuln/GO-2026-6091
+  Standard library
+    Found in: html/template@go1.23.12
+    Fixed in: html/template@go1.25.13
+    Vulnerable symbols found:
+      #1: template.Template.Execute
+      #2: template.Template.Execute
+      #3: template.Template.Execute
+      #4: template.Template.Execute
+      #5: template.Template.Execute
+      Use '-show traces' to see the other 9 found symbols
+
+Vulnerability #23: GO-2026-6090
+    Limit handshake messages we are willing to accept post-handshake in
+    crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-6090
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.25.13
+    Vulnerable symbols found:
+      #1: tls.Conn.Handshake
+      #2: tls.Conn.Handshake
+      #3: tls.Conn.Handshake
+      #4: tls.Conn.Handshake
+      #5: tls.Conn.Handshake
+      Use '-show traces' to see the other 62 found symbols
+
+Vulnerability #24: GO-2026-6089
+    Apply ReadHeaderTimeout when doing unencrypted HTTP/2 check in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6089
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.25.13
+    Vulnerable symbols found:
+      #1: http.ListenAndServe
+      #2: http.ListenAndServe
+      #3: http.ListenAndServe
+      #4: http.ListenAndServe
+      #5: http.ListenAndServe
+      Use '-show traces' to see the other 83 found symbols
+
+Vulnerability #25: GO-2026-6088
+    Add recursion depth guard during decode in encoding/xml
+  More info: https://pkg.go.dev/vuln/GO-2026-6088
+  Standard library
+    Found in: encoding/xml@go1.23.12
+    Fixed in: encoding/xml@go1.25.13
+    Vulnerable symbols found:
+      #1: xml.Decoder.Decode
+      #2: xml.Decoder.DecodeElement
+      #3: xml.Decoder.RawToken
+      #4: xml.Decoder.Skip
+      #5: xml.Decoder.Token
+      Use '-show traces' to see the other 1 found symbols
+
+Vulnerability #26: GO-2026-5972
+    Enforce maximum recursion depth in encoding/asn1
+  More info: https://pkg.go.dev/vuln/GO-2026-5972
+  Standard library
+    Found in: encoding/asn1@go1.23.12
+    Fixed in: encoding/asn1@go1.25.13
+    Vulnerable symbols found:
+      #1: asn1.Unmarshal
+      #2: asn1.Unmarshal
+      #3: asn1.UnmarshalWithParams
+      #4: asn1.UnmarshalWithParams
+
+Vulnerability #27: GO-2026-5856
+    Invoking Encrypted Client Hello privacy leak in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-5856
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.25.12
+    Vulnerable symbols found:
+      #1: tls.Conn.Handshake
+      #2: tls.Conn.Handshake
+      #3: tls.Conn.Handshake
+      #4: tls.Conn.Handshake
+      #5: tls.Conn.Handshake
+      Use '-show traces' to see the other 63 found symbols
+
+Vulnerability #28: GO-2026-5039
+    Arbitrary inputs are included in errors without any escaping in
+    net/textproto
+  More info: https://pkg.go.dev/vuln/GO-2026-5039
+  Standard library
+    Found in: net/textproto@go1.23.12
+    Fixed in: net/textproto@go1.25.11
+    Vulnerable symbols found:
+      #1: textproto.Error.Error
+      #2: textproto.Reader.ReadCodeLine
+      #3: textproto.Reader.ReadMIMEHeader
+      #4: textproto.Reader.ReadMIMEHeader
+      #5: textproto.Reader.ReadResponse
+      Use '-show traces' to see the other 1 found symbols
+
+Vulnerability #29: GO-2026-5038
+    Quadratic complexity in WordDecoder.DecodeHeader in mime
+  More info: https://pkg.go.dev/vuln/GO-2026-5038
+  Standard library
+    Found in: mime@go1.23.12
+    Fixed in: mime@go1.25.11
+    Vulnerable symbols found:
+      #1: mime.WordDecoder.DecodeHeader
+
+Vulnerability #30: GO-2026-5037
+    Inefficient candidate hostname parsing in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2026-5037
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.25.11
+    Vulnerable symbols found:
+      #1: x509.Certificate.Verify
+      #2: x509.Certificate.Verify
+      #3: x509.Certificate.Verify
+      #4: x509.Certificate.Verify
+      #5: x509.Certificate.Verify
+      Use '-show traces' to see the other 6 found symbols
+
+Vulnerability #31: GO-2026-5026
+    Invoking failure to reject ASCII-only Punycode-encoded labels in
+    golang.org/x/net/idna
+  More info: https://pkg.go.dev/vuln/GO-2026-5026
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.25.13
+    Vulnerable symbols found:
+      #1: http.Client.CloseIdleConnections
+      #2: http.Client.CloseIdleConnections
+      #3: http.Client.CloseIdleConnections
+      #4: http.Client.CloseIdleConnections
+      #5: http.Client.CloseIdleConnections
+      Use '-show traces' to see the other 293 found symbols
+
+Vulnerability #32: GO-2026-4986
+    Quadratic string concatentation in consumeComment in net/mail
+  More info: https://pkg.go.dev/vuln/GO-2026-4986
+  Standard library
+    Found in: net/mail@go1.23.12
+    Fixed in: net/mail@go1.25.10
+    Vulnerable symbols found:
+      #1: mail.AddressParser.Parse
+      #2: mail.AddressParser.Parse
+      #3: mail.AddressParser.Parse
+      #4: mail.AddressParser.ParseList
+      #5: mail.AddressParser.ParseList
+      Use '-show traces' to see the other 12 found symbols
+
+Vulnerability #33: GO-2026-4982
+    Bypass of meta content URL escaping causes XSS in html/template
+  More info: https://pkg.go.dev/vuln/GO-2026-4982
+  Standard library
+    Found in: html/template@go1.23.12
+    Fixed in: html/template@go1.25.10
+    Vulnerable symbols found:
+      #1: template.Template.Execute
+      #2: template.Template.Execute
+      #3: template.Template.Execute
+      #4: template.Template.Execute
+      #5: template.Template.Execute
+      Use '-show traces' to see the other 9 found symbols
+
+Vulnerability #34: GO-2026-4981
+    Crash when handling long CNAME response in net
+  More info: https://pkg.go.dev/vuln/GO-2026-4981
+  Standard library
+    Found in: net@go1.23.12
+    Fixed in: net@go1.25.10
+    Vulnerable symbols found:
+      #1: net.LookupCNAME
+      #2: net.LookupCNAME
+      #3: net.Resolver.LookupCNAME
+      #4: net.Resolver.LookupCNAME
+
+Vulnerability #35: GO-2026-4980
+    Escaper bypass leads to XSS in html/template
+  More info: https://pkg.go.dev/vuln/GO-2026-4980
+  Standard library
+    Found in: html/template@go1.23.12
+    Fixed in: html/template@go1.25.10
+    Vulnerable symbols found:
+      #1: template.Template.Execute
+      #2: template.Template.Execute
+      #3: template.Template.Execute
+      #4: template.Template.Execute
+      #5: template.Template.Execute
+      Use '-show traces' to see the other 9 found symbols
+
+Vulnerability #36: GO-2026-4977
+    Quadratic string concatenation in consumePhrase in net/mail
+  More info: https://pkg.go.dev/vuln/GO-2026-4977
+  Standard library
+    Found in: net/mail@go1.23.12
+    Fixed in: net/mail@go1.25.10
+    Vulnerable symbols found:
+      #1: mail.AddressParser.Parse
+      #2: mail.AddressParser.Parse
+      #3: mail.AddressParser.Parse
+      #4: mail.AddressParser.ParseList
+      #5: mail.AddressParser.ParseList
+      Use '-show traces' to see the other 10 found symbols
+
+Vulnerability #37: GO-2026-4976
+    ReverseProxy forwards queries with more than urlmaxqueryparams parameters in
+    net/http/httputil
+  More info: https://pkg.go.dev/vuln/GO-2026-4976
+  Standard library
+    Found in: net/http/httputil@go1.23.12
+    Fixed in: net/http/httputil@go1.25.10
+    Vulnerable symbols found:
+      #1: httputil.ReverseProxy.ServeHTTP
+      #2: httputil.ReverseProxy.ServeHTTP
+      #3: httputil.ReverseProxy.ServeHTTP
+      #4: httputil.ReverseProxy.ServeHTTP
+      #5: httputil.ReverseProxy.ServeHTTP
+
+Vulnerability #38: GO-2026-4971
+    Panic in Dial and LookupPort when handling NUL byte on Windows in net
+  More info: https://pkg.go.dev/vuln/GO-2026-4971
+  Standard library
+    Found in: net@go1.23.12
+    Fixed in: net@go1.25.10
+    Vulnerable symbols found:
+      #1: net.Dial
+      #2: net.DialTimeout
+      #3: net.Dialer.Dial
+      #4: net.Dialer.DialContext
+      #5: net.Listen
+      Use '-show traces' to see the other 28 found symbols
+
+Vulnerability #39: GO-2026-4970
+    Root escape via symlink plus trailing slash in os
+  More info: https://pkg.go.dev/vuln/GO-2026-4970
+  Standard library
+    Found in: os@go1.23.12
+    Fixed in: os@go1.25.12
+    Vulnerable symbols found:
+      #1: os.OpenInRoot
+      #2: os.OpenInRoot
+      #3: os.Root.Create
+      #4: os.Root.Open
+      #5: os.Root.Open
+      Use '-show traces' to see the other 11 found symbols
+
+Vulnerability #40: GO-2026-4947
+    Unexpected work during chain building in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2026-4947
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.25.9
+    Vulnerable symbols found:
+      #1: x509.Certificate.Verify
+      #2: x509.Certificate.Verify
+      #3: x509.Certificate.Verify
+      #4: x509.Certificate.Verify
+      #5: x509.Certificate.Verify
+      Use '-show traces' to see the other 3 found symbols
+
+Vulnerability #41: GO-2026-4946
+    Inefficient policy validation in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2026-4946
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.25.9
+    Vulnerable symbols found:
+      #1: x509.Certificate.Verify
+      #2: x509.Certificate.Verify
+      #3: x509.Certificate.Verify
+      #4: x509.Certificate.Verify
+      #5: x509.Certificate.Verify
+      Use '-show traces' to see the other 3 found symbols
+
+Vulnerability #42: GO-2026-4918
+    Infinite loop in HTTP/2 transport when given bad SETTINGS_MAX_FRAME_SIZE in
+    net/http/internal/http2 in golang.org/x/net
+  More info: https://pkg.go.dev/vuln/GO-2026-4918
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.25.10
+    Vulnerable symbols found:
+      #1: http.Client.CloseIdleConnections
+      #2: http.Client.CloseIdleConnections
+      #3: http.Client.CloseIdleConnections
+      #4: http.Client.CloseIdleConnections
+      #5: http.Client.CloseIdleConnections
+      Use '-show traces' to see the other 364 found symbols
+
+Vulnerability #43: GO-2026-4870
+    Unauthenticated TLS 1.3 KeyUpdate record can cause persistent connection
+    retention and DoS in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-4870
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.25.9
+    Vulnerable symbols found:
+      #1: tls.Conn.Handshake
+      #2: tls.Conn.Handshake
+      #3: tls.Conn.Handshake
+      #4: tls.Conn.Handshake
+      #5: tls.Conn.Handshake
+      Use '-show traces' to see the other 62 found symbols
+
+Vulnerability #44: GO-2026-4869
+    Unbounded allocation for old GNU sparse in archive/tar
+  More info: https://pkg.go.dev/vuln/GO-2026-4869
+  Standard library
+    Found in: archive/tar@go1.23.12
+    Fixed in: archive/tar@go1.25.9
+    Vulnerable symbols found:
+      #1: tar.Reader.Next
+      #2: tar.Reader.Next
+
+Vulnerability #45: GO-2026-4865
+    JsBraceDepth Context Tracking Bugs (XSS) in html/template
+  More info: https://pkg.go.dev/vuln/GO-2026-4865
+  Standard library
+    Found in: html/template@go1.23.12
+    Fixed in: html/template@go1.25.9
+    Vulnerable symbols found:
+      #1: template.Error.Error
+      #2: template.HTMLEscaper
+      #3: template.JSEscape
+      #4: template.JSEscapeString
+      #5: template.JSEscaper
+      Use '-show traces' to see the other 27 found symbols
+
+Vulnerability #46: GO-2026-4603
+    URLs in meta content attribute actions are not escaped in html/template
+  More info: https://pkg.go.dev/vuln/GO-2026-4603
+  Standard library
+    Found in: html/template@go1.23.12
+    Fixed in: html/template@go1.25.8
+    Vulnerable symbols found:
+      #1: template.Template.Execute
+      #2: template.Template.Execute
+      #3: template.Template.Execute
+      #4: template.Template.Execute
+      #5: template.Template.Execute
+      Use '-show traces' to see the other 9 found symbols
+
+Vulnerability #47: GO-2026-4602
+    FileInfo can escape from a Root in os
+  More info: https://pkg.go.dev/vuln/GO-2026-4602
+  Standard library
+    Found in: os@go1.23.12
+    Fixed in: os@go1.25.8
+    Vulnerable symbols found:
+      #1: os.OpenInRoot
+      #2: os.OpenInRoot
+      #3: os.Root.Open
+      #4: os.Root.Open
+      #5: os.Root.ReadFile
+      Use '-show traces' to see the other 7 found symbols
+
+Vulnerability #48: GO-2026-4601
+    Incorrect parsing of IPv6 host literals in net/url
+  More info: https://pkg.go.dev/vuln/GO-2026-4601
+  Standard library
+    Found in: net/url@go1.23.12
+    Fixed in: net/url@go1.25.8
+    Vulnerable symbols found:
+      #1: url.JoinPath
+      #2: url.JoinPath
+      #3: url.Parse
+      #4: url.Parse
+      #5: url.ParseRequestURI
+      Use '-show traces' to see the other 6 found symbols
+
+Vulnerability #49: GO-2026-4342
+    Excessive CPU consumption when building archive index in archive/zip
+  More info: https://pkg.go.dev/vuln/GO-2026-4342
+  Standard library
+    Found in: archive/zip@go1.23.12
+    Fixed in: archive/zip@go1.24.12
+    Vulnerable symbols found:
+      #1: zip.Reader.Open
+
+Vulnerability #50: GO-2026-4341
+    Memory exhaustion in query parameter parsing in net/url
+  More info: https://pkg.go.dev/vuln/GO-2026-4341
+  Standard library
+    Found in: net/url@go1.23.12
+    Fixed in: net/url@go1.24.12
+    Vulnerable symbols found:
+      #1: url.ParseQuery
+      #2: url.URL.Query
+
+Vulnerability #51: GO-2026-4340
+    Handshake messages may be processed at the incorrect encryption level in
+    crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-4340
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.24.12
+    Vulnerable symbols found:
+      #1: tls.Conn.Handshake
+      #2: tls.Conn.Handshake
+      #3: tls.Conn.Handshake
+      #4: tls.Conn.Handshake
+      #5: tls.Conn.Handshake
+      Use '-show traces' to see the other 62 found symbols
+
+Vulnerability #52: GO-2026-4337
+    Unexpected session resumption in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-4337
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.24.13
+    Vulnerable symbols found:
+      #1: tls.Conn.Handshake
+      #2: tls.Conn.Handshake
+      #3: tls.Conn.Handshake
+      #4: tls.Conn.Handshake
+      #5: tls.Conn.Handshake
+      Use '-show traces' to see the other 58 found symbols
+
+Vulnerability #53: GO-2025-4175
+    Improper application of excluded DNS name constraints when verifying
+    wildcard names in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2025-4175
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.24.11
+    Vulnerable symbols found:
+      #1: x509.Certificate.Verify
+      #2: x509.Certificate.Verify
+      #3: x509.Certificate.Verify
+      #4: x509.Certificate.Verify
+      #5: x509.Certificate.Verify
+      Use '-show traces' to see the other 3 found symbols
+
+Vulnerability #54: GO-2025-4155
+    Excessive resource consumption when printing error string for host
+    certificate validation in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2025-4155
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.24.11
+    Vulnerable symbols found:
+      #1: x509.Certificate.Verify
+      #2: x509.Certificate.Verify
+      #3: x509.Certificate.Verify
+      #4: x509.Certificate.Verify
+      #5: x509.Certificate.Verify
+      Use '-show traces' to see the other 5 found symbols
+
+Vulnerability #55: GO-2025-4015
+    Excessive CPU consumption in Reader.ReadResponse in net/textproto
+  More info: https://pkg.go.dev/vuln/GO-2025-4015
+  Standard library
+    Found in: net/textproto@go1.23.12
+    Fixed in: net/textproto@go1.24.8
+    Vulnerable symbols found:
+      #1: textproto.Reader.ReadResponse
+      #2: textproto.Reader.ReadResponse
+
+Vulnerability #56: GO-2025-4014
+    Unbounded allocation when parsing GNU sparse map in archive/tar
+  More info: https://pkg.go.dev/vuln/GO-2025-4014
+  Standard library
+    Found in: archive/tar@go1.23.12
+    Fixed in: archive/tar@go1.24.8
+    Vulnerable symbols found:
+      #1: tar.Reader.Next
+      #2: tar.Reader.Next
+
+Vulnerability #57: GO-2025-4013
+    Panic when validating certificates with DSA public keys in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2025-4013
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.24.8
+    Vulnerable symbols found:
+      #1: x509.Certificate.Verify
+      #2: x509.Certificate.Verify
+      #3: x509.Certificate.Verify
+      #4: x509.Certificate.Verify
+      #5: x509.Certificate.Verify
+      Use '-show traces' to see the other 3 found symbols
+
+Vulnerability #58: GO-2025-4012
+    Lack of limit when parsing cookies can cause memory exhaustion in net/http
+  More info: https://pkg.go.dev/vuln/GO-2025-4012
+  Standard library
+    Found in: net/http@go1.23.12
+    Fixed in: net/http@go1.24.8
+    Vulnerable symbols found:
+      #1: http.Client.Do
+      #2: http.Client.Do
+      #3: http.Client.Do
+      #4: http.Client.Do
+      #5: http.Client.Do
+      Use '-show traces' to see the other 203 found symbols
+
+Vulnerability #59: GO-2025-4011
+    Parsing DER payload can cause memory exhaustion in encoding/asn1
+  More info: https://pkg.go.dev/vuln/GO-2025-4011
+  Standard library
+    Found in: encoding/asn1@go1.23.12
+    Fixed in: encoding/asn1@go1.24.8
+    Vulnerable symbols found:
+      #1: asn1.Unmarshal
+      #2: asn1.Unmarshal
+      #3: asn1.UnmarshalWithParams
+      #4: asn1.UnmarshalWithParams
+
+Vulnerability #60: GO-2025-4010
+    Insufficient validation of bracketed IPv6 hostnames in net/url
+  More info: https://pkg.go.dev/vuln/GO-2025-4010
+  Standard library
+    Found in: net/url@go1.23.12
+    Fixed in: net/url@go1.24.8
+    Vulnerable symbols found:
+      #1: url.JoinPath
+      #2: url.JoinPath
+      #3: url.Parse
+      #4: url.Parse
+      #5: url.ParseRequestURI
+      Use '-show traces' to see the other 6 found symbols
+
+Vulnerability #61: GO-2025-4009
+    Quadratic complexity when parsing some invalid inputs in encoding/pem
+  More info: https://pkg.go.dev/vuln/GO-2025-4009
+  Standard library
+    Found in: encoding/pem@go1.23.12
+    Fixed in: encoding/pem@go1.24.8
+    Vulnerable symbols found:
+      #1: pem.Decode
+
+Vulnerability #62: GO-2025-4008
+    ALPN negotiation error contains attacker controlled information in
+    crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2025-4008
+  Standard library
+    Found in: crypto/tls@go1.23.12
+    Fixed in: crypto/tls@go1.24.8
+    Vulnerable symbols found:
+      #1: tls.Conn.Handshake
+      #2: tls.Conn.Handshake
+      #3: tls.Conn.Handshake
+      #4: tls.Conn.Handshake
+      #5: tls.Conn.Handshake
+      Use '-show traces' to see the other 58 found symbols
+
+Vulnerability #63: GO-2025-4007
+    Quadratic complexity when checking name constraints in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2025-4007
+  Standard library
+    Found in: crypto/x509@go1.23.12
+    Fixed in: crypto/x509@go1.24.9
+    Vulnerable symbols found:
+      #1: x509.CertPool.AppendCertsFromPEM
+      #2: x509.Certificate.CheckCRLSignature
+      #3: x509.Certificate.CheckSignature
+      #4: x509.Certificate.CheckSignatureFrom
+      #5: x509.Certificate.CreateCRL
+      Use '-show traces' to see the other 33 found symbols
+
+Vulnerability #64: GO-2025-4006
+    Excessive CPU consumption in ParseAddress in net/mail
+  More info: https://pkg.go.dev/vuln/GO-2025-4006
+  Standard library
+    Found in: net/mail@go1.23.12
+    Fixed in: net/mail@go1.24.8
+    Vulnerable symbols found:
+      #1: mail.AddressParser.Parse
+      #2: mail.AddressParser.Parse
+      #3: mail.AddressParser.Parse
+      #4: mail.AddressParser.ParseList
+      #5: mail.AddressParser.ParseList
+      Use '-show traces' to see the other 10 found symbols
+
+Your code is affected by 64 vulnerabilities from the Go standard library.
+This scan found no other vulnerabilities in packages you import or modules you
+require.
+Use '-show verbose' for more details.

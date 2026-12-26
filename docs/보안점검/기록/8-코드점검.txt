@@ -1,0 +1,485 @@
+Version: dev
+Git tag: 
+Build date: 
+[gosec] 2026/12/26 00:16:50 Including rules: default
+[gosec] 2026/12/26 00:16:50 Excluding rules: default
+[gosec] 2026/12/26 00:16:50 Including analyzers: default
+[gosec] 2026/12/26 00:16:50 Excluding analyzers: default
+[gosec] 2026/12/26 00:16:50 Import directory: /home/runner/work/SoccerCast/SoccerCast
+[gosec] 2026/12/26 00:16:58 Checking package: main
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/api.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/demo.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/engine.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/feed.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/kits.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/lan.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/main.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/names.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/notes.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/players.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/predict.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/presets.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/replay.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/schedule.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/screen.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/update.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/win_windows.go
+[gosec] 2026/12/26 00:16:58 Checking file: /home/runner/work/SoccerCast/SoccerCast/window.go
+Results:
+
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:1016] - G704 (CWE-918): SSRF via taint analysis: net/http.Post (Confidence: HIGH, Severity: HIGH)
+    1015: 			if !focusWindow(appTitle() + " " + winTitle) {
+  > 1016: 				if res, err := http.Post(u+"/api/show", "application/json", strings.NewReader("{}")); err == nil {
+    1017: 					res.Body.Close()
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:959] - G704 (CWE-918): SSRF via taint analysis: net/http.NewRequestWithContext (Confidence: HIGH, Severity: HIGH)
+    958: 	defer cancel()
+  > 959: 	req, _ := http.NewRequestWithContext(ctx, "GET", fmt.Sprintf("http://127.0.0.1:%d/api/ping", port), nil)
+    960: 	res, err := http.DefaultClient.Do(req)
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/api.go:118] - G704 (CWE-918): SSRF via taint analysis: net/http.NewRequest (Confidence: HIGH, Severity: HIGH)
+    117: func (c *APIClient) get(path string, q url.Values, out any) error {
+  > 118: 	req, err := http.NewRequest("GET", c.Base+path+"?"+q.Encode(), nil)
+    119: 	if err != nil {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:973] - G704 (CWE-918): SSRF via taint analysis: (*net/http.Client).Post (Confidence: HIGH, Severity: HIGH)
+    972: 	c := http.Client{Timeout: 2 * time.Second}
+  > 973: 	res, err := c.Post(u+"/api/quit", "application/json", strings.NewReader("{}"))
+    974: 	if err != nil {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:960] - G704 (CWE-918): SSRF via taint analysis: (*net/http.Client).Do (Confidence: HIGH, Severity: HIGH)
+    959: 	req, _ := http.NewRequestWithContext(ctx, "GET", fmt.Sprintf("http://127.0.0.1:%d/api/ping", port), nil)
+  > 960: 	res, err := http.DefaultClient.Do(req)
+    961: 	if err != nil {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/api.go:123] - G704 (CWE-918): SSRF via taint analysis: (*net/http.Client).Do (Confidence: HIGH, Severity: HIGH)
+    122: 	req.Header.Set("x-apisports-key", c.Key)
+  > 123: 	res, err := c.HC.Do(req)
+    124: 	if err != nil {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:221] - G703 (CWE-22): Path traversal via taint analysis: os.WriteFile (Confidence: HIGH, Severity: HIGH)
+    220: 	p := filepath.Join(a.dir, "last.json")
+  > 221: 	if os.WriteFile(p+".tmp", b, 0o600) == nil {
+    222: 		os.Rename(p+".tmp", p)
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:168] - G703 (CWE-22): Path traversal via taint analysis: os.WriteFile (Confidence: HIGH, Severity: HIGH)
+    167: 	p := filepath.Join(a.dir, name)
+  > 168: 	if err := os.WriteFile(p+".tmp", b, 0o600); err != nil {
+    169: 		return err
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/win_windows.go:40] - G703 (CWE-22): Path traversal via taint analysis: os.Stat (Confidence: HIGH, Severity: HIGH)
+    39: 			p := filepath.Join(r, name)
+  > 40: 			if st, err := os.Stat(p); err == nil && !st.IsDir() {
+    41: 				return p
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:126] - G703 (CWE-22): Path traversal via taint analysis: os.Stat (Confidence: HIGH, Severity: HIGH)
+    125: 	for _, f := range []string{"config.json", "last.json"} {
+  > 126: 		if _, err := os.Stat(filepath.Join(dir, f)); err == nil {
+    127: 			fresh = false
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:222] - G703 (CWE-22): Path traversal via taint analysis: os.Rename (Confidence: HIGH, Severity: HIGH)
+    221: 	if os.WriteFile(p+".tmp", b, 0o600) == nil {
+  > 222: 		os.Rename(p+".tmp", p)
+    223: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:171] - G703 (CWE-22): Path traversal via taint analysis: os.Rename (Confidence: HIGH, Severity: HIGH)
+    170: 	}
+  > 171: 	return os.Rename(p+".tmp", p)
+    172: }
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/window.go:42] - G703 (CWE-22): Path traversal via taint analysis: os.MkdirAll (Confidence: HIGH, Severity: HIGH)
+    41: 		exe := findBrowser()
+  > 42: 		if exe == "" || try > 3 || os.MkdirAll(a.winDir, 0o700) != nil {
+    43: 			openBrowser(u)
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:1007] - G703 (CWE-22): Path traversal via taint analysis: os.MkdirAll (Confidence: HIGH, Severity: HIGH)
+    1006: 	}
+  > 1007: 	if err := os.MkdirAll(dir, 0o700); err != nil {
+    1008: 		fatal("설정을 저장할 폴더를 만들지 못했습니다: " + err.Error())
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:1034] - G703 (CWE-22): Path traversal via taint analysis: os.Create (Confidence: HIGH, Severity: HIGH)
+    1033: 	a.port, a.winDir, a.own = port, windowDir(dir), os.Getenv("SOCCERCAST_NOBROWSER") == "" && findBrowser() != ""
+  > 1034: 	if f, err := os.Create(filepath.Join(dir, "crash.txt")); err == nil { // 창이 없으니 오류는 파일로 남긴다
+    1035: 		debug.SetCrashOutput(f, debug.CrashOptions{})
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/window.go:46] - G702 (CWE-78): Command injection via taint analysis: os/exec.Command (Confidence: HIGH, Severity: HIGH)
+    45: 		}
+  > 46: 		cmd := exec.Command(exe, a.windowArgs(u)...)
+    47: 		if cmd.Start() != nil {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:952] - G702 (CWE-78): Command injection via taint analysis: os/exec.Command (Confidence: HIGH, Severity: HIGH)
+    951: 	default:
+  > 952: 		exec.Command("xdg-open", u).Start()
+    953: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:950] - G702 (CWE-78): Command injection via taint analysis: os/exec.Command (Confidence: HIGH, Severity: HIGH)
+    949: 	case "darwin":
+  > 950: 		exec.Command("open", u).Start()
+    951: 	default:
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:948] - G702 (CWE-78): Command injection via taint analysis: os/exec.Command (Confidence: HIGH, Severity: HIGH)
+    947: 	case "windows":
+  > 948: 		exec.Command("rundll32", "url.dll,FileProtocolHandler", u).Start()
+    949: 	case "darwin":
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:1058] - G114 (CWE-676): Use of net/http serve function that has no support for setting timeouts (Confidence: HIGH, Severity: MEDIUM)
+    1057: 	go a.launch(u, os.Getenv("SOCCERCAST_NOBROWSER") == "")
+  > 1058: 	if err := http.Serve(ln, a.handler()); err != nil {
+    1059: 		fatal(err.Error())
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/window.go:46] - G204 (CWE-78): Subprocess launched with variable (Confidence: HIGH, Severity: MEDIUM)
+    45: 		}
+  > 46: 		cmd := exec.Command(exe, a.windowArgs(u)...)
+    47: 		if cmd.Start() != nil {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:952] - G204 (CWE-78): Subprocess launched with variable (Confidence: HIGH, Severity: MEDIUM)
+    951: 	default:
+  > 952: 		exec.Command("xdg-open", u).Start()
+    953: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:950] - G204 (CWE-78): Subprocess launched with variable (Confidence: HIGH, Severity: MEDIUM)
+    949: 	case "darwin":
+  > 950: 		exec.Command("open", u).Start()
+    951: 	default:
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:948] - G204 (CWE-78): Subprocess launched with variable (Confidence: HIGH, Severity: MEDIUM)
+    947: 	case "windows":
+  > 948: 		exec.Command("rundll32", "url.dll,FileProtocolHandler", u).Start()
+    949: 	case "darwin":
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/update.go:146] - G304 (CWE-22): Potential file inclusion via variable (Confidence: HIGH, Severity: MEDIUM)
+    145: 	}
+  > 146: 	out, err := os.OpenFile(dst, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
+    147: 	if err != nil {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:1034] - G304 (CWE-22): Potential file inclusion via variable (Confidence: HIGH, Severity: MEDIUM)
+    1033: 	a.port, a.winDir, a.own = port, windowDir(dir), os.Getenv("SOCCERCAST_NOBROWSER") == "" && findBrowser() != ""
+  > 1034: 	if f, err := os.Create(filepath.Join(dir, "crash.txt")); err == nil { // 창이 없으니 오류는 파일로 남긴다
+    1035: 		debug.SetCrashOutput(f, debug.CrashOptions{})
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:158] - G304 (CWE-22): Potential file inclusion via variable (Confidence: HIGH, Severity: MEDIUM)
+    157: func (a *App) load(name string, v any) {
+  > 158: 	if b, err := os.ReadFile(filepath.Join(a.dir, name)); err == nil {
+    159: 		json.Unmarshal(b, v)
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/lan.go:38] - G112 (CWE-400): Potential Slowloris Attack because ReadHeaderTimeout is not configured in the http.Server (Confidence: LOW, Severity: MEDIUM)
+    37: 	}
+  > 38: 	a.lanSrv = &http.Server{Handler: a.lanHandler(a.Cfg.LanKey)}
+    39: 	go a.lanSrv.Serve(ln)
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/update.go:146] - G302 (CWE-276): Expect file permissions to be 0600 or less (Confidence: HIGH, Severity: MEDIUM)
+    145: 	}
+  > 146: 	out, err := os.OpenFile(dst, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
+    147: 	if err != nil {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/win_windows.go:56] - G103 (CWE-242): Use of unsafe calls should be audited (Confidence: HIGH, Severity: LOW)
+    55: 		var buf [256]uint16
+  > 56: 		n, _, _ := getText.Call(h, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+    57: 		if n > 0 && strings.Contains(syscall.UTF16ToString(buf[:]), title) {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/win_windows.go:26] - G103 (CWE-242): Use of unsafe calls should be audited (Confidence: HIGH, Severity: LOW)
+    25: 	const icon, front = 0x30, 0x10000 | 0x40000
+  > 26: 	messageBox.Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), icon|front)
+    27: }
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/win_windows.go:26] - G103 (CWE-242): Use of unsafe calls should be audited (Confidence: HIGH, Severity: LOW)
+    25: 	const icon, front = 0x30, 0x10000 | 0x40000
+  > 26: 	messageBox.Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), icon|front)
+    27: }
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/window.go:89] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    88: 	if a.win != nil {
+  > 89: 		a.win.Kill()
+    90: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/win_windows.go:70] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    69: 	}
+  > 70: 	setForegound.Call(found)
+    71: 	return true
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/win_windows.go:68] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    67: 	if v, _, _ := isIconic.Call(found); v != 0 {
+  > 68: 		showWindow.Call(found, 9)
+    69: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/win_windows.go:63] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    62: 	})
+  > 63: 	enumWindows.Call(cb, 0)
+    64: 	if found == 0 {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/win_windows.go:26] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    25: 	const icon, front = 0x30, 0x10000 | 0x40000
+  > 26: 	messageBox.Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), icon|front)
+    27: }
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/update.go:263] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    262: 		os.Rename(exe, fresh)
+  > 263: 		os.Rename(exe+".old", exe)
+    264: 		return errors.New("새 버전을 켜지 못해 이전 버전으로 되돌렸습니다")
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/update.go:262] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    261: 	if err := cmd.Start(); err != nil { // 백신이 막는 등으로 새 파일이 안 켜지면 이전 것으로 되돌린다
+  > 262: 		os.Rename(exe, fresh)
+    263: 		os.Rename(exe+".old", exe)
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/update.go:257] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    256: 	a.Cfg.BadUpdate = rel.Version
+  > 257: 	a.save("config.json", a.Cfg)
+    258: 	a.E.mu.Unlock()
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/update.go:172] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    171: 	if err := os.Rename(fresh, exe); err != nil {
+  > 172: 		os.Rename(old, exe)
+    173: 		return errors.New("새 파일로 바꾸지 못했습니다")
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/update.go:167] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    166: 	old := exe + ".old"
+  > 167: 	os.Remove(old)
+    168: 	if err := os.Rename(exe, old); err != nil {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/schedule.go:288] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    287: 		if a.API.open(d, now) {
+  > 288: 			a.dayFixtures(d, maxAge)
+    289: 		}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/schedule.go:188] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    187: 	defer a.Sched.mu.Unlock()
+  > 188: 	a.save("schedule.json", &a.Sched)
+    189: }
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/schedule.go:134] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    133: 	b, _ := fs.ReadFile(webFS, "web/epl.json")
+  > 134: 	json.Unmarshal(b, &d)
+    135: 	if len(s.Matches) > 0 && s.Season >= d.Season {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/notes.go:45] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    44: 		a.Cfg.SeenVer = version
+  > 45: 		a.save("config.json", a.Cfg)
+    46: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:1036] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    1035: 		debug.SetCrashOutput(f, debug.CrashOptions{})
+  > 1036: 		f.Close()
+    1037: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:1035] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    1034: 	if f, err := os.Create(filepath.Join(dir, "crash.txt")); err == nil { // 창이 없으니 오류는 파일로 남긴다
+  > 1035: 		debug.SetCrashOutput(f, debug.CrashOptions{})
+    1036: 		f.Close()
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:1017] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    1016: 				if res, err := http.Post(u+"/api/show", "application/json", strings.NewReader("{}")); err == nil {
+  > 1017: 					res.Body.Close()
+    1018: 				}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:977] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    976: 	}
+  > 977: 	res.Body.Close()
+    978: 	if res.StatusCode != 200 {
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:966] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    965: 	var v map[string]string
+  > 966: 	json.NewDecoder(io.LimitReader(res.Body, 1000)).Decode(&v)
+    967: 	return v["app"], v["ver"]
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:952] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    951: 	default:
+  > 952: 		exec.Command("xdg-open", u).Start()
+    953: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:950] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    949: 	case "darwin":
+  > 950: 		exec.Command("open", u).Start()
+    951: 	default:
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:948] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    947: 	case "windows":
+  > 948: 		exec.Command("rundll32", "url.dll,FileProtocolHandler", u).Start()
+    949: 	case "darwin":
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:899] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    898: 		w.Header().Set("Cache-Control", "no-store")
+  > 899: 		io.WriteString(w, updatingHTML)
+    900: 	})
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:861] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    860: 			w.Header().Set("Cache-Control", "no-store")
+  > 861: 			w.Write(b)
+    862: 		}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:824] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    823: 	}
+  > 824: 	json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&in)
+    825: 	key := strings.TrimSpace(in.Key)
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:740] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    739: 	}
+  > 740: 	json.NewEncoder(w).Encode(v)
+    741: }
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:222] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    221: 	if os.WriteFile(p+".tmp", b, 0o600) == nil {
+  > 222: 		os.Rename(p+".tmp", p)
+    223: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/main.go:159] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    158: 	if b, err := os.ReadFile(filepath.Join(a.dir, name)); err == nil {
+  > 159: 		json.Unmarshal(b, v)
+    160: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/lan.go:86] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    85: 		first, _, _ = net.SplitHostPort(c.LocalAddr().String())
+  > 86: 		c.Close()
+    87: 	}
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/lan.go:47] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    46: 	if a.lanSrv != nil {
+  > 47: 		a.lanSrv.Close()
+    48: 		a.lanSrv = nil
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/kits.go:48] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    47: 	b, _ := fs.ReadFile(webFS, "web/kits.json")
+  > 48: 	json.Unmarshal(b, &f)
+    49: 	return
+
+Autofix: 
+
+[/home/runner/work/SoccerCast/SoccerCast/api.go:399] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    398: 					pl := Player{ID: ip(p.Player.ID), Name: sp(p.Player.Name), Num: ip(p.Player.Number), Pos: sp(p.Player.Pos)}
+  > 399: 					fmt.Sscanf(sp(p.Player.Grid), "%d:%d", &pl.Row, &pl.Col)
+    400: 					if pl.ID != 0 {
+
+Autofix: 
+
+Summary:
+  Gosec  : dev
+  Files  : 18
+  Lines  : 5230
+  Nosec  : 0
+  Issues : 64
+

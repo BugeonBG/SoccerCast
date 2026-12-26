@@ -123,8 +123,16 @@ type View struct {
 	Dark       string `json:"dark"`                 // 방송 화면의 진한 칸
 	Grass      string `json:"grass"`                // 전체 라인업의 잔디
 	ScorerPop  bool   `json:"scorerPop,omitempty"`  // 골 알림이 사라진 뒤에 알게 된 득점자를 따로 한 번 더 알린다
+	BugLogo    bool   `json:"bugLogo,omitempty"`    // 점수판 양쪽 끝에 팀 로고를 넣는다
+	NoCrest    bool   `json:"noCrest,omitempty"`    // 골 알림에 팀 로고를 넣지 않는다
 	ClockSide  bool   `json:"clockSide,omitempty"`  // 시계를 점수판 아래가 아니라 왼쪽에 둔다
 	NoKitColor bool   `json:"noKitColor,omitempty"` // 팀 색을 유니폼에 맞추지 않는다
+
+	// 퍼센트. 0은 처음 크기(100)
+	LineSize int `json:"lineSize,omitempty"` // 옆 라인업 전체
+	KitSize  int `json:"kitSize,omitempty"`  // 유니폼
+	NameSize int `json:"nameSize,omitempty"` // 선수 이름
+	Lit      int `json:"lit,omitempty"`      // 경기장 밝기
 
 	Spot map[string]Spot `json:"spot,omitempty"` // 화면마다 직접 옮긴 점수판과 시계 자리
 }

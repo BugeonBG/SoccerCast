@@ -6,7 +6,7 @@
 @font-face{font-family:Han;src:url(fonts/blackhan-lat.woff2) format("woff2");unicode-range:U+0020-024F}
 @font-face{font-family:Num;src:url(fonts/barlow-600.woff2) format("woff2");font-weight:600}
 @font-face{font-family:Num;src:url(fonts/barlow-700.woff2) format("woff2");font-weight:700}
-:root{--ink:#1A2036;--plate:#fff;--plt:#1A2036;--dk:#1A2036;--dkt:#fff;--g1:#2F7F53;--g2:#2A744B;--h:#1D3FBB;--ht:#fff;--a:#C4262E;--at:#fff;--pl:#fff;--pt:#1A2036}
+:root{--ink:#1A2036;--plate:#fff;--plt:#1A2036;--dk:#1A2036;--dkt:#fff;--g1:#46A35F;--g2:#3F9757;--h:#1D3FBB;--ht:#fff;--a:#C4262E;--at:#fff;--pl:#fff;--pt:#1A2036}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:Pret,sans-serif;color:var(--ink);word-break:keep-all}
@@ -16,7 +16,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .nw{white-space:nowrap}
 
 /* 점수판 */
-#bug .bar{position:absolute;left:48px;top:44px;height:76px;display:flex;align-items:stretch;filter:drop-shadow(0 3px 5px rgba(10,14,30,.35))}
+#bug .bar{position:absolute;left:48px;top:44px;height:76px;display:flex;align-items:stretch;box-shadow:0 3px 9px rgba(10,14,30,.35)}
 #bug .clk{background:var(--pl);color:var(--pt);min-width:138px;padding:0 20px;display:flex;align-items:center;justify-content:center;font-size:46px}
 #bug .clk.word{font-family:Pret;font-weight:800;font-size:32px}
 #bug .tm{display:flex;align-items:center;padding:0 26px;font-weight:800;font-size:38px;white-space:nowrap}
@@ -24,7 +24,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #bug .sc{background:var(--dk);color:var(--dkt);display:flex;align-items:center;justify-content:center;font-size:56px;padding:0 20px;gap:16px}
 #bug .sc i{width:3px;height:34px;background:currentColor;opacity:.45;transform:skewX(-14deg)}
 #bug .sub{position:absolute;left:48px;top:120px;display:flex}
-#bug .flo{position:absolute;display:none;white-space:nowrap;filter:drop-shadow(0 3px 5px rgba(10,14,30,.35))}#bug .flo.on{display:flex}
+#bug .bl{width:76px;background:#fff;display:none;align-items:center;justify-content:center}#bug .bl.on{display:flex}#bug .bl img{width:62px;height:62px;object-fit:contain}
+#bug .flo{position:absolute;display:none;white-space:nowrap;box-shadow:0 3px 9px rgba(10,14,30,.35)}#bug .flo.on{display:flex}
 #bug .sub .clk,#bug .flo .clk{height:46px;font-size:36px;min-width:0;padding:0 10px;box-sizing:border-box}#bug .flo .clk{padding:0 14px}#bug .sub .clk.word,#bug .flo .clk.word{font-size:25px}
 #bug .add{background:var(--dk);color:var(--dkt);font-size:32px;height:46px;min-width:138px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
 #bug .pen{background:var(--plate);color:var(--plt);height:46px;display:flex;align-items:center;padding:0 20px;font-weight:700;font-size:26px;gap:12px}
@@ -81,16 +82,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #lineup .bn p{display:flex;flex-wrap:wrap;gap:2px 20px;max-height:76px;overflow:hidden}
 #lineup .bn p span{white-space:nowrap} #lineup .bn .num{font-size:1.08em;margin-right:6px}
 #lineup .bn.many{font-size:20px}#lineup .bn.many p{gap:0 16px;max-height:108px;line-height:1.55}
-.pl{position:absolute;width:0;height:0}
+.pl{position:absolute;width:0;height:0;scale:var(--kz,1)}
 .pl .m{position:absolute;left:0;top:0;transform:translate(-50%,-62%);width:72px;height:72px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:42px}
 .pl.h .m{background:var(--h);color:var(--ht)} .pl.a .m{background:var(--a);color:var(--at)}
-.pl .n{position:absolute;top:32px;left:0;transform:translateX(-50%);background:var(--plate);color:var(--plt);font-weight:700;font-size:26px;padding:2px 12px 3px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.pl .n{position:absolute;top:32px;left:0;transform:translateX(-50%);background:var(--plate);color:var(--plt);font-weight:700;font-size:calc(26px*var(--nz,1)/var(--kz,1));padding:2px 12px 3px;white-space:nowrap;max-width:calc(220px*var(--nz,1)/var(--kz,1));overflow:hidden;text-overflow:ellipsis}
 .pl .bd{position:absolute;left:28px;top:-56px;display:flex;gap:4px;align-items:center}
 .pl .bd .cardi{width:20px;height:28px}
 .pl .bd .g{background:#fff;border-radius:16px;font-weight:800;font-size:20px;padding:2px 9px;white-space:nowrap}
 .pl.off .m,.pl.off .n{opacity:.45}
 .big-l .pl .m{width:100px;height:100px;font-size:58px;border-width:5px}
-.big-l .pl .n{font-size:38px;top:44px;max-width:330px;padding:3px 18px 5px}
+.big-l .pl .n{font-size:calc(38px*var(--nz,1)/var(--kz,1));top:44px;max-width:calc(330px*var(--nz,1)/var(--kz,1));padding:3px 18px 5px}
 .big-l .pl .bd{left:42px;top:-76px}.big-l .pl .bd .cardi{width:28px;height:38px}.big-l .pl .bd .g{font-size:26px}
 #lineup .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #lineup .none span{background:var(--plate);color:var(--plt);font-size:40px;font-weight:700;padding:18px 36px}
@@ -122,11 +123,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .sp.k .kh .t{font-family:Han;font-size:46px;line-height:1.1;white-space:nowrap;margin-right:auto;margin-bottom:8px}.sp.k .kh .f{font-family:Num;font-weight:700;font-size:34px;white-space:nowrap;margin-bottom:8px}
 .sp.k.one{height:1000px;box-shadow:0 10px 26px rgba(8,12,26,.35)}.oh{position:absolute;left:0;right:0;height:66px;display:flex;align-items:center;gap:14px;padding:0 20px;overflow:hidden}.oh .t{font-family:Han;font-size:40px;line-height:1.1;white-space:nowrap;margin-right:auto}.oh .f{font-family:Num;font-weight:700;font-size:32px;white-space:nowrap}.oh .oe{flex:none;width:52px;height:52px;border-radius:8px;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center}.oh img{width:42px;height:42px;object-fit:contain}
 .sp.k.one .jr .in{font-size:calc(var(--j)*.27);padding:0 4px}.sp.k.one .opt{position:absolute;left:0}.sp.k.one.one .p .nm{margin-top:1px;line-height:1.15;font-weight:800;background:none;color:#fff;padding:0;box-shadow:none;-webkit-text-stroke:0;text-shadow:0 2px 3px rgba(0,0,0,.8),0 0 4px rgba(0,0,0,.65)}
-.sp.k .fld{position:absolute;left:0;top:118px}
+.sp.k .fld{position:absolute;left:0;top:118px}.sp.k .fld,.sp.k .opt,.sp.k .flt{filter:var(--lit,none)}.sp.k .p .nm{position:relative;z-index:1}
 .sp.k .p{color:#fff}.sp.k .p.off .shirt,.sp.k .p.off .nm,.sp.k .p.off .num{opacity:.4}.sp.k .p.off .no,.sp.k .p.off .nm{color:#fff}
+.jr.gl .shirt{filter:drop-shadow(0 0 1.500px #fff) drop-shadow(0 0 1.500px #fff) drop-shadow(0 4px 4px rgba(0,0,0,.4))}
 .shirt{display:block;width:100%;height:100%;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}
 .jr{position:relative;width:var(--j);height:calc(var(--j)*.92);margin:0 auto}
-.jr .num{position:absolute;left:0;right:0;top:51%;transform:translateY(-50%);text-align:center;font-size:calc(var(--j)*.46);line-height:1;letter-spacing:-.5px;color:var(--jt)}
+.jr .num{position:absolute;left:0;right:0;top:calc(51% - var(--up,0px));transform:translateY(-50%);text-align:center;font-size:calc(var(--j)*.46);line-height:1;letter-spacing:-.5px;color:var(--jt)}
 .jr .num.eg{-webkit-text-stroke:calc(var(--j)*.085) var(--je);paint-order:stroke fill}
 .jr .bl{position:absolute;right:calc(var(--j)*-.03);bottom:calc(var(--j)*-.05);display:flex;flex-direction:column-reverse;align-items:center}
 .ball{display:block;width:calc(var(--j)*.37);height:calc(var(--j)*.37);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}.jr .ball+.ball{margin-bottom:calc(var(--j)*(.32*var(--f,1) - .37))}.balls .ball+.ball{margin-left:calc(32px*(var(--f,1) - 1))}.sp .p .bd .ball+.ball{margin-top:calc(32px*(var(--f,1) - 1))}.pl .jr .bl{bottom:calc(var(--j)*.04)}
@@ -236,7 +238,7 @@ body.al #ask{visibility:hidden}
 #side.sub0 .sp.h .p,#side.sub1 .sp.a .p,#lineup.sub0 .pl.h,#lineup.sub1 .pl.a{opacity:.4}#side.sub0 .one .t0,#side.sub1 .one .t1{opacity:.4}#side .p,#lineup .pl{transition:opacity .25s}
 #cast{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
 #cast .rb{position:absolute;top:-10px;height:1100px;left:0}
-#cast .gw{position:absolute;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:Han;background:var(--c);color:var(--ct)}
+#cast .gw{position:absolute;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:Han;background:var(--c);color:var(--ct)}#cast .gw b{align-self:stretch;aspect-ratio:1;flex:none;background:#fff;display:flex;align-items:center;justify-content:center}#cast .gw b img{width:80%;height:80%;object-fit:contain}#cast .gw:has(b){justify-content:flex-start}#cast .gw b+span{flex:1;min-width:0;text-align:center}
 #cast .l3{position:absolute;width:1220px;height:220px;transform-origin:0 100%;filter:drop-shadow(0 5px 10px rgba(8,12,26,.35))}
 #cast .p{position:absolute;overflow:hidden;clip-path:polygon(0 0,0 0,0 0,0 0)}
 #cast .p0,#cast .p4{top:0;height:186px;background:var(--dk2,#14192B);color:var(--dkt)}#cast .p0{left:0;width:200px}#cast .p4{left:1004px;width:216px}
@@ -278,7 +280,7 @@ body.gr{background:#00FF00}
  <div class="layer" id="side"></div>
  <div class="layer" id="pred"></div>
  <div class="layer" id="bug">
-  <div class="bar"><div class="clk num"></div><div class="tm h"></div><div class="sc num"><span></span><i></i><span></span></div><div class="tm a"></div></div>
+  <div class="bar"><div class="clk num"></div><div class="bl"></div><div class="tm h"></div><div class="sc num"><span></span><i></i><span></span></div><div class="tm a"></div><div class="bl"></div></div>
   <div class="sub"><div class="add num"></div><div class="pen"></div></div>
   <div class="flo"></div>
  </div>
@@ -338,6 +340,7 @@ const spot=()=>EDIT&&draft||S.view.spot?.[S.view.scene]||{};
 function bugPlace(){
  const v=S.view,p=spot(),free=!!p.clk,mid=isMid(),bar=$('#bug .bar'),sb=$('#bug .sub'),fl=$('#bug .flo'),k=$('#bug .clk'),ad=$('#bug .add'),pen=$('#bug .pen'),sc=$('#bug .sc');
  pen.style.display=S.hasPen?'':'none';pen.innerHTML=`${S.status==='P'&&!v.clockSide&&!free?'':'승부차기 '}<span class="num">${S.pen[0]} : ${S.pen[1]}</span>`;
+ bar.querySelectorAll('.bl').forEach((d,i)=>{const u=v.bugLogo?logo(S.teams[i],2):'';d.classList.toggle('on',!!u);if(d._u!==u){d._u=u;d.innerHTML=u?`<img src="${esc(u)}" alt="">`:''}});
  for(const e of[bar,sb,fl])e.style.zoom=1;
  {const to=free?fl:v.clockSide?bar:sb;if(k.parentNode!==to)to.prepend(k);if(ad.parentNode!==(free?fl:sb))free?fl.append(ad):sb.insertBefore(ad,pen);fl.classList.toggle('on',free)}
  k.style.minWidth=v.clockSide||free?'':sc.offsetWidth+'px';sb.style.paddingLeft=v.clockSide&&!free?'':sc.offsetLeft+'px'; // 시계는 점수 숫자 바로 아래 가운데에 둔다
@@ -359,12 +362,12 @@ function render(){
  const v=S.view,r=document.documentElement.style,[H,A]=S.teams;
  r.setProperty('--h',H.color);r.setProperty('--ht',txt(H.color));r.setProperty('--a',A.color);r.setProperty('--at',txt(A.color));
  const lt=txt(H.color)===ink||txt(A.color)===ink;r.setProperty('--pl',v.plate||(lt?ink:'#fff'));r.setProperty('--pt',v.plate?txt(v.plate):lt?'#fff':ink);
- const own=(k,x)=>x?r.setProperty(k,x):r.removeProperty(k);own('--plate',v.plate);own('--plt',v.plate&&txt(v.plate));own('--dk',v.dark);own('--dk2',v.dark);own('--dkt',v.dark&&txt(v.dark));own('--g1',v.grass);own('--g2',v.grass&&`color-mix(in srgb,${v.grass} 91%,#000)`);
+ const own=(k,x)=>x?r.setProperty(k,x):r.removeProperty(k);own('--plate',v.plate);own('--plt',v.plate&&txt(v.plate));own('--dk',v.dark);own('--dk2',v.dark);own('--dkt',v.dark&&txt(v.dark));{const g=v.grass||v.lit?lit(v.grass||'#46A35F'):'';own('--g1',g);own('--g2',g&&`color-mix(in srgb,${g} 91%,#000)`)}
  for(const s of['bug','board','lineup','side','pred'])$('#'+s).classList.toggle('on',v.scene===s||s==='bug'&&(v.scene==='side'&&!v.hideBug||v.scene==='pred'));
  // 점수판
  $('#bug .tm.h').textContent=H.short;$('#bug .tm.a').textContent=A.short;
  const sc=document.querySelectorAll('#bug .sc span');const bs=bugHold||S.score;sc[0].textContent=bs[0];sc[1].textContent=bs[1];
- bugPlace();
+ bugPlace();S.teams.forEach(t=>logo(t,1)); // 골이 들어가기 전에 로고를 받아 둔다
  // 보드
  $('#lg').textContent=S.league||'축구 입중계';
  [['h',H,0],['a',A,1]].forEach(([c,t,i])=>{
@@ -406,7 +409,7 @@ const balls=n=>`<svg class="ball"${n>3?` style="--f:${(2.6/(n-1)).toFixed(3)}"`:
 const mixc=(a,b,k)=>{const f=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=f(a),B=f(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const dist=(a,b)=>[1,3,5].reduce((s,i)=>s+Math.abs(parseInt(a.slice(i,i+2),16)-parseInt(b.slice(i,i+2),16)),0);
 // 골키퍼는 두 팀 색과 가장 다른 색을 입힌다
-const keeper=i=>{if(S.teams[i].kit?.gk)return S.teams[i].kit.gk;const c=S.teams.map(t=>t.color);return['#4E9F3D','#E8A317','#2AA5B8','#8E5BB5'].map((k,n)=>[k,Math.min(dist(k,c[0]),dist(k,c[1])*1)-n*12]).sort((a,b)=>b[1]-a[1])[i?1:0][0]};
+const keeper=i=>{if(S.teams[i].kit?.gk)return S.teams[i].kit.gk;const c=S.teams.map(t=>t.color);return['#E85D9A','#E8A317','#2AA5B8','#8E5BB5'].map((k,n)=>[k,Math.min(dist(k,c[0]),dist(k,c[1])*1)-n*12]).sort((a,b)=>b[1]-a[1])[i?1:0][0]};
 const BODY='M33 6Q50 17 67 6L76 11Q73 45 76 84Q50 91 24 84Q27 45 24 11Z',SLV='M69 9L91 24Q97 29 95 37L90 49Q82 52 74 45L72 40Z',OUT='M33 6Q50 17 67 6L76 11L91 24Q97 29 95 37L90 49Q82 52 74.500 46Q74 66 76 84Q50 91 24 84Q26 66 25.500 46Q18 52 10 49L5 37Q3 29 9 24L24 11Z';
 // 옷 모양은 종류마다 조금씩 다르다. b 몸통, sl 소매, cf 소매 끝, co 깃
 function shirt(c,kind='shirt'){const lt=txt(c)===ink,K='#1A2036',flat=kind==='white'||kind==='sticker';let b=c,sl=lt?mixc(c,K,.1):'#F4F4F6',cf=lt?K:mixc(c,'#000000',.12),co=lt?K:'#F4F4F6',deco='',back='';
@@ -424,12 +427,21 @@ const glow=c=>{let k=0;while(lumi(mixc(c,'#FFFFFF',k))<.46&&k<.7)k+=.05;return m
 // 분필로 그린 원. 선수마다 조금씩 다르게 어긋난다
 function chalkO(c,n,gk){const a=(n*37)%360,o=(n%5)-2;return`<svg class="tk" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-linecap="round" transform="rotate(${a} 50 50)"><path d="M50 ${9+o}C76 8 92 27 91 50S74 92 50 91 8 74 9 49 25 ${10-o} 56 7" stroke-width="5"/><path d="M47 13C72 11 88 29 88 52S70 89 47 88" stroke-width="2.200" opacity=".6"/>${gk?'<circle cx="50" cy="50" r="33" stroke-width="2.600" stroke-dasharray="9 7"/>':''}</g></svg>`}
 const STY=()=>S.view.style||'shirt';
+// 직접 고른 크기(1이 처음 크기)
+const kz=()=>(S.view.kitSize||100)/100,nz=()=>(S.view.nameSize||100)/100;
+// 유니폼과 이름이 한 줄 높이보다 커지면 이름을 유니폼 아래쪽에 겹쳐 올린다
+const liftBy=(rh,j,s,m=3)=>{const o=j*.92+m+s*1.18-rh;return o>0?Math.max(-j*.34,m-o):m};
+const lift=(rh,j,s,m=3)=>{const y=liftBy(rh,j,s,m);return y<m?` style="margin-top:${y.toFixed(1)}px"`:''},numUp=(rh,j,s,m=3)=>`--up:${Math.max(0,-liftBy(rh,j,s,m)*.5).toFixed(1)}px;`; // 이름이 덮는 만큼 등번호도 위로 올린다
+const lit=c=>{const k=(S.view.lit||100)/100;return k===1?c:'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('')};
+// 잔디색. 유니폼이 잔디와 비슷한 초록이면 묻히지 않게 진하게 한다
+const turf=(...i)=>{const g=S.view.grass||'#46A35F';return i.some(n=>dist(S.teams[n].kit?.body||S.teams[n].color,g)<120)?mixc(g,'#0B2A18',.5):g};
 function jr(i,p,k,as){const st=as||STY(),gk=p.row===1,c=gk?keeper(i):S.teams[i].color,kt=SHIRTS.includes(st)&&S.teams[i].kit?gk?KIT.plain(c):S.teams[i].kit:null,eg=kt?KIT.edge(kt):'',art=kt?KIT.svg(kt,st):SHIRTS.includes(st)?shirt(c,st):st==='chalk'?chalkO(mixc(S.teams[i].color,'#FFFFFF',lumi(S.teams[i].color)<.25?.62:.45),(p.num||1)+i*3,gk):'<div class="tk"></div>';
- return`<div class="jr s-${st}" style="${eg?`--je:${eg};`:''}--jt:${kt?kt.num:st==='vivid'?(lumi(c)>.6?c:onWhite(c)):txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num${eg?' eg':''}">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div>`}
+ return`<div class="jr s-${st}${SHIRTS.includes(st)?near(gk?c:kt?.body||c):''}" style="${eg?`--je:${eg};`:''}--jt:${kt?kt.num:st==='vivid'?(lumi(c)>.6?c:onWhite(c)):txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num${eg?' eg':''}">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div>`}
+const near=c=>dist(c,S.view.grass||'#46A35F')<150&&['shirt','night'].includes(STY())?' gl':'';
 let jersey=true;
 function lineup(){
  jersey=STY()!=='band'&&STY()!=='list';
- const el=$('#lineup'),which=S.view.lineup,one=which!=='both',sides=which==='home'?[0]:which==='away'?[1]:[0,1];
+ const el=$('#lineup');el.style.setProperty('--kz',kz());el.style.setProperty('--nz',nz());const which=S.view.lineup,one=which!=='both',sides=which==='home'?[0]:which==='away'?[1]:[0,1];
  const W=1920,HH=824;let h='';
  const L='stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none"';
  h+=`<div class="pitch s-${STY()}"><svg viewBox="0 0 ${W} ${HH}"><g ${L}><rect x="26" y="22" width="${W-52}" height="${HH-44}"/><path d="M${W/2} 22V${HH-22}"/><circle cx="${W/2}" cy="${HH/2}" r="112"/><rect x="26" y="${HH/2-215}" width="230" height="430"/><rect x="${W-256}" y="${HH/2-215}" width="230" height="430"/><rect x="26" y="${HH/2-100}" width="86" height="200"/><rect x="${W-112}" y="${HH/2-100}" width="86" height="200"/></g></svg>`;
@@ -458,8 +470,8 @@ function lineup(){
 
 // 옆 라인업. 두 팀 모두 위쪽이 공격 방향이고, 번갈아 보여주거나 양쪽에 하나씩 둔다
 const LG={};
-function logo(t){ // 받아 온 로고만 자리를 준다. 못 받으면 1분 뒤 다시 해 본다
- const u=t.logo;if(!u||S.view.hideLogo)return'';
+function logo(t,at){ // 받아 온 로고만 자리를 준다. 못 받으면 1분 뒤 다시 해 본다. 라인업, 골 알림(1), 점수판(2)의 로고는 따로 켜고 끈다
+ const u=t.logo;if(!u||(at===1?S.view.noCrest:!at&&S.view.hideLogo))return'';
  if(LG[u]===undefined){LG[u]=0;const i=new Image();i.onload=()=>{LG[u]=1;render()};i.onerror=()=>setTimeout(()=>{delete LG[u];render()},60000);i.src=u}
  return LG[u]?u:''}
 const SL=.139,PH=1000,HD=128;let force=null;
@@ -470,46 +482,46 @@ function sideShirt(i,W){
  // 검은 유니폼은 묻히지 않게 경기장을 밝힌다
  const blk=[1,3,5].reduce((a,i)=>a+parseInt(t.color.slice(i,i+2),16),0)<170,base=blk?mixc(t.color,'#8E95A6',.5):mixc(t.color,'#0D0D12',.8),deep=blk?mixc(t.color,'#8E95A6',.36):mixc(t.color,'#08080B',.9),ln=mixc(t.color,'#FFFFFF',.72),st=STY(),lit=lumi(t.color)>.6,a=at(0,1),b=at(1,1),cx=W/2,cy=at(.5,.41)[1];
  // 모양별 바닥색, 줄무늬, 선, 앞쪽 턱
- const[B,D,L,E,op]=st==='night'?['#143F30','#0E3024','#FFFFFF',mixc(t.color,'#000000',.15),.45]:st==='vivid'?[mixc(t.color,lit?'#10131F':'#000000',lit?.12:.04),mixc(t.color,lit?'#10131F':'#000000',lit?.24:.2),lit?'#1A2036':'#FFFFFF',mixc(t.color,'#000000',.5),.6]:st==='white'?['#F9FAFD','#E6EAF2',onWhite(t.color),onWhite(t.color),.9]:[base,deep,ln,mixc(t.color,'#000000',.55),.45];
+ const[B,D,L,E,op]=st==='shirt'?[turf(i),mixc(turf(i),'#0B2A18',.1),'#FFFFFF',mixc(t.color,'#000000',.12),.7]:st==='night'?['#2A7D57','#236A49','#FFFFFF',mixc(t.color,'#000000',.15),.5]:st==='vivid'?[mixc(t.color,lit?'#10131F':'#000000',lit?.12:.04),mixc(t.color,lit?'#10131F':'#000000',lit?.24:.2),lit?'#1A2036':'#FFFFFF',mixc(t.color,'#000000',.5),.6]:st==='white'?['#F9FAFD','#E6EAF2',onWhite(t.color),onWhite(t.color),.9]:[base,deep,ln,mixc(t.color,'#000000',.55),.45];
  let h=khead(t);
  if(st==='locker'){ // 옷걸이 봉이 줄마다 있는 라커룸
   const dk=lumi(t.color)<.2,w0=dk?'#6A7185':mixc(t.color,'#232733',.84),w1=dk?'#4F5568':mixc(t.color,'#14161E',.86),rh=(H*.985)/n;
   h+=`<svg class="fld" style="top:108px" width="${W}" height="${H+22}" viewBox="0 0 ${W} ${H+22}"><rect width="${W}" height="${H+22}" fill="${w0}"/>${[0,1,2,3,4,5].map(k=>`<rect x="${k*W/6}" width="${W/12}" height="${H+22}" fill="${w1}" opacity=".5"/><path d="M${k*W/6} 0V${H+22}" stroke="#000" stroke-opacity=".35" stroke-width="2"/>`).join('')}${Array.from({length:n},(_,k)=>{const y=k*rh+20;return`<rect y="${y+6}" width="${W}" height="16" fill="#000" opacity=".2"/><rect y="${y}" width="${W}" height="8" fill="#B9C0CE"/><rect y="${y+1}" width="${W}" height="2.500" fill="#fff" opacity=".75"/>`}).join('')}<rect y="${H+12}" width="${W}" height="10" fill="${t.color}"/></svg>`}
- else if(st!=='sticker')h+=`<svg class="fld" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}V${b[1]+14}H${a[0]}Z" fill="${E}"/><path id="gr${i}" d="M${pt([[0,0],[1,0],[1,1],[0,1]])}Z" fill="${B}" fill-opacity="${st==='shirt'?.95:1}"/>${[0,1,2,3,4].map(k=>`<path d="M${pt([[0,k*.2],[1,k*.2],[1,k*.2+.1],[0,k*.2+.1]])}Z" fill="${D}" fill-opacity="${st==='shirt'?.45:.8}"/>`).join('')}
+ else if(st!=='sticker')h+=`<svg class="fld" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}V${b[1]+14}H${a[0]}Z" fill="${E}"/><path id="gr${i}" d="M${pt([[0,0],[1,0],[1,1],[0,1]])}Z" fill="${B}" fill-opacity="1"/>${[0,1,2,3,4].map(k=>`<path d="M${pt([[0,k*.2],[1,k*.2],[1,k*.2+.1],[0,k*.2+.1]])}Z" fill="${D}" fill-opacity="${st==='shirt'?1:.8}"/>`).join('')}
  ${st==='night'?`<defs><radialGradient id="fl${i}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#DDF0FF" stop-opacity=".42"/><stop offset="1" stop-color="#DDF0FF" stop-opacity="0"/></radialGradient><clipPath id="fc${i}"><use href="#gr${i}"/></clipPath></defs><g clip-path="url(#fc${i})"><ellipse cx="${W*.12}" cy="0" rx="${W*.55}" ry="${H*.42}" fill="url(#fl${i})"/><ellipse cx="${W*.88}" cy="0" rx="${W*.55}" ry="${H*.42}" fill="url(#fl${i})"/></g>`:''}
- <g fill="none" stroke="${L}" stroke-opacity="${st==='shirt'?.62:op}" stroke-width="2.500"><path d="M${pt([[0,0],[1,0],[1,1],[0,1]])}Z" stroke-opacity=".9" stroke-width="3.500"/><path d="M${pt([[0,.41],[1,.41]])}"/><ellipse cx="${cx}" cy="${cy}" rx="${W*.16}" ry="${H*.105}"/><path d="M${pt([[.18,0],[.18,.13],[.82,.13],[.82,0]])}M${pt([[.35,0],[.35,.05],[.65,.05],[.65,0]])}M${pt([[.18,1],[.18,.79],[.82,.79],[.82,1]])}M${pt([[.34,1],[.34,.905],[.66,.905],[.66,1]])}"/></g></svg>`;
- const J=Math.min(W>500?112:98,H/n*(st==='locker'?.58:st==='sticker'?.64:.68)),lk=st==='locker'?H/n*.07:0,vs=st==='vivid'?`--vn:${lit?'#1A2036':'#fff'};--vs:${lit?'none':'0 2px 3px rgba(0,0,0,.6)'};`:'';
+ <g fill="none" stroke="${L}" stroke-opacity="${op}" stroke-width="2.500"><path d="M${pt([[0,0],[1,0],[1,1],[0,1]])}Z" stroke-opacity=".9" stroke-width="3.500"/><path d="M${pt([[0,.41],[1,.41]])}"/><ellipse cx="${cx}" cy="${cy}" rx="${W*.16}" ry="${H*.105}"/><path d="M${pt([[.18,0],[.18,.13],[.82,.13],[.82,0]])}M${pt([[.35,0],[.35,.05],[.65,.05],[.65,0]])}M${pt([[.18,1],[.18,.79],[.82,.79],[.82,1]])}M${pt([[.34,1],[.34,.905],[.66,.905],[.66,1]])}"/></g></svg>`;
+ const J=Math.min(W>500?112:98,H/n*(st==='locker'?.58:st==='sticker'?.64:.68))*kz(),big=kz()>1?1.04:.92,ns=28*nz(),lk=st==='locker'?H/n*.07:0,vs=st==='vivid'?`--vn:${lit?'#1A2036':'#fff'};--vs:${lit?'none':'0 2px 3px rgba(0,0,0,.6)'};`:'';
  for(const p of cur.xi){const c=cnt[p.row],q=(n-p.row+.5)/n,sp={1:1,2:.62,3:.96}[c]||1.02;let f=(p.col-.5)/c;if(v.flip)f=1-f;
-  const[x,y]=at(.5+(f-.5)*sp,q*.985+.004),slot=w(q)*sp/c,k=cur.mark[p.id]||{},j=Math.min(J,slot*.92);
-  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${Math.min(slot-6,170,2*Math.min(.5+(f-.5)*sp,.5-(f-.5)*sp)*w(q)+10)}" style="${vs}left:${x}px;top:${118+y+lk}px;--j:${j}px;--s:28px">${jr(i,p,k)}<div class="nm">${esc(p.name)}</div></div>`}
+  const[x,y]=at(.5+(f-.5)*sp,q*.985+.004),slot=w(q)*sp/c,k=cur.mark[p.id]||{},j=Math.min(J,slot*big);
+  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${Math.min(slot-6,170*Math.max(1,nz()),2*Math.min(.5+(f-.5)*sp,.5-(f-.5)*sp)*w(q)+10)}" style="${vs}left:${x}px;top:${118+y+lk}px;${numUp(H/n,j,ns)}--j:${j}px;--s:${ns}px">${jr(i,p,k)}<div class="nm"${lift(H/n,j,ns)}>${esc(p.name)}</div></div>`}
  if(!cur.xi.length)h+=`<div class="no0" style="left:${W/2}px;top:${118+H*.41}px;color:#fff">라인업 발표 전</div>`;
  return h}
 const khead=(t,extra='')=>{const lg=logo(t);return`<div class="kh" style="--tc:${t.color};${extra}">${lg?`<img src="${esc(lg)}" alt="">`:''}<div class="t">${esc(t.name)}</div>${t.formation?`<div class="f">${esc(t.formation)}</div>`:''}</div>`};
 const NOXI=(W,y)=>`<div class="no0" style="left:${W/2}px;top:${y}px;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.7)">라인업 발표 전</div>`;
 // 명단: 골키퍼부터 한 줄에 한 명씩. 수비, 미드필드, 공격 사이를 띄운다
 function sideList(i,W){const t=S.teams[i],cur=current(i),H=682,L=[...cur.xi].sort((a,b)=>a.row-b.row||(S.view.flip?b.col-a.col:a.col-b.col)),g=new Set(L.map(p=>p.row)).size-1,u=(H-28-g*10)/Math.max(11,L.length),blk=lumi(t.color)<.2;
- let h=khead(t)+`<div style="position:absolute;left:0;right:0;top:108px;height:${H}px;background:${blk?'#30343F':mixc(t.color,'#0D0D12',.78)};opacity:.96"></div>`,y=108+14,last=0;
+ let h=khead(t)+`<div class="flt" style="position:absolute;left:0;right:0;top:108px;height:${H}px;background:${blk?'#30343F':mixc(t.color,'#0D0D12',.78)};opacity:.96"></div>`,y=108+14,last=0;
  for(const p of L){if(last&&p.row!==last)y+=10;last=p.row;const k=cur.mark[p.id]||{},c=p.row===1?keeper(i):t.color;
-  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-l" data-w="${W-40-74-30-(k.g?(k.g>3?122:k.g*35)+16:0)-(k.y||k.r?37:0)-(k.in?56:0)}" style="left:${W/2}px;top:${y+u/2}px;--rh:${u-6}px;--s:30px;--jc:${c};--jt:${txt(c)}"><div class="rw"><div class="num">${p.num||''}</div><div class="nm">${esc(p.name)}</div>${k.in?'<span class="in">IN</span>':''}${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?`<div class="balls">${balls(k.g)}</div>`:''}</div></div>`;y+=u}
+  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-l" data-w="${W-40-74-30-(k.g?(k.g>3?122:k.g*35)+16:0)-(k.y||k.r?37:0)-(k.in?56:0)}" style="left:${W/2}px;top:${y+u/2}px;--rh:${u-6}px;--s:${Math.min(30*nz(),(u-6)*.84)}px;--jc:${c};--jt:${txt(c)}"><div class="rw"><div class="num">${p.num||''}</div><div class="nm">${esc(p.name)}</div>${k.in?'<span class="in">IN</span>':''}${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?`<div class="balls">${balls(k.g)}</div>`:''}</div></div>`;y+=u}
  return h+(L.length?'':NOXI(W,108+H*.45))}
 // 선수 카드, 전술판, 네온, 투명: 위에서 내려다본 경기장 위의 포메이션
 function sideFlat(i,W,st){const v=S.view,t=S.teams[i],cur=current(i),H=766,Y0=st==='chalk'?112:st==='card'?108:114,n=Math.max(0,...cur.xi.map(p=>p.row))||5,cnt={},gl=glow(t.color),ck=mixc(t.color,'#FFFFFF',lumi(t.color)<.25?.62:.45),m=st==='clear'?0:st==='chalk'?20:14;
  cur.xi.forEach(p=>cnt[p.row]=Math.max(cnt[p.row]||0,p.col));
  let h='';const x0=m,x1=W-m,y0=m*.7,y1=H-m,X=u=>(x0+(x1-x0)*u).toFixed(1),Y=q=>(y0+(y1-y0)*q).toFixed(1),lines=`<path d="M${X(0)} ${Y(0)}H${X(1)}V${Y(1)}H${X(0)}Z M${X(0)} ${Y(.42)}H${X(1)}"/><circle cx="${X(.5)}" cy="${Y(.42)}" r="${W*.15}"/><path d="M${X(.2)} ${Y(0)}V${Y(.14)}H${X(.8)}V${Y(0)}M${X(.36)} ${Y(0)}V${Y(.055)}H${X(.64)}V${Y(0)}M${X(.2)} ${Y(1)}V${Y(.8)}H${X(.8)}V${Y(1)}M${X(.36)} ${Y(1)}V${Y(.92)}H${X(.64)}V${Y(1)}"/>`;
  const svg=(q,y=Y0,hh=H)=>`<svg style="position:absolute;left:0;top:${y}px;overflow:visible" width="${W}" height="${hh}" viewBox="0 0 ${W} ${hh}">${q}</svg>`;
- if(st==='chalk')h+=`<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 35% 30%,#305548,#22403700 70%),#213C33;border:9px solid #8A6440;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 50px rgba(0,0,0,.35)"></div>`+khead(t,`--ck:${ck}`)+svg(`<filter id="cw${i}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="${4+i}"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><g fill="none" stroke="#EDEBDF" stroke-opacity=".5" stroke-width="3" filter="url(#cw${i})">${lines}</g>`);
- if(st==='neon')h+=khead(t,`--gl:${gl}`)+`<div style="position:absolute;left:0;right:0;top:108px;height:776px;background:rgba(7,8,15,.9)"></div>`+svg(`<g fill="none" stroke="${gl}" stroke-width="2.500" stroke-opacity=".55" style="filter:drop-shadow(0 0 5px ${gl})">${lines}</g>`);
- if(st==='card')h+=khead(t)+`<div style="position:absolute;left:0;right:0;top:108px;height:776px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 60px,rgba(0,0,0,.06) 60px 120px),${mixc(t.color,'#10131F',lumi(t.color)>.6?.3:.12)}"></div>`;
+ if(st==='chalk')h+=`<div class="flt" style="position:absolute;inset:0;background:radial-gradient(ellipse at 35% 30%,#305548,#22403700 70%),#213C33;border:9px solid #8A6440;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 50px rgba(0,0,0,.35)"></div>`+khead(t,`--ck:${ck}`)+svg(`<filter id="cw${i}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="${4+i}"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><g fill="none" stroke="#EDEBDF" stroke-opacity=".5" stroke-width="3" filter="url(#cw${i})">${lines}</g>`);
+ if(st==='neon')h+=khead(t,`--gl:${gl}`)+`<div class="flt" style="position:absolute;left:0;right:0;top:108px;height:776px;background:rgba(7,8,15,.9)"></div>`+svg(`<g fill="none" stroke="${gl}" stroke-width="2.500" stroke-opacity=".55" style="filter:drop-shadow(0 0 5px ${gl})">${lines}</g>`);
+ if(st==='card')h+=khead(t)+`<div class="flt" style="position:absolute;left:0;right:0;top:108px;height:776px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 60px,rgba(0,0,0,.06) 60px 120px),${mixc(t.color,'#10131F',lumi(t.color)>.6?.3:.12)}"></div>`;
  if(st==='clear')h+=khead(t);
  const rh=(H-14)/n;
  for(const p of cur.xi){const c=cnt[p.row],q=(n-p.row+.5)/n,sp={1:1,2:.62,3:.96}[c]||1;let f=(p.col-.5)/c;if(v.flip)f=1-f;
-  const IW=W-(st==='chalk'?28:12),x=W/2+(f-.5)*sp*IW,y=Y0+7+q*(H-14),slot=IW*sp/c,k=cur.mark[p.id]||{},gk=p.row===1,col=gk?keeper(i):t.color,j=Math.min(W>500?106:92,rh*.64,slot*.9),head=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}"`;
-  if(st==='card'){const cw=Math.min(slot-9,W>500?132:122),ch=Math.min(rh-14,cw*1.06);h+=`${head} data-w="${cw-10}" style="left:${x}px;top:${y}px;--cw:${cw}px;--ch:${ch}px;--s:26px;--nc:${onWhite(col)};--nt:${mixc(col,'#FFFFFF',.72)}"><div class="cdk"><div class="num">${p.num||''}</div><div class="nm"><span>${esc(p.name)}</span></div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div></div>`}
-  else h+=`${head} data-w="${Math.min(slot-(st==='clear'?4:6),180)}" style="left:${x}px;top:${y}px;--j:${j}px;--s:28px;--gl:${gl}">${jr(i,p,k)}<div class="nm">${esc(p.name)}</div></div>`}
+  const IW=W-(st==='chalk'?28:12),x=W/2+(f-.5)*sp*IW,y=Y0+7+q*(H-14),slot=IW*sp/c,k=cur.mark[p.id]||{},gk=p.row===1,col=gk?keeper(i):t.color,j=Math.min(Math.min(W>500?106:92,rh*.64)*kz(),slot*(kz()>1?1.02:.9)),ns=28*nz(),head=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}"`;
+  if(st==='card'){const cw=Math.min(slot-6,(W>500?132:122)*kz()),ch=Math.min(rh-10,cw*1.06);h+=`${head} data-w="${cw-10}" style="left:${x}px;top:${y}px;--cw:${cw}px;--ch:${ch}px;--s:${Math.min(26*nz(),ch*.29)}px;--nc:${onWhite(col)};--nt:${mixc(col,'#FFFFFF',.72)}"><div class="cdk"><div class="num">${p.num||''}</div><div class="nm"><span>${esc(p.name)}</span></div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div></div>`}
+  else h+=`${head} data-w="${Math.min(slot-(st==='clear'?4:6),180*Math.max(1,nz()))}" style="left:${x}px;top:${y}px;${numUp(rh,j,ns)}--j:${j}px;--s:${ns}px;--gl:${gl}">${jr(i,p,k)}<div class="nm"${lift(rh,j,ns)}>${esc(p.name)}</div></div>`}
  return h+(cur.xi.length?'':NOXI(W,Y0+H*.42))}
 const sideAny=(i,W)=>{const st=STY();return SHIRTS.includes(st)?sideShirt(i,W):st==='list'?sideList(i,W):sideFlat(i,W,st)};
 function sideHTML(i,W){
- const v=S.view,t=S.teams[i],lg=logo(t),big=S.teams.some(logo),HD=big?230:128,cur=current(i),off=Math.round(SL*PH),rows=Math.max(0,...cur.xi.map(p=>p.row)),n=rows||5,rh=(PH-HD)/n,cnt={};
+ const v=S.view,t=S.teams[i],lg=logo(t),big=S.teams.some(t=>logo(t)),HD=big?230:128,cur=current(i),off=Math.round(SL*PH),rows=Math.max(0,...cur.xi.map(p=>p.row)),n=rows||5,rh=(PH-HD)/n,cnt={};
  cur.xi.forEach(p=>cnt[p.row]=Math.max(cnt[p.row]||0,p.col));
  const X=y=>SL*(PH-y); // 높이 y에서 왼쪽 모서리의 위치
  let bg=`<div style="top:0;height:${HD}px;background:var(--pl)"></div>`;
@@ -517,30 +529,34 @@ function sideHTML(i,W){
  let h=`<div class="bg" style="clip-path:polygon(${off}px 0,100% 0,${W}px 100%,0 100%)">${bg}</div><div class="hd${big?' lg':''}" style="left:${X(HD/2)+30}px;width:${W-60}px;height:${HD}px">${big?`<div class="em">${lg?`<img src="${esc(lg)}" alt="">`:''}</div>`:''}<div class="t"><span>${esc(t.name)}</span></div>${t.formation?`<div class="f">${esc(t.formation)}</div>`:''}</div>`;
   for(const p of cur.xi){
   const y=HD+(n-p.row+.5)*rh,c=cnt[p.row];let f=(p.col-.5)/c;if(v.flip)f=1-f;
-  const sp=c===2?.8:c===3?.94:1,x=X(y)+W/2+(f-.5)*(W-8)*sp,slot=(W-8)*sp/c,num=Math.min(86,rh*.56,slot*.86),k=cur.mark[p.id]||{};
-  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${slot-6}" style="left:${x}px;top:${y}px;--n:${num}px;--s:30px"><div class="no num">${p.num||'&nbsp;'}<div class="bd">${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?balls(k.g):''}${k.in?'<span class="g">IN</span>':''}</div></div><div class="nm">${esc(p.name)}</div></div>`}
+  const sp=c===2?.8:c===3?.94:1,x=X(y)+W/2+(f-.5)*(W-8)*sp,slot=(W-8)*sp/c,num=Math.min(Math.min(86,rh*.56)*kz(),slot*.95),k=cur.mark[p.id]||{};
+  h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${slot-6}" style="left:${x}px;top:${y}px;--n:${num}px;--s:${30*nz()}px"><div class="no num">${p.num||'&nbsp;'}<div class="bd">${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?balls(k.g):''}${k.in?'<span class="g">IN</span>':''}</div></div><div class="nm">${esc(p.name)}</div></div>`}
  if(!cur.xi.length){const y=HD+(PH-HD)/2;h+=`<div class="no0" style="left:${X(y)+W/2}px;top:${y}px">라인업 발표 전</div>`}
  return h}
 // 세로 경기장 하나에 두 팀. 아래가 홈팀, 위가 원정팀
 function onePitch(W){
- const H=1000,B=66,P=H-B*2,s0=STY(),st=['band','list','card'].includes(s0)?'shirt':s0,dk=st==='night'||st==='neon',ch=st==='chalk',[a,b]=ch?['#26453B','#223E35']:dk?['#143F30','#0F3527']:['#2C6B47','#32784F'];let any=0;
+ const H=1000,B=66,P=H-B*2,s0=STY(),st=['band','list','card'].includes(s0)?'shirt':s0,dk=st==='night'||st==='neon',ch=st==='chalk',[a,b]=ch?['#26453B','#223E35']:st==='night'?['#2A7850','#318A5D']:dk?['#17503B','#1D6047']:[mixc(turf(0,1),'#0B2A18',.1),turf(0,1)];let any=0;
  const bar=(t,y)=>{const lg=logo(t);return`<div class="oh" style="top:${y}px;background:${t.color};color:${txt(t.color)}">${lg?`<span class="oe"><img src="${esc(lg)}" alt=""></span>`:''}<div class="t">${esc(t.name)}</div>${t.formation?`<div class="f">${esc(t.formation)}</div>`:''}</div>`};
  let h=bar(S.teams[1],0)+bar(S.teams[0],H-B)+`<svg class="opt" style="top:${B}px" width="${W}" height="${P}" viewBox="0 0 ${W} ${P}">${Array.from({length:10},(_,k)=>`<rect y="${k*P/10}" width="${W}" height="${P/10+1}" fill="${k%2?b:a}"/>`).join('')}<g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"><rect x="13" y="13" width="${W-26}" height="${P-26}"/><path d="M13 ${P/2}H${W-13}"/><circle cx="${W/2}" cy="${P/2}" r="${W*.14}"/><rect x="${W*.24}" y="13" width="${W*.52}" height="${P*.115}"/><rect x="${W*.24}" y="${P*.885-13}" width="${W*.52}" height="${P*.115}"/></g></svg>`;
- for(const i of[1,0]){const cur=current(i),n=Math.max(1,...cur.xi.map(p=>p.row)),cnt={};any+=cur.xi.length;cur.xi.forEach(p=>cnt[p.row]=Math.max(cnt[p.row]||0,p.col));const rh=(P/2-20)/n,J=Math.min(66,rh*.7);
-  for(const p of cur.xi){const c=cnt[p.row],k=cur.mark[p.id]||{},w=(W-34)/Math.max(c,1);let f=(p.col-.5)/c;if(!!i!==!!S.view.flip)f=1-f;const q=12+(p.row-.5)*rh;
-   h+=`<div class="p t${i}${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${Math.min(w-4,170)}" style="left:${(17+f*(W-34)).toFixed(1)}px;top:${(B+(i?q:P-q)).toFixed(1)}px;--j:${Math.min(J,w*.9).toFixed(1)}px;--s:23px">${jr(i,p,k,st)}<div class="nm">${esc(p.name)}</div></div>`}}
+ for(const i of[0,1]){const cur=current(i),n=Math.max(1,...cur.xi.map(p=>p.row)),cnt={};any+=cur.xi.length;cur.xi.forEach(p=>cnt[p.row]=Math.max(cnt[p.row]||0,p.col));const rh=(P/2-20)/n,J=Math.min(66,rh*.7)*kz(),ns=23*nz();
+  for(const p of i?[...cur.xi].reverse():cur.xi){const c=cnt[p.row],k=cur.mark[p.id]||{},w=(W-34)/Math.max(c,1);let f=(p.col-.5)/c;if(!!i!==!!S.view.flip)f=1-f;const q=12+(p.row-.5)*rh;
+   h+=`<div class="p t${i}${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${Math.min(w-4,170*Math.max(1,nz()))}" style="left:${(17+f*(W-34)).toFixed(1)}px;top:${(B+(i?q:P-q)).toFixed(1)}px;${numUp(rh,Math.min(J,w*.95),ns,1)}--j:${Math.min(J,w*.95).toFixed(1)}px;--s:${ns}px">${jr(i,p,k,st)}<div class="nm"${lift(rh,Math.min(J,w*.95),ns,1)}>${esc(p.name)}</div></div>`}}
  return h+(any?'':`<div class="no0" style="left:${W/2}px;top:${H*.5}px;color:#fff">라인업 발표 전</div>`)}
+// 옆 라인업 전체 크기. 화면 높이를 넘지 않게 하고, 놓인 쪽 위 모서리를 붙들고 커진다
+function sized(H,right){const s=Math.min((S.view.lineSize||100)/100,1048/H);return s===1?'':`scale:${s.toFixed(3)};transform-origin:${right?'100%':'0'} 0;top:${Math.min(40,(1080-H*s)/2).toFixed(0)}px;`}
 function side(){
  const el=$('#side'),v=S.view,both=(v.sideTeam||'both')==='both',K=v.style!=='band',W=K?both?478:560:both?430:520,full=K?W:W+Math.round(SL*PH);
  S.teams.forEach(t=>{t._light=txt(t.color)===ink;t._dark=parseInt(t.color.slice(1,3),16)+parseInt(t.color.slice(3,5),16)+parseInt(t.color.slice(5),16)<150});
- const html=v.sideTeam==='one'?`<div class="sp k one s-${['band','list','card'].includes(STY())?'shirt':STY()}" style="left:${v.right?1920-28-560:28}px;width:560px">${onePitch(560)}</div>`:[0,1].map(i=>{const right=both?i===1:v.right;return `<div class="sp${K?' k s-'+STY():''} ${i?'a':'h'} out" style="${right?`left:${1920-28-full}px`:'left:28px'};width:${full}px">${K?sideAny(i,W):sideHTML(i,W)}</div>`}).join('');
+ const html=v.sideTeam==='one'?`<div class="sp k one s-${['band','list','card'].includes(STY())?'shirt':STY()}" style="left:${v.right?1920-28-560:28}px;width:560px;${sized(1000,v.right)}">${onePitch(560)}</div>`:[0,1].map(i=>{const right=both?i===1:v.right;return `<div class="sp${K?' k s-'+STY():''} ${i?'a':'h'} out" style="${right?`left:${1920-28-full}px`:'left:28px'};width:${full}px;${sized(K?884:1000,right)}">${K?sideAny(i,W):sideHTML(i,W)}</div>`}).join('');
+ el.style.setProperty('--lit',v.lit?`brightness(${v.lit/100})`:'none');
  if(el._h!==html){el._h=html;const was=[...el.querySelectorAll('.sp')].map(x=>!x.classList.contains('out'));el.innerHTML=html;
   el.querySelectorAll('.sp').forEach((d,i)=>{d.style.transition='none';d.classList.toggle('out',!was[i]);d.offsetWidth;d.style.transition=''});
   el.querySelectorAll('.hd').forEach(d=>{const t=$('.t',d);let s=d.classList.contains('lg')?48:56;t.style.fontSize=s+'px';while(t.scrollWidth>d.clientWidth+1&&s>26){s-=2;t.style.fontSize=s+'px'}});
   el.querySelectorAll('.kh').forEach(d=>{const t=$('.t',d);let s=46;const l=d.lastElementChild;while(l.offsetLeft+l.offsetWidth>d.clientWidth-Math.min(20,parseFloat(getComputedStyle(d).paddingRight))+1&&s>22){s-=2;t.style.fontSize=s+'px'}});
   el.querySelectorAll('.oh').forEach(d=>{const t=$('.t',d);let s=40;while(d.scrollWidth>d.clientWidth+1&&s>22){s-=2;t.style.fontSize=s+'px'}});
   const g={};el.querySelectorAll('.p').forEach(d=>(g[d.dataset.r]??=[]).push(d)); // 한 줄은 같은 크기로
-  for(const a of Object.values(g)){const s0=parseFloat(a[0].style.getPropertyValue('--s'))||30;let s=s0;for(const d of a){const w=($('.nm>span',d)||$('.nm',d)).offsetWidth;if(w>+d.dataset.w)s=Math.min(s,Math.max(16,Math.floor(s0*d.dataset.w/w)))}a.forEach(d=>d.style.setProperty('--s',s+'px'))}}
+  for(const a of Object.values(g)){const s0=parseFloat(a[0].style.getPropertyValue('--s'))||30;let s=s0;const Q=nz()>1&&!['list','card'].includes(STY())?.74:1,N=a.map(d=>[d,$('.nm>span',d)||$('.nm',d)]).map(([d,x])=>[d,x,x.offsetWidth,+d.dataset.w]);
+   for(const[,,w,m]of N)if(w*Q>m)s=Math.min(s,Math.max(16,Math.floor(s0*m/w/Q)));for(const[d,x,w,m]of N){d.style.setProperty('--s',s+'px');const r=m/(w*s/s0);if(Q<1&&r<1)x.style.transform=`scaleX(${r.toFixed(3)})`}}} // 이름을 키웠는데 긴 이름이 있으면 좌우로 조금 눌러 칸에 맞춘다
  turn()}
 function turn(){ // 어느 팀을 보일지. 골이나 카드가 나온 팀을 먼저 보여준다
  if(!S||S.view.scene!=='side')return;const m=S.view.sideTeam||'both',now=Date.now()+skew;
@@ -621,7 +637,7 @@ async function takeover(a){
  fx.style.cssText=`--c:${c};--ct:${ct};visibility:visible`;
  const nw=a.score,old=[...nw];if(!wn)old[a.side]=Math.max(0,old[a.side]-1);
  const dg=i=>`<div class="dg num${wn||i===a.side?'':' dim'}"><div>${old[i]}</div><div>${nw[i]}</div></div>`,tn=i=>`<div class="tn ${i?'':'l'}${i===a.side?'':' dim'}">${esc(S.teams[i].short)}</div>`;
- fx.innerHTML=Array.from({length:N},(_,i)=>`<div class="st${i%2?' d':''}" style="left:${-160+i*276}px"></div>`).join('')+`<div class="st w" style="left:0;width:210px;clip-path:polygon(153px 0,210px 0,57px 100%,0 100%)"></div><div class="ct"><div class="ec">${wn?'적중!':'골!'}</div><div class="ec">${wn?'적중!':'골!'}</div><div class="hit">${wn?'적중!':'골!'}</div>${wn?'':`<div class="sco">${tn(0)}${dg(0)}<div class="bar"></div>${dg(1)}${tn(1)}</div>`}<div class="who2"><span>${!wn&&logo(t)?`<img src="${esc(logo(t))}" alt="">`:''}${esc(wn?(a.count?a.count+'명 당첨':'당첨자 없음'):e&&e.player||t.name)}</span></div></div>`;
+ fx.innerHTML=Array.from({length:N},(_,i)=>`<div class="st${i%2?' d':''}" style="left:${-160+i*276}px"></div>`).join('')+`<div class="st w" style="left:0;width:210px;clip-path:polygon(153px 0,210px 0,57px 100%,0 100%)"></div><div class="ct"><div class="ec">${wn?'적중!':'골!'}</div><div class="ec">${wn?'적중!':'골!'}</div><div class="hit">${wn?'적중!':'골!'}</div>${wn?'':`<div class="sco">${tn(0)}${dg(0)}<div class="bar"></div>${dg(1)}${tn(1)}</div>`}<div class="who2"><span>${!wn&&logo(t,1)?`<img src="${esc(logo(t,1))}" alt="">`:''}${esc(wn?(a.count?a.count+'명 당첨':'당첨자 없음'):e&&e.player||t.name)}</span></div></div>`;
  const st=[...fx.querySelectorAll('.st:not(.w)')],w=$('.w',fx),ord=i=>rev?N-1-i:i,E='cubic-bezier(.16,.84,.3,1)';
  const hit=$('.hit',fx),ec=fx.querySelectorAll('.ec'),box=$('.ct',fx),who=$('.who2',fx),sco=$('.sco',fx);
  if(wn)for(const x of[hit,...ec]){x.style.fontSize='480px'}
@@ -650,13 +666,13 @@ async function takeover(a){
 function cheer(e){if(!e||!e.pid)return;document.querySelectorAll(`#side .p[data-pid="${e.pid}"]`).forEach(p=>p.animate([1,1.42,1,1.3,1,1.18,1].map(k=>({transform:`translate(-50%,-50%) scale(${k})`})),{duration:1700,easing:'ease-in-out'}))}
 // 교체: 라인업 자리에서 카드가 커지고, 나가는 선수가 밀려 내려가면 들어온 선수가 그 자리를 채운다
 function release(a){if(a.event&&hold.delete(a.event.key)&&S)render()}
-function center(el){let x=0,y=0;for(;el&&el.id!=='stage';el=el.offsetParent){x+=el.offsetLeft;y+=el.offsetTop}return[x,y]}
+function center(el){const r=el.getBoundingClientRect(),q=$('#stage').getBoundingClientRect(),k=q.width/1920||1;return[((r.left+r.right)/2-q.left)/k,((r.top+r.bottom)/2-q.top)/k]}
 async function swap(a){
  const e=a.event,sc=S.view.scene,root=sc==='side'?$('#side'):sc==='lineup'?$('#lineup'):null,t=S.teams[a.side],find=id=>[...t.xi,...t.bench].find(p=>p.id===id);
  const o=find(e.pid),n=find(e.aid),cell=id=>root&&root.querySelector(`[data-pid="${id}"]`);let c=o&&n&&cell(o.id);
  if(!c||!hold.has(e.key))return release(a);
  const sp=c.closest('.sp');if(sp&&sp.classList.contains('out')){turn();if(sp.classList.contains('out'))return release(a);await wait(520)}
- const [cx,cy]=center(c),lo=sp?sp.offsetLeft+166:170,hi=sp?sp.offsetLeft+sp.offsetWidth-166:1750,x=Math.min(hi,Math.max(lo,cx)),y=Math.min(sp?915:890,Math.max(150,cy)),E='cubic-bezier(.16,.84,.3,1)',box=$('#swap');
+ const [cx,cy]=center(c),sb=sp&&boxOf(sp),mid=sp?sb.x+sb.w/2:960,half=sp?Math.max(0,sb.w/2-166):790,x=Math.min(1750,Math.max(170,Math.min(mid+half,Math.max(mid-half,cx)))),y=Math.min(sp?915:890,Math.max(150,cy)),E='cubic-bezier(.16,.84,.3,1)',box=$('#swap');
  const f=(p,k,w)=>`<div class="f ${k}"><div class="io2">${w}</div><div class="no num">${p.num||''}</div><div class="nm"><span>${esc(p.name)}</span></div></div>`;
  box.innerHTML=`<div class="sw" style="left:${x}px;top:${y}px;--tc:${t.color}"><div class="cd">${f(o,'o','OUT')}${f(n,'i','IN')}<div class="sl"></div></div></div>`;
  box.querySelectorAll('.nm').forEach(d=>{let s=42;while(d.firstChild.offsetWidth>270&&s>20)d.style.fontSize=--s+'px'});
@@ -690,22 +706,23 @@ function castHTML(a){ // 자막에 들어갈 내용
   sub:wn?`<span>${esc(a.text)}</span>`:(a.minTxt?`<span class="num">${esc(a.minTxt)}</span>`:'')+(kd?`<span>${kd}</span>`:'')+(e&&e.assist?`<span>도움 ${esc(e.assist)}</span>`:'')+(!kd&&!(e&&e.assist)&&name!==t.name?`<span>${esc(t.name)}</span>`:''),
   score:wn?'':`<i style="${a.side?'':'opacity:1'}">${a.score[0]}</i><i>:</i><i style="${a.side?'opacity:1':''}">${a.score[1]}</i>`}}
 // 득점한 팀의 로고. 로고가 없거나 숨겼으면 자리를 만들지 않는다
-const crest=t=>{const u=logo(t);return u?`<div class="lg"><img src="${esc(u)}" alt=""></div>`:''};
+const crest=t=>{const u=logo(t,1);return u?`<div class="lg"><img src="${esc(u)}" alt=""></div>`:''};
 let cast=null;
 async function broadcast(a,ms,quick){
  const box=$('#cast'),t=S.teams[a.side],wn=a.kind==='winners',C=wn?'#FFD21F':t.color,ct=txt(C),li=ct===ink,rev=!wn&&a.side===1,sc=S.view.scene,H=castHTML(a),B=quick||wn?null:bugBox();
  const one=sc==='side'&&!isMid(),wd=one?(S.view.right?1150:1200):1220,x=one?(S.view.right?40:690):350,z=wd/1220,y=dodge(x,sc==='board'?848:sc==='lineup'?690:sc==='side'&&midX()?838:772,wd,230*z);
  box.style.cssText=`--c:${C};--ct:${ct};--gp:${li?ink:'#fff'};--gt:${li?'#fff':ink};--mc:${li?'#FFD21F':ct==='#fff'&&!wn?C:ink}`;
  const RB=quick?[]:[[0,430,`color-mix(in srgb,${C} 62%,#000)`],[50,330,C],[95,540,C],[130,90,li?ink:'#fff'],[170,380,`color-mix(in srgb,${C} 62%,#000)`],[210,260,C],[255,60,wn?'#fff':'#FFD21F'],[290,160,`color-mix(in srgb,${C} 62%,#000)`]];
- box.innerHTML=RB.map(([d,w,c])=>`<i class="rb" style="width:${w}px;background:${c};transform:translateX(-1000px)"></i>`).join('')+(B?`<div class="gw" style="left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;font-size:${B.h*.8}px;clip-path:polygon(0 0,0 0,0 0,0 0)"><span>GOAL</span></div>`:'')+
-  `<div class="l3${!wn&&logo(t)?' wl':''}" style="left:${x}px;top:${y}px;transform:scale(${z})"><div class="p p3"${H.sub?'':' style="visibility:hidden"'}><div>${H.sub}</div></div><div class="p p1"><div class="nm"></div><div class="tn"></div>${wn?'':crest(t)}<div class="sh"></div></div><div class="p p0">${H.box}</div>${H.score?`<div class="p p4"><div class="num">${H.score}</div></div>`:''}</div>`;
+ box.innerHTML=RB.map(([d,w,c])=>`<i class="rb" style="width:${w}px;background:${c};transform:translateX(-1000px)"></i>`).join('')+(B?`<div class="gw" style="left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;font-size:${B.h*.8}px;clip-path:polygon(0 0,0 0,0 0,0 0)">${logo(t,1)?`<b><img src="${esc(logo(t,1))}" alt=""></b>`:''}<span>GOAL</span></div>`:'')+
+  `<div class="l3${!wn&&logo(t,1)?' wl':''}" style="left:${x}px;top:${y}px;transform:scale(${z})"><div class="p p3"${H.sub?'':' style="visibility:hidden"'}><div>${H.sub}</div></div><div class="p p1"><div class="nm"></div><div class="tn"></div>${wn?'':crest(t)}<div class="sh"></div></div><div class="p p0">${H.box}</div>${H.score?`<div class="p p4"><div class="num">${H.score}</div></div>`:''}</div>`;
  const T=quick?0:B?850:420,roll=()=>{ // 띠가 걷히면 점수판 숫자가 굴러 바뀐다
   const was=bugHold;bugHold=null;render();if(!was)return;const el=document.querySelectorAll('#bug .sc span')[a.side];if(el)el.animate([{transform:'translateY(100%)',opacity:0,color:'#FFD21F'},{transform:'none',opacity:1,color:'#FFD21F',offset:.35},{color:'#FFD21F',offset:.85},{}],{duration:1500,easing:'ease-out'})};
- if(B){const g=$('.gw',box),s=$('span',g),bar=$('#bug .bar'),w=B.w,h=B.h,off=`polygon(0 0,0 0,0 100%,0 100%)`,on=`polygon(0 0,${w}px 0,${w}px 100%,0 100%)`,end=`polygon(${w}px 0,${w}px 0,${w}px 100%,${w}px 100%)`;
+ if(B){const g=$('.gw',box),s=$('span',g),w=B.w,h=B.h,off=`polygon(0 0,0 0,0 100%,0 100%)`,on=`polygon(0 0,${w}px 0,${w}px 100%,0 100%)`,end=`polygon(${w}px 0,${w}px 0,${w}px 100%,${w}px 100%)`;
   g.animate([{clipPath:off},{clipPath:on}],{duration:320,easing:EO,fill:'both'});
-  s.animate([{letterSpacing:'6px',textIndent:'6px'},{letterSpacing:'36px',textIndent:'36px'}],{duration:1700,easing:EO,fill:'both'});
+  const ls=$('b',g)?Math.max(4,Math.min(36,(w-h-h*2.1)/5)):36;s.animate([{letterSpacing:'4px',textIndent:'4px'},{letterSpacing:ls+'px',textIndent:ls+'px'}],{duration:1700,easing:EO,fill:'both'});
   g.animate([{background:C,color:ct},{background:C,color:ct,offset:.249},{background:li?ink:'#fff',color:li?'#fff':C,offset:.25},{background:li?ink:'#fff',color:li?'#fff':C,offset:.499},{background:C,color:ct,offset:.5},{background:C,color:ct}],{duration:1600});
-  for(const q of[g,bar]){q.style.transformOrigin='50% 0';q.animate([{transform:'none'},{transform:'scale(1.07)',offset:.12},{transform:'scale(1.07)',offset:.8},{transform:'none'}],{duration:2300,easing:'ease-out'})}
+  // 점수판(.bar)은 확대하지 않는다. 확대했다 되돌리면 크롬이 점수판을 다시 그리지 않아 사라지는 일이 있었다
+  g.style.transformOrigin='50% 0';g.animate([{transform:'none'},{transform:'scale(1.07)',offset:.12},{transform:'scale(1.07)',offset:.8},{transform:'none'}],{duration:2300,easing:'ease-out'});
   setTimeout(()=>{if(g.isConnected)g.animate([{clipPath:on},{clipPath:end}],{duration:380,easing:'cubic-bezier(.6,0,.3,1)',fill:'both'});setTimeout(roll,140)},1750)}
  else roll();
  box.querySelectorAll('.rb').forEach((r,i)=>{const w=RB[i][1],A=`translateX(${-w-260}px) skewX(-8deg)`,Z='translateX(2180px) skewX(-8deg)';r.animate([{transform:rev?Z:A},{transform:rev?A:Z}],{duration:i%2?760:840,delay:T-400+RB[i][0],easing:'cubic-bezier(.55,.05,.45,.95)',fill:'both'})});
@@ -735,7 +752,7 @@ async function show(a){
   const line=[a.minTxt,own?'자책골':pk?'페널티킥':'',e&&e.assist?`도움 ${e.assist}`:''].filter(Boolean);
   const wn=a.kind==='winners',big=fxOf()==='big'&&!busyN;if(big)await takeover(a);setTimeout(()=>cheer(a.event),500);
   g.style.cssText=wn?'--c:#1A2036;--ct:#fff;--gp:#fff;--gt:#1A2036':css;place();
-  g.innerHTML=`<div class="bg"></div><div class="in"><div class="shout">${wn?'적중!':'골!'}</div>${wn?'':crest(t)}<div class="who"><h1>${wn?(a.count?a.count+'명 당첨':'당첨자 없음'):esc(e&&e.player||t.name)}</h1><p>${wn?esc(a.text):line.map(esc).join('&ensp;')}</p></div><div class="rs"${wn?' style="display:none"':''}>${esc(S.teams[0].short)} 대 ${esc(S.teams[1].short)}<span class="num">${a.score[0]} : ${a.score[1]}</span></div></div>`;
+  g.innerHTML=`<div class="bg"></div><div class="in"><div class="shout">${wn?'적중!':'골!'}</div>${wn?'':crest(t)}<div class="who"><h1>${wn?(a.count?a.count+'명 당첨':'당첨자 없음'):esc(e&&e.player||t.name)}</h1><p>${wn?esc(a.text):line.map(esc).join('&ensp;')}</p></div><div class="rs"${wn?' style="display:none"':''}>${esc(S.teams[0].short)} vs ${esc(S.teams[1].short)}<span class="num">${a.score[0]} : ${a.score[1]}</span></div></div>`;
   g.style.visibility='visible';fitName();shown=wn?null:a;fitLine();
   const off=dir>0?'polygon(100% 0,100% 0,100% 100%,100% 100%)':'polygon(0 0,0 0,0 100%,0 100%)',on='polygon(0 0,100% 0,100% 100%,0 100%)';
   g.animate([{clipPath:off},{clipPath:on}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});

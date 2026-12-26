@@ -45,6 +45,18 @@ func (v View) valid() View {
 			*c = ""
 		}
 	}
+	size := func(p *int, lo, hi int) {
+		if *p == 100 {
+			*p = 0
+		}
+		if *p != 0 {
+			*p = min(max(*p, lo), hi)
+		}
+	}
+	size(&v.LineSize, 50, 120)
+	size(&v.KitSize, 70, 160)
+	size(&v.NameSize, 70, 160)
+	size(&v.Lit, 50, 150)
 	at := func(p *Pos) *Pos {
 		if p == nil || p.A != "l" && p.A != "c" && p.A != "r" {
 			return nil
@@ -73,7 +85,7 @@ func (p Preset) valid() Preset {
 		p.Level = "scorer"
 	}
 	if p.Interval != 0 {
-		p.Interval = min(max(p.Interval, 15), 90)
+		p.Interval = min(max(p.Interval, 5), 90)
 	}
 	return p
 }

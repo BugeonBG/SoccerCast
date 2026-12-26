@@ -603,7 +603,7 @@ func TestPresets(t *testing.T) {
 	}
 	do(Cmd{Cmd: "presetLoad", S: "없음"}, false)
 	do(Cmd{Cmd: "presetImport", Presets: []Preset{{Name: "평소"}, {Name: "두 번째", Interval: 1}, {}}}, true)
-	if len(a.Presets) != 2 || a.Presets[0].View.Bg != "" || a.Presets[0].View.GoalFx != "cast" || a.Presets[1].Interval != 15 {
+	if len(a.Presets) != 2 || a.Presets[0].View.Bg != "" || a.Presets[0].View.GoalFx != "cast" || a.Presets[1].Interval != 5 {
 		t.Fatal(a.Presets)
 	}
 	many := []Preset{}
@@ -856,5 +856,23 @@ func TestSpotValid(t *testing.T) {
 	v = v.valid()
 	if len(v.Spot) != 1 || *v.Spot["side"].Bug != (Pos{"c", 960, 1080}) || v.Spot["side"].Clk != nil {
 		t.Fatalf("%+v", v.Spot)
+	}
+}
+
+func TestPollFive(t *testing.T) {
+	now := time.Now()
+	s := Snapshot{Status: "1H"}
+	for _, c := range []struct{ rem, limit, pref, want int }{{7000, 7500, 5, 5}, {80, 100, 5, 15}, {300, 7500, 5, 15}, {7000, 7500, 30, 30}, {7000, 7500, 0, 15}} {
+		if d := nextPoll(s, c.rem, c.limit, c.pref, now); d != time.Duration(c.want)*time.Second {
+			t.Errorf("%+v: %v", c, d)
+		}
+	}
+}
+
+func TestSizes(t *testing.T) {
+	v := defaultView()
+	v.LineSize, v.KitSize, v.NameSize, v.Lit = 100, 500, 10, 130
+	if v = v.valid(); v.LineSize != 0 || v.KitSize != 160 || v.NameSize != 70 || v.Lit != 130 {
+		t.Fatalf("%+v", v)
 	}
 }

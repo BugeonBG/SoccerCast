@@ -743,8 +743,8 @@ func (a *App) run(c Cmd) error {
 	case "refresh":
 		poke = true
 	case "interval":
-		if c.N != 0 && c.N < 15 {
-			return errors.New("갱신 간격은 15초 이상이어야 합니다")
+		if c.N != 0 && c.N < 5 {
+			return errors.New("갱신 간격은 5초 이상이어야 합니다")
 		}
 		a.Cfg.Interval = c.N
 		poke = m.Mode == "api"

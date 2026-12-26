@@ -1,0 +1,38 @@
+실행 120초, 켜져 있음=True, 메모리 20MB, CPU 사용 0초
+일정 380경기 받음, 안내: ''
+프로그램 버전 {"app":"SoccerCast","ver":"1.2.0"}
+경기 고르기 성공
+== 이 프로그램의 연결 (처음 본 때)
+LISTEN 127.0.0.1:7780  0.6초
+OUT 185.199.108.133:443  18.6초
+OUT 185.199.111.133:443  0.6초
+OUT 40.121.125.144:443  0.6초
+== 그 주소의 이름 (DNS)
+raw.githubusercontent.com -> 185.199.108.133
+release-assets.githubusercontent.com -> 185.199.108.133
+raw.githubusercontent.com -> 185.199.111.133
+release-assets.githubusercontent.com -> 185.199.111.133
+github.com -> 40.121.125.144
+== 그 주소의 인증서 확인
+185.199.108.133 는 github.com 의 올바른 인증서를 가지고 있음 (CN=*.github.io)
+185.199.108.133 는 release-assets.githubusercontent.com 의 올바른 인증서를 가지고 있음 (CN=*.github.io)
+185.199.108.133 는 raw.githubusercontent.com 의 올바른 인증서를 가지고 있음 (CN=*.github.io)
+185.199.111.133 는 github.com 의 올바른 인증서를 가지고 있음 (CN=*.github.io)
+185.199.111.133 는 release-assets.githubusercontent.com 의 올바른 인증서를 가지고 있음 (CN=*.github.io)
+185.199.111.133 는 raw.githubusercontent.com 의 올바른 인증서를 가지고 있음 (CN=*.github.io)
+40.121.125.144 는 github.com 의 올바른 인증서를 가지고 있음 (CN=github.com)
+40.121.125.144 는 release-assets.githubusercontent.com 의 올바른 인증서를 가지고 있음 (CN=*.githubusercontent.com)
+40.121.125.144 는 raw.githubusercontent.com 의 올바른 인증서를 가지고 있음 (CN=*.githubusercontent.com)
+== 이 프로그램이 띄운 프로그램
+없음
+== 시작 뒤 이름에 SoccerCast 가 들어간 곳에 생기거나 바뀐 파일
+85 C:\Users\runneradmin\AppData\Roaming\SoccerCast\config.json
+0 C:\Users\runneradmin\AppData\Roaming\SoccerCast\crash.txt
+1388 C:\Users\runneradmin\AppData\Roaming\SoccerCast\last.json
+70787 C:\Users\runneradmin\AppData\Roaming\SoccerCast\schedule.json
+== 같은 시간에 사용자 폴더와 Windows 폴더에서 바뀐 다른 파일 (서버 자체 작업 포함)
+130280 C:\Users\runneradmin\AppData\Local\Microsoft\PowerShell\StartupProfileData-NonInteractive
+4676 C:\Windows\System32\Tasks\Microsoft\Windows\SoftwareProtectionPlatform\SvcRestartTask
+== 자동 실행, 예약 작업, 서비스, hosts, 방화벽, Defender 설정의 변화 (항목 817개 비교)
+변화 없음
+

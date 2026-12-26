@@ -1,0 +1,174 @@
+# 배포 중인 EXE 를 백신과 보안 도구로 검사하고, 실제로 켜서 무엇을 하는지 기록한다.
+# 검사하는 작업은 저장소를 읽기만 한다. 마지막 작업만 원본 기록을 security-log 가지에 올린다.
+name: 보안 점검
+on:
+  workflow_dispatch:
+  push:
+    branches: [security-check]
+permissions:
+  contents: read
+jobs:
+  source:
+    name: 소스와 파일 (Linux)
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: 배포 파일 받기
+        run: |
+          tag=$(gh release view --repo "$REPO" --json tagName --jq .tagName); echo "TAG=$tag" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/rel" "$RUNNER_TEMP/out"; gh release download "$tag" --repo "$REPO" --dir "$RUNNER_TEMP/rel"
+          cd "$RUNNER_TEMP/rel"; { echo "$tag"; sha256sum *; } | tee "$RUNNER_TEMP/out/1-hash.txt"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: 공개된 소스로 다시 만들어 비교
+        run: |
+          { go version; go version -m "$RUNNER_TEMP/rel/SoccerCast.exe"; bash tools/build.sh "${TAG#v}" "$REPO"
+          for f in SoccerCast.exe SoccerCast-Test.exe; do cmp "dist/$f" "$RUNNER_TEMP/rel/$f" && echo "SAME $f" || echo "DIFF $f"; done; } 2>&1 | tee "$RUNNER_TEMP/out/2-rebuild.txt"
+          rm -rf dist
+      - name: ClamAV
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq clamav >/dev/null
+          sudo systemctl stop clamav-freshclam || true; sudo freshclam --quiet
+          o="$RUNNER_TEMP/out/3-clamav.txt"; mkdir "$RUNNER_TEMP/ctl"
+          printf '%s%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-' 'STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > "$RUNNER_TEMP/ctl/eicar.txt"
+          { clamscan --version; echo "== 검사기 확인용 EICAR"; clamscan "$RUNNER_TEMP/ctl/eicar.txt" || true
+          echo "== 배포 파일"; clamscan --max-filesize=200M --max-scansize=400M "$RUNNER_TEMP"/rel/* || true
+          echo "== 소스 저장소"; clamscan -r --infected --exclude-dir='\.git$' . || true; } 2>&1 | tee "$o"
+      - name: 알려진 취약점 (govulncheck)
+        env:
+          GOTOOLCHAIN: auto
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"; (cd "$RUNNER_TEMP" && GOBIN="$RUNNER_TEMP/bin" go install golang.org/x/vuln/cmd/govulncheck@latest)
+          { "$RUNNER_TEMP/bin/govulncheck" -version; echo "== 소스"; GOOS=windows "$RUNNER_TEMP/bin/govulncheck" ./...; echo "== EXE"; "$RUNNER_TEMP/bin/govulncheck" -mode=binary "$RUNNER_TEMP/rel/SoccerCast.exe"; } 2>&1 | tee "$RUNNER_TEMP/out/4-govulncheck.txt" || true
+      - name: 최신 Go 로 만들면 취약점이 없어지는지 (시험만 하고 배포하지 않음)
+        run: |
+          v=$(curl -s 'https://go.dev/VERSION?m=text' | head -1); export GOTOOLCHAIN=$v
+          { go version; go vet ./... && go test ./...; bash tools/build.sh "${TAG#v}" "$REPO" >/dev/null; "$RUNNER_TEMP/bin/govulncheck" -mode=binary dist/SoccerCast.exe; } 2>&1 | tee "$RUNNER_TEMP/out/6-newgo.txt" || true
+          rm -rf dist
+      - name: 코드 점검 (gosec)
+        env:
+          GOTOOLCHAIN: auto
+        run: |
+          (cd "$RUNNER_TEMP" && GOBIN="$RUNNER_TEMP/bin" go install github.com/securego/gosec/v2/cmd/gosec@latest)
+          { "$RUNNER_TEMP/bin/gosec" --version; GOOS=windows "$RUNNER_TEMP/bin/gosec" -no-fail -fmt=text -color=false ./...; } 2>&1 | tee "$RUNNER_TEMP/out/5-gosec.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux
+          path: ${{ runner.temp }}/out
+  windows:
+    name: Defender 검사와 실행 관찰 (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: 배포 파일 받기
+        run: |
+          trap { "::error::$($_.Exception.Message) / $($_.InvocationInfo.Line.Trim())"; exit 1 }
+          'rel', 'out', 'ctl' | ForEach-Object { New-Item -ItemType Directory "C:\chk\$_" -Force | Out-Null }
+          Remove-MpPreference -ExclusionPath (Get-MpPreference).ExclusionPath -EA SilentlyContinue
+          $m = gh release download (gh release view --repo $env:REPO --json tagName --jq .tagName) --repo $env:REPO --dir C:\chk\rel 2>&1 | Out-String
+          if ($m) { "::warning::gh $m" }
+          if ($LASTEXITCODE) { throw "받기 실패" }
+          Get-FileHash C:\chk\rel\*.exe | Format-Table Hash, Path -AutoSize | Out-String -Width 200 | Tee-Object C:\chk\out\1-hash.txt
+          Get-AuthenticodeSignature C:\chk\rel\*.exe | Format-Table Status, Path -AutoSize | Out-String -Width 200 | Tee-Object -FilePath C:\chk\out\1-hash.txt -Append
+      - name: Microsoft Defender
+        run: |
+          $mp = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -EA SilentlyContinue | Sort-Object FullName | Select-Object -Last 1 -Expand FullName
+          if (-not $mp) { $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
+          & {
+            & $mp -SignatureUpdate
+            Get-MpComputerStatus | Format-List AMRunningMode, AMServiceEnabled, AMEngineVersion, AMProductVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated
+            [IO.File]::WriteAllText('C:\chk\ctl\eicar.txt', 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-' + 'STANDARD-ANTIVIRUS-TEST-FILE!$H+H*')
+            foreach ($f in 'C:\chk\ctl\eicar.txt', 'C:\chk\rel\SoccerCast.exe', 'C:\chk\rel\SoccerCast-Test.exe') {
+              "== $f"; & $mp -Scan -ScanType 3 -File $f -DisableRemediation; "exit code $LASTEXITCODE (0 = 발견 없음, 2 = 발견)"
+            }
+          } 2>&1 | Out-String -Width 200 | Tee-Object C:\chk\out\2-defender.txt
+          exit 0
+      - name: 실제로 켜서 관찰
+        run: |
+          trap { "::error::$($_.Exception.Message) / $($_.InvocationInfo.Line.Trim())"; exit 1 }
+          function Snap {
+            $o = @()
+            foreach ($k in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run','HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\Software\Microsoft\Windows\CurrentVersion\Run','HKLM:\Software\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run') {
+              if (Test-Path $k) { $i = Get-Item $k; foreach ($n in $i.Property) { $o += "자동 실행 $k $n = $($i.GetValue($n))" } } }
+            $o += Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Startup" -Force -EA SilentlyContinue | ForEach-Object { "시작 폴더 $($_.FullName)" }
+            $o += Get-ScheduledTask | ForEach-Object { "예약 작업 $($_.TaskPath)$($_.TaskName)" }
+            $o += Get-CimInstance Win32_Service | ForEach-Object { "서비스 $($_.Name) $($_.PathName)" }
+            $o += "hosts $((Get-FileHash C:\Windows\System32\drivers\etc\hosts).Hash)"
+            $o += (Get-NetFirewallRule -EA SilentlyContinue | ForEach-Object { "방화벽 $($_.Name) $($_.Enabled) $($_.Action)" })
+            $p = Get-MpPreference; $o += "Defender 예외 $($p.ExclusionPath -join ';') $($p.ExclusionProcess -join ';') 실시간끔=$($p.DisableRealtimeMonitoring)"
+            $o }
+          $before = Snap; Clear-DnsClientCache; $t0 = Get-Date
+          $env:SOCCERCAST_NOBROWSER = '1'
+          $p = Start-Process C:\chk\rel\SoccerCast.exe -PassThru
+          $env:SOCCERCAST_NOBROWSER = $null
+          $names = @{}; $first = @{}; $conn = @{}; $kids = @{}; $did = $false; $web = @()
+          while (((Get-Date) - $t0).TotalSeconds -lt 120) {
+            Get-NetTCPConnection -OwningProcess $p.Id -EA SilentlyContinue | ForEach-Object {
+              $n = if ($_.State -eq 'Listen') { "LISTEN $($_.LocalAddress):$($_.LocalPort)" } elseif ($_.RemoteAddress -notin '127.0.0.1','::1','0.0.0.0','::') { "OUT $($_.RemoteAddress):$($_.RemotePort)" }
+              if ($n) { $conn[$n] = 1; if (-not $first[$n]) { $first[$n] = [math]::Round(((Get-Date) - $t0).TotalSeconds, 1) } } }
+            Get-DnsClientCache -EA SilentlyContinue | Where-Object { $_.Data } | ForEach-Object { $names["$($_.Entry) -> $($_.Data)"] = 1 }
+            Get-NetUDPEndpoint -OwningProcess $p.Id -EA SilentlyContinue | ForEach-Object { $conn["UDP $($_.LocalAddress):$($_.LocalPort)"] = 1 }
+            if (-not $did -and ((Get-Date) - $t0).TotalSeconds -gt 12) { $did = $true
+              Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | ForEach-Object { $kids[$_.CommandLine] = 1 }
+              $r = Invoke-RestMethod http://localhost:7780/api/epl; $web += "일정 $($r.rows.Count)경기 받음, 안내: '$($r.note)'"
+              $web += "프로그램 버전 $((Invoke-RestMethod http://localhost:7780/api/ping | ConvertTo-Json -Compress))"
+              $b = @{ cmd = 'epl'; s = ($r.rows | Where-Object status -eq 'NS' | Select-Object -First 1).key } | ConvertTo-Json
+              try { Invoke-RestMethod http://localhost:7780/api/cmd -Method Post -ContentType 'application/json' -Body $b | Out-Null; $web += '경기 고르기 성공' } catch { $web += "경기 고르기 $($_.Exception.Message)" } }
+            Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | ForEach-Object { $kids["$($_.Name) $($_.CommandLine)"] = 1 }
+            Start-Sleep -Milliseconds 100 }
+          $dns = $names.Keys | Sort-Object
+          $cert = foreach ($c in $conn.Keys | Where-Object { $_ -like 'OUT*' }) { $ip = ($c -replace '^OUT ', '') -replace ':\d+$', ''
+            foreach ($h in 'github.com', 'release-assets.githubusercontent.com', 'raw.githubusercontent.com') {
+              try { $t = [Net.Sockets.TcpClient]::new($ip, 443); $l = [Net.Security.SslStream]::new($t.GetStream()); $l.AuthenticateAsClient($h); "$ip 는 $h 의 올바른 인증서를 가지고 있음 ($($l.RemoteCertificate.Subject))"; $t.Close() } catch { "$ip 는 $h 아님" } } }
+          $alive = -not $p.HasExited; $p.Refresh(); $mem = [math]::Round($p.WorkingSet64 / 1MB); $cpu = [math]::Round($p.TotalProcessorTime.TotalSeconds, 1)
+          if ($alive) { Stop-Process -Id $p.Id }
+          Start-Sleep 1; $after = Snap
+          & {
+            "실행 120초, 켜져 있음=$alive, 메모리 ${mem}MB, CPU 사용 ${cpu}초"; $web
+            "== 이 프로그램의 연결 (처음 본 때)"; $conn.Keys | Sort-Object | ForEach-Object { "$_  $($first[$_])초" }
+            "== 그 주소의 이름 (DNS)"; foreach ($c in $conn.Keys | Where-Object { $_ -like 'OUT*' }) { $ip = ($c -replace '^OUT ', '') -replace ':\d+$', ''; $dns | Where-Object { $_ -like "*-> $ip" } }
+            "== 그 주소의 인증서 확인"; $cert
+            "== 이 프로그램이 띄운 프로그램"; if ($kids.Count) { $kids.Keys } else { '없음' }
+            "== 시작 뒤 이름에 SoccerCast 가 들어간 곳에 생기거나 바뀐 파일"
+            Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA, C:\chk\rel, $env:ProgramData, $env:USERPROFILE\Documents, $env:USERPROFILE\Desktop -Recurse -Force -File -EA SilentlyContinue | Where-Object { $_.LastWriteTime -ge $t0 -and ($_.FullName -match 'SoccerCast|\\chk\\') } | ForEach-Object { "$($_.Length) $($_.FullName)" }
+            "== 같은 시간에 사용자 폴더와 Windows 폴더에서 바뀐 다른 파일 (서버 자체 작업 포함)"
+            Get-ChildItem $env:USERPROFILE, C:\Windows\System32\drivers, C:\Windows\System32\Tasks -Recurse -Force -File -EA SilentlyContinue | Where-Object { $_.LastWriteTime -ge $t0 -and $_.FullName -notmatch 'SoccerCast' } | ForEach-Object { "$($_.Length) $($_.FullName)" }
+            "== 자동 실행, 예약 작업, 서비스, hosts, 방화벽, Defender 설정의 변화 (항목 $($before.Count)개 비교)"
+            $d = Compare-Object $before $after; if ($d) { $d | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" } } else { '변화 없음' }
+          } 2>&1 | Out-String -Width 300 | Tee-Object C:\chk\out\3-run.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: C:\chk\out
+  record:
+    name: 원본 기록 올리기
+    needs: [source, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: rec
+      - run: |
+          cd rec && echo "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > run.txt
+          git init -q -b security-log && git add -A
+          git -c user.name=SoccerCast -c user.email=soccercast@users.noreply.github.com commit -qm "점검 원본 기록 ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" security-log

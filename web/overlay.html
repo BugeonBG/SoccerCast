@@ -354,7 +354,7 @@ function bugPlace(){
  const v=S.view,p=spot(),free=!!p.clk,mid=isMid(),bar=$('#bug .bar'),sb=$('#bug .sub'),fl=$('#bug .flo'),k=$('#bug .clk'),ad=$('#bug .add'),pen=$('#bug .pen'),sc=$('#bug .sc');
  pen.style.display=S.hasPen?'':'none';pen.innerHTML=`${S.status==='P'&&!v.clockSide&&!free?'':'승부차기 '}<span class="num">${S.pen[0]} : ${S.pen[1]}</span>`;
  bar.querySelectorAll('.bl').forEach((d,i)=>{const u=v.bugLogo?logo(S.teams[i],2):'';d.classList.toggle('on',!!u);if(d._u!==u){d._u=u;d.innerHTML=u?`<img src="${esc(u)}" alt="">`:''}});
- const rd=v.bugStyle!=='flat',B=$('#bug');B.classList.toggle('rd',rd);B.classList.toggle('pic',rd&&picOK);{const t=v.dark||'#1D5C44';B.style.setProperty('--tab',t);B.style.setProperty('--tabt',txt(t));B.style.setProperty('--mid',v.dark||'#1A2036')}
+ const rd=v.bugStyle!=='flat',B=$('#bug');B.classList.toggle('rd',rd);B.classList.toggle('pic',rd&&picOK);{const t=v.tab||'#270029';B.style.setProperty('--tab',t);B.style.setProperty('--tabt',txt(t));B.style.setProperty('--mid',v.dark||'#1A2036')}
  for(const e of[bar,sb,fl])e.style.zoom=1;
  {const to=free?fl:v.clockSide?bar:sb;if(k.parentNode!==to)to.prepend(k);if(ad.parentNode!==(free?fl:sb))free?fl.append(ad):sb.insertBefore(ad,pen);fl.classList.toggle('on',free)}
  const cw=rd?168:sc.offsetWidth;k.style.minWidth=v.clockSide||free?'':cw+'px';sb.style.paddingLeft=v.clockSide&&!free?'':sc.offsetLeft+(sc.offsetWidth-cw)/2+'px'; // 시계는 점수 숫자 바로 아래 가운데에 둔다

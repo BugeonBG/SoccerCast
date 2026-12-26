@@ -123,6 +123,7 @@ type View struct {
 	Accent     string `json:"accent"`               // 프로그램의 고른 메뉴와 주요 버튼
 	Plate      string `json:"plate"`                // 방송 화면의 밝은 칸
 	Dark       string `json:"dark"`                 // 방송 화면의 진한 칸
+	Tab        string `json:"tab,omitempty"`        // 둥근 점수판의 시계 칸
 	Grass      string `json:"grass"`                // 전체 라인업의 잔디
 	ScorerPop  bool   `json:"scorerPop,omitempty"`  // 골 알림이 사라진 뒤에 알게 된 득점자를 따로 한 번 더 알린다
 	BugStyle   string `json:"bugStyle,omitempty"`   // 점수판 모양: 빈 값(둥근 띠), flat(각진 띠)

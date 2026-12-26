@@ -54,7 +54,8 @@ type Event struct {
 	Assist string `json:"assist"`
 	Note   string `json:"note"`
 	Manual bool   `json:"manual"`
-	At     int64  `json:"at"` // 직접 또는 화면으로 기록한 시각
+	Filled bool   `json:"filled,omitempty"` // 득점자를 데이터가 채웠다
+	At     int64  `json:"at"`               // 직접 또는 화면으로 기록한 시각
 }
 
 type Clock struct {
@@ -83,16 +84,20 @@ type Match struct {
 	Events    []Event `json:"events"`
 
 	// 내부 동기화 상태
-	Synced     bool            `json:"synced"`
-	APIStatus  string          `json:"apiStatus"`
-	Pending    [2]int          `json:"pending"` // 알림은 나갔지만 득점자를 아직 모르는 골
-	Skip       [2]int          `json:"skip"`    // 직접 입력으로 득점자까지 이미 알린 골
-	Notified   map[string]bool `json:"notified"`
-	Hidden     map[string]bool `json:"hidden"` // 사용자가 지운 자동 기록
-	LineupEdit [2]bool         `json:"lineupEdit"`
-	Screen     ScreenState     `json:"screen"`
-	Quiet      bool            `json:"quiet"` // 다음 갱신은 알림 없이 맞춘다
-	Replay     *ReplayState    `json:"replay,omitempty"`
+	Synced     bool              `json:"synced"`
+	APIStatus  string            `json:"apiStatus"`
+	Pending    [2]int            `json:"pending"` // 알림은 나갔지만 득점자를 아직 모르는 골
+	Skip       [2]int            `json:"skip"`    // 직접 입력으로 득점자까지 이미 알린 골
+	Notified   map[string]bool   `json:"notified"`
+	Hidden     map[string]bool   `json:"hidden"` // 사용자가 지운 자동 기록
+	LineupEdit [2]bool           `json:"lineupEdit"`
+	Screen     ScreenState       `json:"screen"`
+	ScreenAt   int64             `json:"screenAt"`       // 화면에서 점수를 마지막으로 읽은 시각
+	ByScreen   bool              `json:"byScreen"`       // 지난 갱신 때 점수를 화면이 맡고 있었다
+	Link       map[string]string `json:"link,omitempty"` // 데이터의 골 기록 → 우리가 먼저 기록한 같은 골
+	DropAt     [2]int64          `json:"dropAt"`         // 데이터의 점수가 줄어든 것을 처음 본 시각
+	Quiet      bool              `json:"quiet"`          // 다음 갱신은 알림 없이 맞춘다
+	Replay     *ReplayState      `json:"replay,omitempty"`
 }
 
 type View struct {
@@ -370,6 +375,9 @@ func (e *Engine) deleteEvent(key string) {
 		}
 		if !ev.Manual {
 			e.M.Hidden[key] = true
+		} else if d := e.linkOf(key); d != "" {
+			e.M.Hidden[d] = true
+			delete(e.M.Link, d)
 		}
 		return
 	}
@@ -474,18 +482,43 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 
 	// 점수
 	fresh := [2]int{}
-	if first {
+	// 화면으로 점수를 읽는 동안에는 데이터가 점수를 바꾸지 않는다. 데이터는 늦거나 잠깐 되돌아가기도 해서,
+	// 뒤늦게 확인된 골이 한 번 더 올라갈 수 있다
+	live := !first && e.screenLive()
+	if live {
+		for i := range m.Auto {
+			m.Offset[i] += m.Auto[i] - s.Score[i]
+			m.Auto[i] = s.Score[i]
+		}
+		m.Pending, m.Skip, m.DropAt = [2]int{}, [2]int{}, [2]int64{}
+	} else if first {
 		m.Auto, m.Offset, m.Pending, m.Skip = s.Score, [2]int{}, [2]int{}, [2]int{}
 	} else {
 		for i := 0; i < 2; i++ {
+			if m.ByScreen && m.Offset[i] < 0 { // 화면이 끊긴 사이 데이터에 먼저 들어온 골
+				fresh[i] -= m.Offset[i]
+				m.Offset[i] = 0
+			}
 			d := s.Score[i] - m.Auto[i]
+			if d >= 0 {
+				m.DropAt[i] = 0
+			} else if m.Mode == "api" && m.Offset[i] >= 0 { // 잠깐 되돌아간 것일 수 있으니 이어질 때만 취소로 본다
+				if m.DropAt[i] == 0 {
+					m.DropAt[i] = nowMs()
+				}
+				if nowMs()-m.DropAt[i] < dropHold {
+					continue
+				}
+				m.DropAt[i] = 0
+			}
 			m.Auto[i] = s.Score[i]
 			for ; d > 0; d-- {
 				if m.Offset[i] > 0 { // 직접 먼저 올린 골을 API가 뒤따라 확인
 					m.Offset[i]--
-					if e.confirmManualGoal(i) {
+					switch e.confirmManualGoal(i) {
+					case "known":
 						m.Skip[i]++
-					} else {
+					case "":
 						m.Pending[i]++
 					}
 				} else {
@@ -509,10 +542,23 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 	}
 
 	// 이벤트
+	m.ByScreen = live
 	present := map[string]bool{}
 	merged := []Event{}
+	have := map[string]bool{}
+	for _, ev := range m.Events {
+		have[ev.Key] = true
+	}
 	for _, ev := range s.Events {
 		present[ev.Key] = true
+		if isGoal(ev.Kind) {
+			if k := m.Link[ev.Key]; k != "" && have[k] { // 우리가 먼저 기록해 둔 골이다
+				continue
+			}
+			if live && !have[ev.Key] {
+				continue
+			}
+		}
 		ev.Player = names.player(ev.PID, ev.Player)
 		ev.Assist = names.player(ev.AID, ev.Assist)
 		if p := e.findPlayer(e.playerSide(ev), ev.PID); p != nil {
@@ -533,18 +579,21 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 	}
 	// 골 기록이 취소되면 같은 선수의 다음 골을 다시 알릴 수 있게 정리
 	for k := range m.Notified {
-		if !present[k] && (strings.HasPrefix(k, "goal|") || strings.HasPrefix(k, "pen|") || strings.HasPrefix(k, "own|")) {
+		if !present[k] && !live && (strings.HasPrefix(k, "goal|") || strings.HasPrefix(k, "pen|") || strings.HasPrefix(k, "own|")) {
 			delete(m.Notified, k)
 			delete(m.Hidden, k)
 		}
 	}
 	for _, ev := range m.Events {
-		if ev.Manual {
+		if ev.Manual || !present[ev.Key] && isGoal(ev.Kind) && (live || m.DropAt[ev.Side] != 0) {
 			merged = append(merged, ev)
 		}
 	}
 	m.Events = merged
 	e.sortEvents()
+	if live {
+		e.fillScorers(s, names)
+	}
 
 	// 득점자 정보 없이 점수만 먼저 온 골
 	for i := 0; i < 2; i++ {
@@ -556,15 +605,51 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 	m.Synced = true
 }
 
-// API가 같은 골을 확인했으므로 직접 입력한 기록은 치운다. 득점자를 이미 알렸으면 true
-func (e *Engine) confirmManualGoal(side int) bool {
+const dropHold = 30_000
+
+// 화면에서 점수를 읽고 있다. 리플레이로 점수판이 잠깐 사라지는 동안도 읽는 중으로 본다
+func (e *Engine) screenLive() bool {
+	return e.M.Mode == "api" && nowMs()-e.M.ScreenAt < 150_000
+}
+
+// 데이터가 같은 골을 확인했으므로 직접 입력한 기록은 치운다.
+// 득점자까지 알린 골이면 known, 이미 데이터의 기록과 짝을 지은 골이면 linked
+func (e *Engine) confirmManualGoal(side int) string {
+	res := ""
 	for i, ev := range e.M.Events {
-		if ev.Manual && isGoal(ev.Kind) && ev.Side == side {
-			e.M.Events = append(e.M.Events[:i:i], e.M.Events[i+1:]...)
-			return ev.Player != ""
+		if !ev.Manual || !isGoal(ev.Kind) || ev.Side != side {
+			continue
+		}
+		if e.linkOf(ev.Key) != "" {
+			res = "linked"
+			continue
+		}
+		e.M.Events = append(e.M.Events[:i:i], e.M.Events[i+1:]...)
+		if ev.Player != "" {
+			return "known"
+		}
+		return ""
+	}
+	return res
+}
+
+func (e *Engine) linkOf(key string) string {
+	for d, k := range e.M.Link {
+		if k == key {
+			return d
 		}
 	}
-	return false
+	return ""
+}
+
+func (e *Engine) link(data, key string) {
+	if e.M.Link == nil {
+		e.M.Link = map[string]string{}
+	}
+	if old := e.linkOf(key); old != "" {
+		delete(e.M.Link, old)
+	}
+	e.M.Link[data], e.M.Notified[data] = key, true
 }
 
 func (e *Engine) announce(ev Event, fresh *[2]int) {

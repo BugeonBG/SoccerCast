@@ -19,6 +19,7 @@ func (e *Engine) screenScore(h, a int) {
 		return
 	}
 	prev := m.Screen
+	m.ScreenAt = nowMs()
 	m.Screen = ScreenState{true, now}
 	d := [2]int{h - prev.Score[0], a - prev.Score[1]}
 	if prev.Has && d == [2]int{} {
@@ -96,7 +97,7 @@ func (e *Engine) setScorer(key string, in Event) bool {
 		if ev.Key != key || !ev.Manual || !isGoal(ev.Kind) || !isGoal(in.Kind) {
 			continue
 		}
-		ev.Kind, ev.PID, ev.AID, ev.Player, ev.Assist = in.Kind, in.PID, in.AID, in.Player, in.Assist
+		ev.Kind, ev.PID, ev.AID, ev.Player, ev.Assist, ev.Filled = in.Kind, in.PID, in.AID, in.Player, in.Assist, false
 		if p := e.findPlayer(e.playerSide(*ev), ev.PID); p != nil {
 			ev.Player = p.Name
 		}
@@ -135,21 +136,51 @@ func (e *Engine) fillScorers(s Snapshot, names *Names) {
 		if s.Score[side] != e.score(side) || len(src) != s.Score[side] {
 			continue
 		}
-		ours := []*Event{} // 기록한 순서대로. 처음에 데이터로 받은 골(At 0)이 앞선다
+		// 이미 짝을 지은 것끼리 먼저 뺀다
+		rest, ours, used := []Event{}, []*Event{}, map[string]bool{}
+		for _, in := range src {
+			k := e.M.Link[in.Key]
+			for i := range e.M.Events {
+				if x := e.M.Events[i].Key; x == in.Key || x == k {
+					used[x], used[in.Key] = true, true
+				}
+			}
+			if !used[in.Key] {
+				rest = append(rest, in)
+			}
+		}
 		for i := range e.M.Events {
-			if ev := &e.M.Events[i]; isGoal(ev.Kind) && ev.Side == side {
+			if ev := &e.M.Events[i]; isGoal(ev.Kind) && ev.Side == side && !used[ev.Key] {
 				ours = append(ours, ev)
 			}
 		}
-		sort.SliceStable(ours, func(i, j int) bool { return ours[i].At < ours[j].At })
-		for i, k := len(ours)-1, len(src)-1; i >= 0 && k >= 0; i, k = i-1, k-1 {
-			ev, in := ours[i], src[k]
-			if !ev.Manual || ev.Player != "" || in.Player == "" {
+		sort.SliceStable(ours, func(i, j int) bool { return ours[i].At < ours[j].At }) // 기록한 순서대로
+		k := len(rest) - 1
+		for i := len(ours) - 1; i >= 0 && k >= 0; i, k = i-1, k-1 {
+			ev, in := ours[i], rest[k]
+			if in.Player == "" {
 				continue
 			}
 			in.Player, in.Assist = names.player(in.PID, in.Player), names.player(in.AID, in.Assist)
-			ev.Min, ev.Extra = in.Min, in.Extra
-			e.setScorer(ev.Key, in)
+			switch {
+			case !ev.Manual: // 데이터가 득점자를 고쳤다
+				*ev = in
+				e.M.Notified[in.Key] = true
+				continue
+			case ev.Player == "" || ev.Filled:
+				ev.Min, ev.Extra = in.Min, in.Extra
+				e.setScorer(ev.Key, in)
+				ev.Filled = true
+			}
+			e.link(in.Key, ev.Key) // 직접 고른 이름은 그대로 둔다
+		}
+		// 점수에는 들어 있지만 기록이 없는 골. 경기 도중에 연결한 때다
+		for ; k >= 0; k-- {
+			if in := rest[k]; in.Player != "" && !e.M.Hidden[in.Key] {
+				in.Player, in.Assist = names.player(in.PID, in.Player), names.player(in.AID, in.Assist)
+				e.M.Notified[in.Key] = true
+				e.M.Events = append(e.M.Events, in)
+			}
 		}
 	}
 	e.sortEvents()

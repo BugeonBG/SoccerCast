@@ -1,6 +1,6 @@
 // 중계 화면을 0.4초마다 읽는 워커. 조작판이 가려져 있어도 멈추지 않는다.
 importScripts('recog.js');
-let M=null,boxes=null,last=null,lastAt=0,evalAt=0,black=0,live=false,base=null,cand=null,miss=0,ck=[],ckSent=0,seen=0,judged=0,find=null,found=null,tried=0,auto=null;
+let M=null,boxes=null,last=null,lastAt=0,evalAt=0,black=0,live=false,base=null,cand=null,miss=0,ck=[],ckSent=0,seen=0,judged=0,find=null,found=null,tried=0,auto=null,aliveAt=0;
 const model=fetch('model.json').then(r=>r.json()).then(j=>M=Recog.decode(j));
 const cv=new OffscreenCanvas(8,8),cx=cv.getContext('2d',{willReadFrequently:true}),tiny=new OffscreenCanvas(32,18),tx=tiny.getContext('2d',{willReadFrequently:true});
 const cmd=(c,x={})=>fetch('api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:c,...x})}).then(r=>r.ok).catch(()=>false);
@@ -68,5 +68,6 @@ onmessage=async e=>{const m=e.data;
   live=false;postMessage({ended:true})}
 };
 setInterval(()=>{const now=performance.now();judge(now);
+ if(live&&base&&last?.home?.value!=null&&last?.away?.value!=null&&now-aliveAt>15000){aliveAt=now;cmd('screenAlive')}
  if(!last)return;const st=black>12?'black':now-lastAt>10000?'still':find||auto?'find':!boxes?'nobox':last.home?.value==null||last.away?.value==null?'lost':'ok';
  postMessage({st,home:last.home,away:last.away,clock:last.clock,size:last.size,shot:last.shot,tried:last.tried,wait:!!cand,ready:!!base})},400);

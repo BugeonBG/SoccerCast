@@ -502,6 +502,8 @@ func (a *App) run(c Cmd) error {
 		return a.save("config.json", a.Cfg)
 	case "screenStart":
 		m.Screen = ScreenState{}
+	case "screenAlive": // 점수판을 계속 읽고 있다
+		m.ScreenAt = nowMs()
 	case "screenScore":
 		if c.N < 0 || c.N > 19 || c.M < 0 || c.M > 19 {
 			return errors.New("읽은 점수가 올바르지 않습니다")
@@ -553,7 +555,7 @@ func (a *App) run(c Cmd) error {
 			m.Offset[c.Side] += c.N
 		}
 	case "resync":
-		m.Offset, m.Pending, m.Skip = [2]int{}, [2]int{}, [2]int{}
+		m.Offset, m.Pending, m.Skip, m.DropAt, m.Link = [2]int{}, [2]int{}, [2]int{}, [2]int64{}, nil
 		m.PenManual = false
 		m.Hidden = map[string]bool{}
 		kept := []Event{}

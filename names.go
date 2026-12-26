@@ -48,10 +48,8 @@ func (n *Names) player(id int, orig string) string {
 	if v, ok := n.Players[strconv.Itoa(id)]; ok && id != 0 && v != "" {
 		return v
 	}
-	if v, ok := playerDict[playerKey(orig)]; ok {
-		return v
-	}
-	return orig
+	v, _ := korean(orig)
+	return v
 }
 
 func rgb(h string) (r, g, b float64) {

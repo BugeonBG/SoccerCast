@@ -1,6 +1,0 @@
-*.exe
-*.old
-*.new
-latest.json
-dist/
-/notes.txt

@@ -18,7 +18,7 @@ import (
 )
 
 // 실행할 때 깃허브 릴리스에 새 버전이 있으면 받아서 바꾸고 다시 켠다.
-// 방송 도중에는 확인하지 않는다. 인터넷이 안 되거나 실패하면 지금 버전으로 그냥 켠다.
+// 켜 둔 동안에는 새 버전이 있다고 알리기만 하고, 누르면 켜 둔 채로 바꾼다(hot.go). 인터넷이 안 되거나 실패하면 지금 버전으로 그냥 켠다.
 
 // 깃허브에서 빌드할 때 -X main.repo=계정/저장소 로 넣는다. 비어 있으면 업데이트를 확인하지 않는다
 var repo string
@@ -35,7 +35,7 @@ type ReleaseFile struct {
 }
 
 type UpdateState struct {
-	State string `json:"state"` // get, fail, done
+	State string `json:"state"` // new(새 버전 있음), get, swap, fail, done, latest(지금이 최신), nocheck(확인 못 함)
 	Ver   string `json:"ver"`
 	Pct   int    `json:"pct"`
 	Msg   string `json:"msg"`
@@ -196,9 +196,11 @@ func (a *App) updateState() UpdateState {
 }
 
 // 켤 때 한 번: 업데이트를 확인하고 창을 연다
-func (a *App) launch(u string, show bool) {
+func (a *App) launch(u string, show bool, win int) {
 	open := func(path string) {
-		if show {
+		if show && hotStart {
+			go a.adoptWindow(u, win)
+		} else if show {
 			go a.runWindow(u + path)
 		}
 	}
@@ -221,33 +223,34 @@ func (a *App) launch(u string, show bool) {
 	base := updateBase()
 	if err != nil || base == "" || just != "" || a.Cfg.NoUpdate {
 		open("")
+		a.updateLoop(a.Cfg.NoUpdate)
 		return
 	}
 	rel, err := fetchRelease(base, 4*time.Second)
 	if err != nil || !newer(rel.Version, version) || a.Cfg.BadUpdate == rel.Version {
 		open("")
+		a.updateLoop(false)
 		return
 	}
 	a.setUpdate(UpdateState{State: "get", Ver: rel.Version})
 	open("/updating")
-	err = a.applyUpdate(base, rel, exe)
+	err = a.applyUpdate(base, rel, exe, false)
 	if err != nil {
 		a.setUpdate(UpdateState{State: "fail", Ver: rel.Version, Msg: err.Error()})
 		a.changed()
+		a.updateLoop(false)
 	}
 }
 
-func (a *App) applyUpdate(base string, rel Release, exe string) error {
-	kind := "main"
-	if testBuild != "" {
-		kind = "test"
-	}
-	if managerBuild != "" {
-		kind = "manager"
-	}
+func (a *App) applyUpdate(base string, rel Release, exe string, hot bool) error {
 	fresh := exe + ".new"
 	defer os.Remove(fresh)
-	err := download(base, rel.Files[kind], fresh, func(p int) { a.setUpdate(UpdateState{State: "get", Ver: rel.Version, Pct: p}) })
+	err := download(base, rel.Files[updateKind()], fresh, func(p int) {
+		a.setUpdate(UpdateState{State: "get", Ver: rel.Version, Pct: p})
+		if hot && p%5 == 0 {
+			a.changed()
+		}
+	})
 	if err != nil {
 		return err
 	}
@@ -261,6 +264,16 @@ func (a *App) applyUpdate(base string, rel Release, exe string) error {
 	a.E.mu.Unlock()
 	cmd := exec.Command(exe)
 	cmd.Env = append(os.Environ(), "SOCCERCAST_UPDATED=1")
+	if hot {
+		a.setUpdate(UpdateState{State: "swap", Ver: rel.Version, Pct: 100})
+		a.changed()
+		err := a.handOff(cmd)                                     // 잘되면 여기서 끝난다
+		for i := 0; i < 20 && os.Rename(exe, fresh) != nil; i++ { // 백신이 잠깐 붙들고 있을 수 있다
+			time.Sleep(250 * time.Millisecond)
+		}
+		os.Rename(exe+".old", exe)
+		return err
+	}
 	if err := cmd.Start(); err != nil { // 백신이 막는 등으로 새 파일이 안 켜지면 이전 것으로 되돌린다
 		os.Rename(exe, fresh)
 		os.Rename(exe+".old", exe)

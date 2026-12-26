@@ -683,7 +683,7 @@ func (a *App) guestRun(c Cmd) error {
 
 func (a *App) managerRun(c Cmd) error {
 	switch c.Cmd {
-	case "notesSeen", "autoUpdate", "discord":
+	case "notesSeen", "autoUpdate", "discord", "updCheck":
 		return a.run(c)
 	case "linkJoin":
 		code, ok := cleanCode(c.S)

@@ -113,6 +113,9 @@ func (f *Feeder) loop() {
 				}
 			} else {
 				tries = 0
+				if at := a.E.scorerNeeded(); at > 0 && F.Limit >= 1000 { // 횟수가 넉넉하면 득점자를 더 자주 찾는다
+					wait = min(wait, scorerPoll(nowMs()-at, F.Limit))
+				}
 			}
 			if level != "all" {
 				doneCount = 0
@@ -171,6 +174,8 @@ func lineupPoll(s Snapshot, tries int, now time.Time) time.Duration {
 // 골이 난 뒤 득점자가 들어올 때까지 조회하는 간격
 func scorerPoll(ageMs int64, limit int) time.Duration {
 	switch {
+	case limit >= 1000 && ageMs < 180_000:
+		return 5 * time.Second
 	case limit >= 1000:
 		return 10 * time.Second
 	case ageMs < 60_000:

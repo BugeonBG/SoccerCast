@@ -26,12 +26,14 @@ header h1{font-size:19px;font-weight:800;margin:0 auto 0 4px;color:var(--hdt)}
 #feed{display:flex;align-items:center;gap:8px;color:var(--hdt);font-size:14px}
 #feed i{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
 #feed.ok i,#feed.lineup i{background:var(--ok)}#feed.wait i,#feed.scorer i{background:var(--warn)}#feed.error{color:var(--hbad,var(--bad))}#feed.error i{background:var(--bad)}
-main{display:grid;grid-template-columns:212px minmax(0,1fr) minmax(340px,480px);gap:24px;padding:20px 24px 40px;max-width:1720px;margin:auto;align-items:start}
-#nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:20px}
-#nav button{background:none;color:var(--bf);text-align:left;padding:11px 14px;border-radius:8px;display:block;white-space:normal}#nav button[hidden]{display:none}#nav button:hover{background:var(--nh)}
-#nav b{display:block;font-size:17px;font-weight:700;line-height:1.35}#nav small{display:block;font-size:14px;font-weight:500;color:var(--bm);line-height:1.4;min-height:1.4em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{display:grid;grid-template-columns:216px minmax(0,1fr) minmax(340px,480px);gap:24px;padding:20px 24px 40px;max-width:1720px;margin:auto;align-items:start}
+#nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:20px}#nav .g{display:flex;flex-direction:column;gap:2px}#nav .g[hidden]{display:none}#nav h4{font-size:14px;font-weight:600;color:var(--bm);padding:0 12px;margin:16px 0 4px}#nav .g:first-of-type h4{margin-top:0}#nav button:not([hidden])+.g:first-of-type h4{margin-top:16px}
+#nav button{background:none;color:var(--bf);text-align:left;padding:7px 12px;border-radius:8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}#nav button[hidden]{display:none}#nav button:hover{background:var(--nh)}
+#nav b{font-size:17px;font-weight:600;line-height:1.4}#nav small{font-size:14px;font-weight:500;color:var(--bm);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
 #nav small.ok{color:var(--bok);font-weight:700}#nav small.warn{color:var(--bwarn);font-weight:700}
-#nav button[aria-current=page]{background:var(--ink);color:var(--inkt)}#nav button[aria-current=page] small{color:var(--inkm)}
+#nav button[aria-current=page]{background:var(--ink);color:var(--inkt)}#nav button[aria-current=page] b{font-weight:700}#nav button[aria-current=page] small{color:var(--inkm)}
+.sub{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-top:-8px}.sub button{background:none;border-radius:0;padding:8px 0;color:var(--bm);font-size:17px;border-bottom:3px solid transparent;margin-bottom:-1px}.sub button:hover{background:none;color:var(--bf)}.sub button[aria-current=page]{color:var(--bf);font-weight:700;border-color:var(--ink)}
+.fold>summary{cursor:pointer;font-size:18px;font-weight:700}.fold[open]>summary{margin-bottom:12px}
 .tab{display:flex;flex-direction:column;gap:16px}.tab[hidden]{display:none}
 .tab>.hd{display:flex;align-items:center;gap:12px;min-height:44px}.tab>.hd h2{font-size:26px;font-weight:800;line-height:1.2;margin-right:auto}
 h3{font-size:18px;font-weight:700;margin-bottom:12px}h3.sp{margin-top:24px}
@@ -53,6 +55,7 @@ aside{position:sticky;top:20px;display:flex;flex-direction:column}aside h3:not(:
 .tm .s span{font-size:80px;line-height:.95}
 .tm button{background:rgba(0,0,0,.28);color:#fff}.tm button:hover{background:rgba(0,0,0,.42)}
 .tm button.goal{background:#fff;color:#1A2036;font-size:22px;font-weight:800;padding:12px}.tm button.goal:hover{background:#E6EBF6}
+.tm.lt button{background:rgba(26,32,54,.12);color:#1A2036}.tm.lt button:hover{background:rgba(26,32,54,.22)}.tm.lt button.goal{background:#1A2036;color:#fff}.tm.lt button.goal:hover{background:#2E385A}
 .tm .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tm .g3 button{padding:9px 4px}
 .tm .sm{width:40px;padding:8px 0}
 #ck{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
@@ -67,7 +70,7 @@ aside{position:sticky;top:20px;display:flex;flex-direction:column}aside h3:not(:
 #ev{display:flex;flex-direction:column;max-height:380px;overflow:auto}
 #ev div{display:grid;grid-template-columns:56px 6px 1fr auto auto;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
 #ev div:last-child{border:0}
-#ev .num{font-size:20px;text-align:right}#ev i{height:24px}
+#ev .num{font-size:20px;text-align:right}#ev i{height:24px;box-shadow:0 0 0 1px rgba(41,36,29,.25)}
 #ev p.e,.empty{color:var(--mut);padding:8px 0}
 /* 라인업 편집 */
 .lu{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -94,9 +97,10 @@ ol{padding-left:22px}ol li{margin-bottom:6px}
 a{color:var(--lk)}
 #toast{position:fixed;border:0;margin:0;inset:auto;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--inkt);font-weight:700;padding:12px 20px;border-radius:8px;max-width:90vw}
 #toast.bad{background:#FFD9D5;color:#7A1710}
+#upB{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#1A2036;color:#fff;padding:10px 20px;font-weight:700}#upB.on{display:flex}#upB span{flex:1 1 320px}#upB button{background:#fff;color:#1A2036;border-color:#fff}#upB button.q{background:none;color:#fff;border-color:rgba(255,255,255,.45)}#upB .bar{flex:0 1 220px;height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}#upB .bar i{display:block;height:100%;background:#fff;transition:width .3s}
 #dead{display:none;color:#fff;background:#A3231A;padding:10px 20px;font-weight:700}
-@media(max-width:1180px){main{grid-template-columns:180px minmax(0,1fr)}aside{grid-column:2;position:static}}
-@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#nav{flex-flow:row wrap;position:static}#nav small{display:none}aside{grid-column:1}.lu{grid-template-columns:1fr}}
+@media(max-width:1180px){main{grid-template-columns:204px minmax(0,1fr)}aside{grid-column:2;position:static}}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#nav{flex-flow:row wrap;position:static}#nav .g{display:contents}#nav small,#nav h4{display:none}aside{grid-column:1}.lu{grid-template-columns:1fr}}
 @media(max-width:480px){main{padding:12px}.box{padding:12px}.tm .g3{grid-template-columns:1fr 1fr}}
 #shot{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #shot canvas{height:72px;max-width:min(420px,100%);object-fit:contain;background:#D9CCB4;border-radius:4px;display:block}#rdC{font-size:24px}
@@ -126,7 +130,7 @@ a{color:var(--lk)}
 #pl .out,#pl .lose{color:var(--mut);text-decoration:line-through}#pl .win,#pl .now{color:var(--ok);font-weight:700}
 #dcT{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spo{font-size:18px;font-weight:700;min-width:148px;min-height:36px;padding:4px 10px}.spo[aria-expanded=false]{background:#3A3D45;color:#fff;font-size:14px;font-weight:600}.spo[aria-expanded=false]:hover{background:#50545E}.spo[aria-expanded=true]{user-select:text}
 #fbT{display:block;width:100%;font:inherit;line-height:1.6;color:var(--fg);background:var(--in);border:1px solid var(--line);border-radius:6px;padding:12px 13px;resize:vertical;min-height:150px}textarea:focus-visible{outline:3px solid #2F62D9;outline-offset:2px}
-#lsty .hint{margin:14px 0 8px}#lsty>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}#lsty button{background:none;padding:6px 4px;display:grid;gap:5px;justify-items:center;font-size:15px}#lsty button:hover{background:var(--p2)}#lsty svg{width:100%;max-width:92px;display:block}#lsty button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
+#lsty .hint{margin:14px 0 8px}#lsty .fold{margin-top:18px}#lsty .fold>summary{font-size:16px}#lsty div{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}#lsty button{background:none;padding:6px 4px;display:grid;gap:5px;justify-items:center;font-size:15px}#lsty button:hover{background:var(--p2)}#lsty svg{width:100%;max-width:92px;display:block}#lsty button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
 /* 패치노트 */
 .nt details{border-top:1px solid var(--line);padding:10px 0}.nt details:first-child{border-top:0;padding-top:0}.nt summary{cursor:pointer;font-weight:700;font-size:17px}.nt summary span,.nt h4 span{font-weight:500;font-size:14px;color:var(--mut);margin-left:10px}
 .nt h4{font-size:18px;font-weight:800;margin-top:18px}.nt h4:first-child{margin-top:0}
@@ -154,17 +158,25 @@ a{color:var(--lk)}
 .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.kv button{padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;font-size:15px;white-space:normal}.kv button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}.kv .a{font-size:14px;height:41px;display:grid;place-items:center;text-align:center;line-height:1.3}
 .kt details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.kt summary{cursor:pointer;font-weight:700;padding:4px 0}.kc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:10px 0}.kc label{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:15px}.kc .w{grid-column:1/-1;grid-template-columns:90px minmax(0,1fr)}.kc input[type=color]{width:52px}
 @media(max-width:560px){.cl{grid-template-columns:minmax(0,1fr) 58px auto}.cl .hx{display:none}#ps>div{grid-template-columns:auto minmax(0,1fr) auto}#ps .txt{grid-row:2}}
+/* 캡처 상태 */
+#cap{background:var(--p);border-radius:10px;padding:12px 14px;border-left:5px solid var(--mut)}#cap[hidden]{display:none}#cap.ok{border-color:var(--ok)}#cap.bad{border-color:var(--warn)}#cap .ch{display:flex;align-items:center;gap:10px}#cap .ch b{flex:1;font-size:17px}#cap.ok .ch b{color:var(--ok)}#cap.bad .ch b{color:var(--warn)}#cap .ch i{width:12px;height:12px;border-radius:50%;background:var(--mut);flex:none}#cap.ok .ch i{background:var(--ok)}#cap.bad .ch i{background:var(--warn)}
+#cap .ch button{padding:6px 12px}#cap .cb{display:flex;align-items:center;gap:16px;margin-top:10px}#cap .cb[hidden]{display:none}#cap canvas{height:44px;max-width:190px;object-fit:contain;background:#D9CCB4;border-radius:4px;margin-right:auto}#cap .cb div{text-align:center}#cap .cb span{display:block;font-size:14px;color:var(--mut)}#cap strong{font-size:24px;line-height:1.2}#cap p{margin-top:8px;font-size:15px;color:var(--mut)}#cap p:empty{display:none}
+/* 이미 들어간 골 */
+.near{background:var(--p2);border-radius:8px;padding:12px 14px;margin-bottom:14px}.near p{margin-bottom:10px;font-weight:600}
+/* API 상태 */
+.kst{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;background:var(--p2);margin-bottom:16px}.kst>i{width:12px;height:12px;border-radius:50%;background:var(--mut);flex:none}.kst.ok>i{background:var(--ok)}.kst.bad>i{background:var(--warn)}.kst>div{flex:1;min-width:0}.kst b{display:block;font-size:18px}.kst.ok b{color:var(--ok)}.kst.bad b{color:var(--warn)}.kst span{font-size:15px;color:var(--mut)}.kst button{background:var(--p)}
 /* 매니저 */
 #asd[hidden]{display:none}
 #mgE>div{display:grid;grid-template-columns:52px auto 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line)}#mgE>div:first-child{border-top:0}#mgE .num{color:var(--mut)}
 #nav button:disabled{opacity:.45;cursor:default}#jnF .fld{display:block;max-width:420px}#jnF input{width:100%}#jnC{font-size:24px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}#jnC::placeholder{text-transform:none;font-weight:400}
-#mgO .spo[aria-expanded=true]{font-size:24px;letter-spacing:.12em;padding:2px 10px}.mg .kt .sv,.mg .kt .do,.mg .kt .rs,.mg label:has(#oKitC){display:none}
+#mgO .spo[aria-expanded=true]{font-size:24px;letter-spacing:.12em}#mgC{min-width:190px;min-height:46px;padding:2px 10px}.mg .kt .sv,.mg .kt .do,.mg .kt .rs,.mg label:has(#oKitC){display:none}
 </style></head><body>
 <div id="dead" role="alert">프로그램과 연결이 끊겼습니다. 프로그램 창이 켜져 있는지 확인하세요. 다시 켜면 자동으로 연결됩니다.</div>
+<div id="upB" role="status"></div>
 <header><div id="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1A2036"/><path d="M18 10h16L24 54H8z" fill="#0F86AC"/><path d="M40 10h16L46 54H30z" fill="#E4572E"/></svg>SoccerCast</div><h1 id="ttl">축구 입중계</h1><b id="tag" hidden></b><div id="feed" role="status"><i></i><span></span></div>
 <button onclick="openPick()" class="pri" id="pickB">경기 선택</button><button onclick="window.open('guide')">사용법</button></header>
 <main>
-<nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="join" hidden><b>방송 연결</b><small></small></button><button data-n="sched"><b>경기 일정</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="kit"><b>유니폼</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="color"><b>색상</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="mgr"><b>매니저</b><small></small></button><button data-n="save"><b>설정 저장</b><small></small></button><button data-n="set"><b>설정</b><small></small></button><button data-n="ask"><b>문의와 의견</b><small>디스코드로 받습니다</small></button></nav>
+<nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="join" hidden><b>방송 연결</b><small></small></button><div class="g"><h4>경기</h4><button data-n="sched"><b>경기 일정</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="kit"><b>유니폼</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button></div><div class="g"><h4>방송</h4><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="mgr"><b>매니저</b><small></small></button></div><div class="g"><h4>프로그램</h4><button data-n="set"><b>설정</b><small></small></button><button data-n="ask"><b>문의와 의견</b><small></small></button></div></nav>
 <div id="body">
 <div class="tab" data-t="test" hidden><div class="hd"><h2>다시보기 시험</h2><button id="tCopy">결과 복사</button></div>
  <section class="box"><h3>준비</h3><ol class="ck" id="tc"></ol></section>
@@ -173,7 +185,7 @@ a{color:var(--lk)}
 <div class="tab" data-t="game" hidden><div class="hd"><h2>경기 진행</h2></div>
  <section class="box"><div id="ck"><span class="v num"></span><span class="st"></span></div>
   <div class="row" id="per"></div>
-  <div class="row"><button id="ckT" onclick="cmd('clockToggle')"></button><button onclick="cmd('clockAdd',{n:-60})">-1분</button><button onclick="cmd('clockAdd',{n:-5})">-5초</button><button onclick="cmd('clockAdd',{n:5})">+5초</button><button onclick="cmd('clockAdd',{n:60})">+1분</button>
+  <div class="row"><button id="ckT" onclick="cmd('clockToggle')"></button><button onclick="cmd('clockAdd',{n:-60})">-1분</button><button onclick="cmd('clockAdd',{n:-5})">-5초</button><button onclick="cmd('clockAdd',{n:5})">+5초</button><button onclick="cmd('clockAdd',{n:60})">+1분</button><button id="ckE">시각 적기</button>
    <label class="row" style="margin:0">추가시간 <select id="add" style="width:88px"></select></label></div>
   </section>
  <section class="box"><div id="sc"></div><div id="penBox" class="row" style="margin-top:14px"></div><div id="off"><span>직접 고친 점수가 있어 데이터와 다릅니다.</span><button onclick="if(confirm('직접 입력한 점수와 기록, 라인업 수정을 지우고 데이터 값으로 맞출까요?'))cmd('resync')">데이터에 맞추기</button></div></section>
@@ -190,13 +202,13 @@ a{color:var(--lk)}
   <p class="hint" id="dtx" style="margin-top:12px">점수, 득점자, 카드, 교체를 모두 데이터로 받습니다.</p></section>
  <section class="box" id="alertDemo"><p>연습 경기에서는 골이 저절로 들어갑니다. 실제 경기를 고르면 여기서 중계 창을 연결합니다.</p></section></div>
 <div class="tab" data-t="lineup" hidden><div class="hd"><h2>라인업</h2><span class="hint" id="luS"></span><button id="luB" class="pri" onclick="saveLu()" disabled>라인업 저장</button></div>
- <section class="box"><p class="hint" style="margin-bottom:12px">한글 이름으로 고쳐 저장하면 다음 경기에도 그대로 나옵니다. 이름 칸에 여러 줄을 붙여넣으면 아래로 차례대로 채워집니다. 선발은 골키퍼부터, 각 줄의 왼쪽 선수부터 적으세요.</p><div class="lu" id="lu"></div></section></div>
+ <section class="box"><p class="hint" style="margin-bottom:12px">골키퍼부터 차례로 적습니다. 이름 여러 줄을 한 번에 붙여넣어도 됩니다. 고친 이름은 다음 경기에도 남습니다.</p><div class="lu" id="lu"></div></section></div>
 <div class="tab" data-t="sched" hidden><div class="hd"><h2>경기 일정</h2><span class="hint" id="epS"></span></div>
  <section class="box"><div class="seg" id="epL" style="margin-bottom:14px"><button data-v="en">프리미어리그</button><button data-v="es">라리가</button><button data-v="cl">챔피언스리그</button></div><p class="hint" id="epH" style="margin-bottom:12px"></p>
   <div class="row ep0"><button id="epP" aria-label="이전 라운드">이전</button><select id="epR" aria-label="라운드"></select><button id="epN" aria-label="다음 라운드">다음</button><select id="epT" aria-label="팀" style="margin-left:auto"></select><button id="epF">새로 받기</button></div>
   <div id="ep" aria-live="polite"></div></section></div>
 <div class="tab" data-t="kit" hidden><div class="hd"><h2>유니폼</h2><span class="hint" id="kitS"></span></div>
- <section class="box"><p class="hint" style="margin-bottom:14px">오늘 입고 나온 유니폼을 고르면 라인업에 바로 나옵니다. 프리미어리그는 20팀의 홈, 원정, 서드가 들어 있습니다. 라리가와 챔피언스리그 팀은 홈 유니폼만 전통 색으로 들어 있어, 다르면 색을 직접 고르세요.</p><div class="lu" id="kits"></div>
+ <section class="box"><p class="hint" style="margin-bottom:14px">오늘 입고 나온 유니폼을 고르세요. 다르면 아래에서 색을 직접 고릅니다.</p><div class="lu" id="kits"></div>
   <div class="opts" style="margin-top:16px"><label><input type="checkbox" id="oKitC">점수판과 라인업의 팀 색도 유니폼에 맞추기</label></div></section></div>
 <div class="tab" data-t="pred" hidden><div class="hd"><h2>승부 예측</h2><span class="hint" id="pn"></span></div>
  <section class="box"><form id="pf"><textarea id="pi" rows="1" aria-label="예측 입력" placeholder="닉네임 2:1  또는  닉네임 홈승"></textarea></form>
@@ -205,16 +217,16 @@ a{color:var(--lk)}
   <div id="pl"></div></section></div>
 <div class="tab" data-t="look" hidden><div class="hd"><h2>화면 꾸미기</h2></div>
  <section class="box"><h3 id="lookT"></h3><p class="hint" id="lookN"></p><div class="seg" id="lside" style="margin-top:10px"><button data-v="both">양 팀</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
-  <div class="seg" id="steam" style="margin-top:10px"><button data-v="both">양쪽에 한 팀씩</button><button data-v="auto">두 팀 번갈아</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
+  <div class="seg" id="steam" style="margin-top:10px"><button data-v="both">양쪽에 한 팀씩</button><button data-v="one">한 경기장에 두 팀</button><button data-v="auto">두 팀 번갈아</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
   <div id="lsty"></div>
   <div class="opts" id="sopt"><label id="lRight"><input type="checkbox" id="oRight">오른쪽에 두기</label><label><input type="checkbox" id="oBug">점수판 함께 표시</label><label><input type="checkbox" id="oFlip">선수 좌우 뒤집기</label></div>
-  <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div></section>
- <section class="box"><h3>알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
+  <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label><input type="checkbox" id="oCkD">시계를 점수판 아래에 두기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div></section>
+ <section class="box"><h3>알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label><label><input type="checkbox" id="oSp">늦게 확인된 득점자를 따로 알리기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
  <label class="fld" style="display:block;margin-top:14px"><span>골과 당첨자 발표 연출</span><select id="gB"><option value="cast">중계 느낌 (띠가 지나가고 아래에 자막)</option><option value="big">화면 전체 (약 4초 동안 덮은 뒤 아래 띠)</option><option value="small">작게 (아래 띠만)</option></select></label>
  </section>
  <section class="box"><h3>제목</h3><label class="fld" style="display:block;"><span>중계 보드 위쪽 제목</span><input id="lgN" maxlength="30"></label>
  </section></div>
-<div class="tab" data-t="color" hidden><div class="hd"><h2>색상</h2></div>
+<div class="tab" data-t="color" hidden><div class="hd"><h2>화면 꾸미기</h2></div>
  <section class="box"><h3>프로그램 배경</h3><div id="sw"></div>
   <div class="cl" data-c="bg"><span><b>직접 고르기</b><small>글자와 칸의 색은 배경에 맞춰 저절로 바뀝니다</small></span><input type="color" aria-label="직접 고르기 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="직접 고르기 색상 코드"><button>기본색</button></div><div class="cl" data-c="accent"><span><b>강조색</b><small>고른 메뉴와 주요 버튼</small></span><input type="color" aria-label="강조색 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="강조색 색상 코드"><button>기본색</button></div></section>
  <section class="box"><h3>방송 화면</h3><div class="cl" data-c="plate"><span><b>밝은 칸</b><small>시계, 라인업 위쪽, 중계 보드 제목</small></span><input type="color" aria-label="밝은 칸 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="밝은 칸 색상 코드"><button>기본색</button></div><div class="cl" data-c="dark"><span><b>진한 칸</b><small>점수, 승부 예측 배경</small></span><input type="color" aria-label="진한 칸 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="진한 칸 색상 코드"><button>기본색</button></div><div class="cl" data-c="grass"><span><b>잔디</b><small>전체 라인업의 배경</small></span><input type="color" aria-label="잔디 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="잔디 색상 코드"><button>기본색</button></div>
@@ -223,13 +235,13 @@ a{color:var(--lk)}
  <section class="box"><h3>같은 컴퓨터에서 OBS를 쓸 때</h3><ol><li>소스 목록에서 + 를 누르고 브라우저를 고릅니다.</li><li>아래 주소를 URL에 넣고 너비 1920, 높이 1080으로 맞춥니다.</li><li>이 소스를 캐릭터나 캠보다 위에 둡니다. 옆 라인업 화면은 라인업과 점수판 말고는 투명합니다.</li></ol>
  <div class="url"><input readonly id="u1" aria-label="방송 화면 주소"><button onclick="copy('u1')">주소 복사</button></div>
 </section>
- <section class="box"><h3>컴퓨터 두 대로 방송할 때 (투컴)</h3><p class="hint" style="margin-bottom:8px">OBS가 다른 컴퓨터에 있을 때 켭니다. 두 컴퓨터가 같은 공유기에 연결되어 있어야 합니다. 방송 화면만 보이고 조작판은 열리지 않습니다.</p>
+ <section class="box"><details class="fold" id="obs2"><summary>컴퓨터 두 대로 방송할 때 (투컴)</summary><p class="hint" style="margin-bottom:8px">OBS가 다른 컴퓨터에 있을 때 켭니다. 두 컴퓨터가 같은 공유기에 연결되어 있어야 합니다. 방송 화면만 보이고 조작판은 열리지 않습니다.</p>
  <button id="lanB" style="margin-bottom:10px"></button>
  <div id="lanU" hidden><p class="hint">윈도우 방화벽 창이 뜨면 <b>개인 네트워크</b>에 체크하고 허용을 누르세요. 그다음 방송 컴퓨터의 OBS 브라우저 소스에 아래 주소를 넣습니다.</p><div class="url"><input readonly id="u3" aria-label="다른 컴퓨터용 방송 화면 주소"><button onclick="copy('u3')">주소 복사</button></div><p class="hint" id="lanM" style="margin-bottom:14px"></p></div>
-</section>
- <section class="box"><h3>프릭샷처럼 브라우저 소스가 없을 때</h3><ol><li>아래 초록 배경 주소를 크롬에서 열고 F11로 전체 화면을 만듭니다.</li><li>방송 프로그램에서 그 화면을 추가하고 크로마키로 초록색을 뺍니다.</li></ol>
- <div class="url"><input readonly id="u2" aria-label="초록 배경 주소"><button onclick="copy('u2')">주소 복사</button></div></section></div>
-<div class="tab" data-t="save" hidden><div class="hd"><h2>설정 저장</h2></div>
+</details></section>
+ <section class="box"><details class="fold"><summary>프릭샷처럼 브라우저 소스가 없을 때</summary><ol><li>아래 초록 배경 주소를 크롬에서 열고 F11로 전체 화면을 만듭니다.</li><li>방송 프로그램에서 그 화면을 추가하고 크로마키로 초록색을 뺍니다.</li></ol>
+ <div class="url"><input readonly id="u2" aria-label="초록 배경 주소"><button onclick="copy('u2')">주소 복사</button></div></details></section></div>
+<div class="tab" data-t="save" hidden><div class="hd"><h2>화면 꾸미기</h2></div>
  <section class="box"><h3>지금 설정 저장하기</h3><p class="hint">색상, 화면 꾸미기, 알림 시간, 골 연출, 데이터로 받을 것을 한 벌로 저장합니다. API 키와 경기 내용은 들어가지 않습니다.</p>
   <form class="url" id="psF" style="margin:0"><input id="psN" maxlength="20" placeholder="예: 평소 방송" aria-label="저장할 이름"><button class="pri">저장</button></form></section>
  <section class="box"><h3>저장한 설정</h3><div id="ps"></div></section>
@@ -238,16 +250,16 @@ a{color:var(--lk)}
  <section class="box" id="jnA"><p style="margin-bottom:14px">방송인에게 받은 초대 코드 8자리를 넣고 연결하세요. 여기서 누른 골, 득점자, 도움, 카드, 교체가 그 방송 화면에 바로 나갑니다.</p>
   <form id="jnF"><label class="fld"><span>초대 코드</span><input id="jnC" autocomplete="off" spellcheck="false" maxlength="12" placeholder="예: K7M24XQ9"></label><label class="fld" style="margin-top:12px"><span>내 이름 (방송인에게 보입니다)</span><input id="jnN" maxlength="12" autocomplete="off" placeholder="매니저"></label><div class="row" style="margin-top:16px"><button class="pri">연결</button></div></form></section>
  <section class="box" id="jnB" hidden><h3 id="jnT"></h3><p id="jnM"></p><div class="row" style="margin-top:14px"><button class="pri" id="jnG">경기 진행으로</button><button id="jnX">연결 끊기</button></div></section>
- <section class="box"><h3>하는 방법</h3><ol class="ck"><li>골이 들어가면 경기 진행에서 팀의 골 버튼을 누릅니다. 득점자를 모르면 바로 알리기부터 누르세요.</li><li>득점자와 도움은 나중에 경기 기록의 득점자 고르기로 넣으면 방송에 이름이 나옵니다.</li><li>방송이 화면에서 점수를 읽는 중이면 골은 저절로 들어갑니다. 그때는 득점자만 넣으면 됩니다.</li></ol></section></div>
-<div class="tab" data-t="mgr" hidden><div class="hd"><h2>매니저</h2><span class="hint" id="mgS"></span></div>
- <section class="box"><p>데이터가 안 들어올 때 매니저가 다른 집에서 인터넷으로 골, 득점자, 도움, 카드, 교체를 대신 띄웁니다. 매니저는 매니저 프로그램을 씁니다.</p>
-  <div class="row" style="margin-top:14px"><button id="mgB"></button></div>
-  <div id="mgO" hidden><h3 class="sp">초대 코드</h3><p class="hint">이 코드를 아는 사람은 방송 화면을 바꿀 수 있습니다. 방송에 보이지 않게 하고 매니저에게만 보내세요.</p>
-   <div class="row" style="margin-top:12px"><button id="mgC" class="spo" style="min-width:190px"></button><button class="pri" id="mgQ">코드 복사</button><button id="mgP">프로그램 주소까지 복사</button><button class="txt" id="mgN">새 코드</button></div>
-   <p class="hint" style="margin-top:8px">코드는 SoccerCast를 켤 때마다 새로 만들어집니다. 매니저 프로그램이 아직 없는 사람에게는 프로그램 주소까지 복사해서 보내세요.</p>
-   <h3 class="sp">들어와 있는 매니저</h3><p id="mgL"></p></div></section>
+ <section class="box"><h3>하는 방법</h3><ol class="ck"><li>골이 들어가면 경기 진행에서 팀의 골 버튼을 누릅니다. 득점자를 모르면 바로 알리기부터 누르세요.</li><li>득점자와 도움은 나중에 경기 기록의 득점자 고르기로 넣으면 라인업의 그 선수에게 공이 붙습니다.</li><li>방송이 화면에서 점수를 읽는 중이면 골은 저절로 들어갑니다. 그때는 득점자만 넣으면 됩니다.</li></ol></section></div>
+<div class="tab" data-t="mgr" hidden><div class="hd"><h2>매니저</h2><span class="hint" id="mgS"></span><button id="mgX">연결 끄기</button></div>
+ <section class="box" id="mgF"><p>다른 집에 있는 매니저가 골, 득점자, 도움, 카드, 교체를 대신 띄울 수 있습니다. 켜면 초대 코드가 나옵니다.</p><div class="row" style="margin-top:16px"><button id="mgB" class="pri">매니저 연결 켜기</button></div></section>
+ <section class="box" id="mgO" hidden><h3>초대 코드</h3>
+  <div class="row"><button id="mgC" class="spo"></button><button class="pri" id="mgQ">코드 복사</button><button class="txt" id="mgN">새 코드</button></div>
+  <p class="hint" style="margin-top:10px">매니저에게만 보내세요. SoccerCast를 켤 때마다 바뀝니다.</p>
+  <h3 class="sp">들어와 있는 매니저</h3><p id="mgL"></p>
+  <h3 class="sp">매니저 프로그램이 없다면</h3><div class="row"><button id="mgP">받는 주소와 코드 함께 복사</button></div></section>
  <section class="box" id="mgH"><h3>매니저가 한 일</h3><div id="mgE"></div></section>
- <section class="box"><h3>연결 방식</h3><p class="hint">두 프로그램은 무료 공개 중계 서버 두 곳(EMQX, HiveMQ)을 함께 거쳐 이어집니다. 내용은 초대 코드로 암호화해 보내므로 중계 서버에서는 볼 수 없습니다. 무료 서버라 드물게 느리거나 끊길 수 있고, 그때는 저절로 다시 잇습니다.</p></section></div>
+ <section class="box"><details class="fold"><summary>연결 방식</summary><p class="hint">두 프로그램은 무료 공개 중계 서버 두 곳(EMQX, HiveMQ)을 함께 거쳐 이어집니다. 내용은 초대 코드로 암호화해 보내므로 중계 서버에서는 볼 수 없습니다. 무료 서버라 드물게 느리거나 끊길 수 있고, 그때는 저절로 다시 잇습니다.</p></details></section></div>
 <div class="tab" data-t="ask" hidden><div class="hd"><h2>문의와 의견</h2></div>
  <section class="box"><h3 id="dcT">문의는 디스코드 아이디: <button id="dcI" class="spo"></button></h3><p class="hint">가려진 곳을 누르면 아이디가 보입니다. 디스코드에서 이 아이디로 친구 추가를 한 뒤 메시지를 보내면 됩니다.</p>
   <div class="row"><button id="dcC">아이디 복사</button></div></section>
@@ -257,14 +269,15 @@ a{color:var(--lk)}
   <div class="opts" style="margin:8px 0 14px"><label><input type="checkbox" id="fbI" checked>프로그램 버전과 연결 상태 함께 넣기</label><span class="hint" id="fbN" style="margin-left:auto"></span></div>
   <div class="row"><button class="pri" id="fbC">내용 복사</button><button id="fbD">디스코드 열기</button><button class="txt" id="fbX" style="margin-left:auto">지우기</button></div></section></div>
 <div class="tab" data-t="set" hidden><div class="hd"><h2>설정</h2></div>
- <section class="box" id="setK"><h3>API 키</h3><form onsubmit="saveKey(event,'k2')"><label class="fld"><span id="kS"></span></label><div class="url"><input id="k2" type="password" autocomplete="off" placeholder="새 API 키" aria-label="새 API 키"><button>키 저장</button></div></form><label class="fld"><span>경기 중 데이터 갱신 간격 (카드, 교체까지 받을 때만)</span><select id="iv" aria-describedby="ivh"><option value="0">자동 (남은 횟수에 맞춰 조절)</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option></select></label>
+ <section class="box" id="setK"><h3>API 연결</h3><div id="kS" class="kst" role="status"><i></i><div><b></b><span></span></div><button type="button" id="kC">다시 확인</button></div><form onsubmit="saveKey(event,'k2')"><label class="fld"><span id="kL"></span></label><div class="url"><input id="k2" type="password" autocomplete="off" placeholder="새 API 키" aria-label="새 API 키"><button>키 저장</button></div></form><label class="fld"><span>경기 중 데이터 갱신 간격 (카드, 교체까지 받을 때만)</span><select id="iv" aria-describedby="ivh"><option value="0">자동 (남은 횟수에 맞춰 조절)</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option></select></label>
  <p class="hint" style="margin:6px 0 16px">무료 요금제는 하루 100번까지 조회할 수 있어 자동을 권합니다.</p>
 </section>
- <section class="box"><h3>프로그램</h3><p id="verT"></p><div class="opts" id="upO"><label><input type="checkbox" id="oUp">켤 때 새 버전이 있으면 자동으로 업데이트</label></div>
+ <section class="box"><h3>프로그램</h3><p id="verT"></p><div class="opts" id="upO"><label><input type="checkbox" id="oUp">켤 때 새 버전이 있으면 자동으로 업데이트</label></div><div class="row" id="upR" style="margin-top:12px;align-items:center"><button id="upC">새 버전 확인</button><span id="upT" role="status"></span></div>
  <div class="row" style="margin-top:14px"><button onclick="quit()">프로그램 끝내기</button></div></section>
  <section class="box"><h3>패치노트</h3><div id="ntL" class="nt"></div></section></div>
 </div>
 <aside id="asd"><h3>방송에 나가는 화면</h3><div id="pv"><iframe src="overlay?preview" title="방송 화면 미리보기" tabindex="-1"></iframe></div>
+ <section id="cap" hidden><div class="ch"><i></i><b role="status"></b><button id="capB"></button></div><div class="cb"><canvas aria-label="지금 읽고 있는 점수판"></canvas><div><span>읽은 점수</span><strong class="num" id="capR"></strong></div><div><span>방송 점수</span><strong class="num" id="capS"></strong></div></div><p id="capM"></p></section>
  <h3>화면 바꾸기</h3><div class="seg" id="scene"><button data-v="side">옆 라인업</button><button data-v="pred">승부 예측</button><button data-v="board">중계 보드</button><button data-v="bug">점수판만</button><button data-v="lineup">전체 라인업</button><button data-v="off">모두 숨기기</button></div></aside>
 </main>
 
@@ -365,17 +378,33 @@ setInterval(tick,200);
 const LG={};function lg(t){const u=t.logo;if(!u)return'';if(LG[u]===undefined){LG[u]=0;const i=new Image();i.onload=()=>{LG[u]=1;luKey='';render()};i.src=u}return LG[u]?`<img class="lg" src="${esc(u)}" alt="">`:''}
 // 왼쪽 메뉴. 각 칸 아래에 지금 상태를 한 줄로 보여 준다
 let cur='';
+// 화면 꾸미기 안의 세 갈래
+const SUB={color:'look',save:'look'};
+$$('.tab[data-t=look] .hd,.tab[data-t=color] .hd,.tab[data-t=save] .hd').forEach(h=>h.insertAdjacentHTML('afterend','<div class="sub"><button data-go="look">모양과 알림</button><button data-go="color">색상</button><button data-go="save">설정 저장</button></div>'));
+$$('.sub button').forEach(b=>b.onclick=()=>nav(b.dataset.go));
 const MG=['join','game','lineup','kit','pred','set','ask'];
-function nav(k){if(k!=='ask')spoil(false);if(k!=='mgr')codeHide();if(k==='mgr'||k==='join')loadLink();if(S?.admin&&(!MG.includes(k)||!S.link.has&&!['set','ask'].includes(k)))k=S.link.has?'game':'join';if(!$(`.tab[data-t="${k}"]`)||k==='test'&&S&&!S.test)k='game';cur=k;if(k==='sched')loadEp();try{sessionStorage.tab=k}catch{}$$('.tab').forEach(t=>t.hidden=t.dataset.t!==k);$$('#nav button').forEach(b=>b.dataset.n===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+function nav(k){if(k!=='ask')spoil(false);if(k!=='mgr')codeHide();if(k==='mgr'||k==='join')loadLink();if(S?.admin&&(!MG.includes(k)||!S.link.has&&!['set','ask'].includes(k)))k=S.link.has?'game':'join';if(!$(`.tab[data-t="${k}"]`)||k==='test'&&S&&!S.test)k='game';cur=k;if(k==='sched')loadEp();try{sessionStorage.tab=k}catch{}$$('.tab').forEach(t=>t.hidden=t.dataset.t!==k);$$('.sub button').forEach(b=>b.dataset.go===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$$('#nav button').forEach(b=>b.dataset.n===(SUB[k]||k)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
 $$('#nav button').forEach(b=>b.onclick=()=>nav(b.dataset.n));
+// 어느 화면에서든 중계 캡처가 되고 있는지 보인다
+let capOk=0,capDiff=0;
+function drawCap(){const c=$('#cap');c.hidden=!!S.admin||S.mode==='demo'||S.feed.source!=='screen';if(c.hidden)return;
+ const m=scan||{},on=!!trk,ok=on&&m.st==='ok',num=o=>o&&o.value!=null?o.value:'?',now=Date.now(),both=ok&&m.home?.value!=null&&m.away?.value!=null,diff=both&&(m.home.value!==S.score[0]||m.away.value!==S.score[1]);
+ if(ok)capOk=now;if(!on)capOk=0;capDiff=diff?capDiff||now:0;const far=diff&&now-capDiff>6000,d=new Date(capOk),at=capOk?`${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`:'';
+ const box=bx.home&&bx.away,[k,t,s]=!on?['bad','중계 캡처 안 하는 중','연결해야 골을 저절로 읽습니다.']:hunting&&!everOk?['','점수판을 찾는 중입니다','점수판이 화면에 보여야 합니다. 저절로 찾으면 바로 읽기 시작합니다.']:!box||m.st==='nobox'||m.st==='find'&&!hunting?['bad','점수판을 잡아 주세요','중계 창은 연결되었습니다. 점수판을 네모로 감싸면 읽기 시작합니다.']:!m.st?['','캡처 확인하는 중','']:m.st==='black'?['bad','화면이 검게 들어옵니다','캡처가 막힌 영상이면 읽을 수 없습니다. 골 버튼이나 데이터를 쓰세요.']:m.st==='still'?['bad','중계 화면이 멈춰 있습니다','중계 창이 최소화되었거나 영상이 멈췄는지 확인하세요.']:!ok?['bad','점수판이 안 보입니다',(at?`${at}까지 읽었습니다. `:'')+'리플레이 중이면 끝난 뒤 저절로 이어집니다.']:far?['bad','읽은 점수와 방송 점수가 다릅니다','중계 화면을 보고 맞는 쪽을 확인하세요. 잘못 읽었으면 점수판을 다시 잡고, 방송이 틀렸으면 경기 진행에서 고치세요.']:['ok','캡처 잘 되고 있습니다',`마지막으로 읽은 시각 ${at}`];
+ const put=(q,v)=>{const e=$(q);if(e.textContent!==v)e.textContent=v};c.className=k;put('#cap .ch b',t);put('#capM',s);put('#capB',!on?'중계 창 연결':box?'점수판 다시 잡기':'점수판 잡기');$('#cap .cb').hidden=!on||!box;put('#capR',ok?`${num(m.home)} : ${num(m.away)}`:'? : ?');put('#capS',S.score.join(' : '));
+ const v=$('#cap canvas');v.style.visibility=m.shot?'':'hidden';if(m.shot){v.width=m.shot.width;v.height=m.shot.height;v.getContext('2d').putImageData(m.shot,0,0)}}
+$('#ckE').onclick=()=>{const v=prompt('중계 화면의 시계를 적으세요. 예: 12:34');if(v==null)return;const m=v.trim().match(/^(\d{1,3})\s*[:. ]\s*([0-5]?\d)$/);if(!m||+m[1]>130)return toast('12:34처럼 분과 초를 적으세요',1);cmd('clockSet',{n:m[1]*60+ +m[2]})};
+$('#capB').onclick=()=>trk?openScan(bx.home&&bx.away?1:0):connect();
 const SC={side:'옆 라인업',pred:'승부 예측',board:'중계 보드',bug:'점수판만',lineup:'전체 라인업',off:'모두 숨김'};
 function renderNav(){const v=S.view,R=S.replay,on=!!trk,ok=scan?.st==='ok',xi=S.teams.filter(t=>t.xi.length).length,put=(k,t,c='')=>{const e=$(`#nav [data-n=${k}] small`);if(e.textContent!==t)e.textContent=t;if(e.className!==c)e.className=c};
- put('test',R?`골 ${R.goals.length}개 중 ${R.goals.filter(g=>g.read).length}개 읽음`:'');
- put('sched',S.plan||S.mode==='api'?S.teams.map(t=>t.short||t.name).join(' 대 '):'경기를 고르세요');put('game',`${ST[S.status]||''} ${S.score.join(' : ')}`);
- if(S.mode==='demo')put('alert','연습 경기');else if(S.feed.source!=='screen')put('alert','데이터로 받는 중','ok');else put('alert',!on?'중계 창 연결 안 됨':ok?'점수 읽는 중':'점수가 안 보임',on&&ok?'ok':'warn');
- put('lineup',xi===2?'두 팀 모두 있음':xi?'한 팀만 있음':'아직 없음');
- put('kit',S.teams.some(t=>t.kit)?S.teams.map(t=>t.kit?KV[t.kitVar]||'직접':'팀 색').join(', '):'팀 색으로 나옴');put('pred',S.preds.length?`${S.preds.length}개 받음${S.predClosed?', 마감':''}`:'받은 예측 없음');
- put('look',SC[v.scene]||'');put('obs',S.obs?'연결됨':'연결 안 됨',S.obs?'ok':'warn');{const f=SW.find(x=>x[1]===(v.bg||'').toUpperCase());put('color',f?f[0]:'직접 고른 색');const n=(S.presets||[]).length;put('save',n?`${n}개 저장됨`:'저장한 설정 없음')}put('set',S.ver&&/^\d/.test(S.ver)?'버전 '+S.ver:S.ver||'');
+ drawCap();
+ // 메뉴에는 지금 알아야 할 것만 짧게 적는다
+ put('test',R?`${R.goals.filter(g=>g.read).length} / ${R.goals.length}`:'');
+ put('game',`${ST[S.status]||''} ${S.score.join(' : ')}`);
+ if(S.mode==='demo')put('alert','');else if(S.feed.source!=='screen')put('alert','데이터','ok');else put('alert',!on?'연결 안 됨':ok?'읽는 중':'점수 안 보임',on&&ok?'ok':'warn');
+ put('lineup',xi===2?'':xi?'한 팀만':'없음');
+ put('pred',S.preds.length?`${S.preds.length}개${S.predClosed?' 마감':''}`:'');
+ put('obs',S.obs?'연결됨':'연결 안 됨',S.obs?'ok':'warn');{const F=S.feed,b=F.hasKey&&['bad','quota','net'].includes(F.keyState);put('set',S.admin?'':b?'API 오류':F.hasKey?F.keyState==='ok'?'API 연결됨':'':'API 없음',b?'warn':F.hasKey?'ok':'')}
  $('#obsS').textContent=S.obs?'OBS가 방송 화면을 열고 있습니다':'아직 OBS가 연결되지 않았습니다';
  $('#lookT').textContent=`지금 화면: ${SC[v.scene]||''}`;$('#lookN').textContent=v.scene==='off'?'방송에 아무것도 나가지 않습니다. 오른쪽에서 화면을 고르세요.':'오른쪽에서 화면을 바꾸면 그 화면에 맞는 설정이 나옵니다.';
 }
@@ -388,14 +417,15 @@ function render(){
  $$('#lside button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v.lineup));
  $('#lside').style.display=v.scene==='lineup'?'':'none';
  $$('#lsty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.style||'shirt')));$('#steam').style.display=v.scene==='side'?'':'none';$$('#steam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.sideTeam||'both')));$('#lRight').style.display=v.sideTeam==='both'?'none':'';
+ if(first){$('#lsO').open=!!$('#lsO [aria-pressed=true]');$('#obs2').open=S.lan.on}
  $('#sopt').style.display=v.scene==='side'?'':'none';$('#lCam').style.display=v.scene==='board'?'':'none';$('#lLogo').style.display=v.scene==='side'||v.scene==='lineup'?'':'none';$('#oRight').checked=v.right;$('#oBug').checked=!v.hideBug;$('#oLogo').checked=!v.hideLogo;$('#oFlip').checked=v.flip;
- $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oMin').checked=v.clockMode==='min';
+ $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oSp').checked=!!v.scorerPop;$('#oMin').checked=v.clockMode==='min';$('#oCkD').checked=!v.clockSide;
  $('#ck .st').textContent=ST[S.status]||'';
  $('#per').innerHTML=(NEXT[S.status]||[]).map(([s,l],i)=>`<button class="${i?'':'pri'}" data-s="${s}">${l}</button>`).join('')+(S.mode==='api'?'<button data-r="1">지금 갱신</button>':'');
  $$('#per [data-s]').forEach(b=>b.onclick=()=>cmd('status',{s:b.dataset.s}));$('#per [data-r]')?.addEventListener('click',()=>cmd('refresh'));
  $('#ckT').textContent=S.clock.running?'시계 멈추기':'시계 돌리기';$('#ckT').disabled=!CAP[S.status];
  $('#add').value=S.clock.added;
- $('#sc').innerHTML=S.teams.map((t,i)=>`<div class="tm ${i?'a':'h'}"><div class="t">${lg(t)}<b title="${esc(t.name)}">${esc([...t.name].length>7?t.short:t.name)}</b><button data-c="team" data-i="${i}">수정</button></div>
+ $('#sc').innerHTML=S.teams.map((t,i)=>`<div class="tm ${i?'a':'h'}${txt(t.color)==='#fff'?'':' lt'}"><div class="t">${lg(t)}<b title="${esc(t.name)}">${esc([...t.name].length>7?t.short:t.name)}</b><button data-c="team" data-i="${i}">수정</button></div>
   <div class="s"><button class="sm" data-c="minus" data-i="${i}" aria-label="${esc(t.name)} 점수 1점 내리기" title="알림 없이 점수만 고칩니다">-1</button><span class="num">${S.score[i]}</span><button class="sm" data-c="plus" data-i="${i}" aria-label="${esc(t.name)} 점수 1점 올리기" title="알림 없이 점수만 고칩니다">+1</button></div>
   <button class="goal" data-c="goal" data-i="${i}">골</button><div class="g3"><button data-c="yellow" data-i="${i}">경고</button><button data-c="red" data-i="${i}">퇴장</button><button data-c="sub" data-i="${i}">교체</button></div></div>`).join('');
  $$('#sc [data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=b.dataset.c;if(c==='minus'||c==='plus')cmd('score',{side:i,n:c==='plus'?1:-1});else if(c==='team')openTeam(i);else openEv(c,i)});
@@ -403,9 +433,9 @@ function render(){
  pb.innerHTML='<b>승부차기</b>'+[0,1].map(i=>`<button data-p="${i},-1" aria-label="${esc(S.teams[i].short)} 승부차기 내리기">-</button><span class="num" style="font-size:28px">${S.pen[i]}</span><button data-p="${i},1">${esc(S.teams[i].short)} 성공</button>`).join('')+'<button class="txt" data-h>숨기기</button>';
  $$('[data-p]',pb).forEach(b=>b.onclick=()=>{const[a,n]=b.dataset.p.split(',');cmd('pen',{side:+a,n:+n})});$('[data-h]',pb).onclick=()=>cmd('penHide');
  $('#off').style.display=S.mode!=='manual'&&S.mode!=='replay'&&!(S.mode==='api'&&S.feed.source==='screen'&&S.feed.level!=='all')&&(S.offset[0]||S.offset[1])?'flex':'none';
- $('#ev').innerHTML=S.events.length?[...S.events].reverse().map(e=>`<div><span class="num">${mt(e.min,e.extra)}</span><i style="background:${S.teams[e.side].color}"></i><span>${LB[e.kind]} ${e.kind==='sub'?`${esc(e.assist||'?')} 들어오고 ${esc(e.player||'?')} 나감`:e.kind==='var'?esc(e.note):esc(e.player)}${e.assist&&(e.kind==='goal')?`, 도움 ${esc(e.assist)}`:''}</span>${e.manual&&['goal','pen','own'].includes(e.kind)&&!e.player?`<button data-who="${esc(e.key)}">득점자 고르기</button>`:`<button class="txt" data-re="${esc(e.key)}">다시 알리기</button>`}<button class="txt" data-del="${esc(e.key)}">지우기</button></div>`).join(''):'<p class="e">아직 기록이 없습니다. 골, 카드, 교체가 생기면 여기에 쌓입니다.</p>';
+ $('#ev').innerHTML=S.events.length?[...S.events].reverse().map(e=>`<div><span class="num">${mt(e.min,e.extra)}</span><i style="background:${S.teams[e.side].color}"></i><span>${LB[e.kind]} ${e.kind==='sub'?`${esc(e.assist||'?')} 들어오고 ${esc(e.player||'?')} 나감`:e.kind==='var'?esc(e.note):esc(e.player)}${e.assist&&(e.kind==='goal')?`, 도움 ${esc(e.assist)}`:''}</span>${e.manual&&['goal','pen','own'].includes(e.kind)&&!e.player?`<button data-who="${esc(e.key)}">득점자 고르기</button>`:`${e.manual&&GK.includes(e.kind)?`<button class="txt" data-who="${esc(e.key)}">득점자 바꾸기</button>`:''}<button class="txt" data-re="${esc(e.key)}">다시 알리기</button>`}<button class="txt" data-del="${esc(e.key)}">지우기</button></div>`).join(''):'<p class="e">아직 기록이 없습니다. 골, 카드, 교체가 생기면 여기에 쌓입니다.</p>';
  $$('[data-re]').forEach(b=>b.onclick=()=>cmd('replayAlert',{key:b.dataset.re}));
- $$('[data-who]').forEach(b=>b.onclick=()=>{const e=S.events.find(x=>x.key===b.dataset.who);if(e){openEv('goal',e.side);E.edit=e.key;drawEv()}});
+ $$('[data-who]').forEach(b=>b.onclick=()=>{const e=S.events.find(x=>x.key===b.dataset.who);if(e){openEv('goal',e.side);E.near=null;E.kind=e.kind;E.edit=e.key;drawEv()}});
  $$('[data-del]').forEach(b=>b.onclick=()=>{const e=S.events.find(x=>x.key===b.dataset.del);if(!['goal','pen','own'].includes(e?.kind)||confirm('이 골을 지우면 점수도 1점 내려갑니다. 지울까요?'))cmd('deleteEvent',{key:b.dataset.del})});
  $$('#src button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.feed.source));$('#scr').hidden=S.feed.source!=='screen';$('#dtx').hidden=S.feed.source==='screen';$$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.feed.level));$('#lvlT').textContent={lineup:'득점자, 카드, 교체는 직접 입력합니다.',scorer:'골이 났을 때만 조회해서 무료 요금제로 넉넉합니다. 카드와 교체는 직접 입력합니다.',all:'경기 내내 조회합니다. 무료 요금제는 1~2분 간격이고 하루 한 경기 정도 쓸 수 있습니다.'}[S.feed.level];if(S.mode==='replay')$('#lvlT').textContent='시험에서는 지난 경기 기록을 쓰므로 조회 횟수가 줄지 않습니다. 실제처럼 화면보다 조금 늦게 들어옵니다.';
  $('#alertBox').hidden=S.mode==='demo';$('#alertDemo').hidden=S.mode!=='demo';fillSet();
@@ -428,9 +458,9 @@ $$('#lside button').forEach(b=>b.onclick=()=>setView({lineup:b.dataset.v}));
   ['neon','네온',wrap(pitch('#FF5A66')+dot((x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#FF5A66" opacity=".22"/><circle cx="${x}" cy="${y}" r="5" fill="#0A0B14" stroke="#FF5A66" stroke-width="1.600"/>`),'<rect x="4" y="5" width="82" height="86" fill="#0A0B14"/>')],
   ['clear','투명',wrap(dot((x,y)=>`<circle cx="${x}" cy="${y-1}" r="5" fill="${R}" stroke="#fff" stroke-width="1.300"/><rect x="${x-7}" y="${y+4.500}" width="14" height="3.500" rx="1" fill="#1A2036"/>`),'<rect x="4" y="5" width="82" height="86" fill="none" stroke="#9C8F78" stroke-dasharray="4 4"/>')],
   ['band','사선 띠',wrap(dot((x,y)=>{const X=x*.72+22-y*.13;return`<rect x="${X-2}" y="${y-4}" width="4" height="5" fill="#fff"/><rect x="${X-5}" y="${y+3}" width="10" height="2" fill="#fff"/>`}),`<path d="M20 5H86L72 91H6Z" fill="${R}"/>`)]];
- const B=l=>l.map(([k,n,g])=>`<button data-v="${k}">${g}<span>${n}</span></button>`).join(''),z=T.indexOf(0);$('#lsty').innerHTML=`<p class="hint">유니폼 라인업</p><div>${B(T.slice(0,z))}</div><p class="hint">다른 모양</p><div>${B(T.slice(z+1))}</div>`}
+ const B=l=>l.map(([k,n,g])=>`<button data-v="${k}">${g}<span>${n}</span></button>`).join(''),z=T.indexOf(0);$('#lsty').innerHTML=`<p class="hint">유니폼 라인업</p><div>${B(T.slice(0,z))}</div><details class="fold" id="lsO"><summary>다른 모양</summary><div>${B(T.slice(z+1))}</div></details>`}
 $$('#lsty button').forEach(b=>b.onclick=()=>setView({style:b.dataset.v}));$$('#steam button').forEach(b=>b.onclick=()=>setView({sideTeam:b.dataset.v}));$('#oRight').onchange=e=>setView({right:e.target.checked});$('#oBug').onchange=e=>setView({hideBug:!e.target.checked});$('#oLogo').onchange=e=>setView({hideLogo:!e.target.checked});$('#oFlip').onchange=e=>setView({flip:e.target.checked});
-$('#oCam').onchange=e=>setView({cam:e.target.checked});$('#oAl').onchange=e=>setView({alerts:e.target.checked});$('#oMin').onchange=e=>setView({clockMode:e.target.checked?'min':'full'});
+$('#oCam').onchange=e=>setView({cam:e.target.checked});$('#oSp').onchange=e=>setView({scorerPop:e.target.checked});$('#oAl').onchange=e=>setView({alerts:e.target.checked});$('#oCkD').onchange=e=>setView({clockSide:!e.target.checked});$('#oMin').onchange=e=>setView({clockMode:e.target.checked?'min':'full'});
 
 // 라인업
 function renderLu(){
@@ -461,21 +491,26 @@ async function saveTeam(e){e.preventDefault();if(await cmd('team',{side:tI,team:
 // 골, 카드, 교체 입력
 let E={};
 function live(i){const t=S.teams[i];let on=t.xi.map(p=>p.id),out=[];S.events.forEach(e=>{if(e.kind==='sub'&&e.side===i){on=on.filter(x=>x!==e.pid);out.push(e.pid);if(e.aid)on.push(e.aid)}});const all=[...t.xi,...t.bench];return{on:on.map(x=>all.find(p=>p.id===x)).filter(Boolean),bench:t.bench.filter(p=>!on.includes(p.id)&&!out.includes(p.id))}}
-function openEv(k,side){E={kind:k,side,pid:0,aid:0,was:S.score[side]};drawEv();if(!$('#dEv').open)dlg('dEv')}
+// 골이 이미 들어가 있으면 골 버튼은 그 골의 득점자를 넣는 것으로 시작한다. 점수가 또 올라가지 않게
+const GK=['goal','pen','own'];
+function justNow(side){const l=S.events.filter(e=>e.manual&&e.side===side&&GK.includes(e.kind)).sort((a,b)=>a.at-b.at).at(-1);if(!l)return null;const age=Date.now()+skew-l.at;return age<(l.player?4:15)*60e3?l:null}
+function openEv(k,side){E={kind:k,side,pid:0,aid:0,was:S.score[side]};if(k==='goal'){const l=justNow(side);if(l){E.near=l;E.edit=l.key;E.kind=l.kind}}drawEv();if(!$('#dEv').open)dlg('dEv')}
 function drawEv(){
  const g=['goal','pen','own','penmiss'].includes(E.kind),t=S.teams[E.side],ps=E.kind==='own'?1-E.side:E.side,L=live(ps),B=(l,f)=>`<div class="pg">${l.map(p=>`<button type="button" data-f="${f}" data-id="${p.id}" aria-pressed="${E[f]===p.id}"><span class="num">${p.num||''}</span>${esc(p.name)}</button>`).join('')}</div>`;
  const inp=(id,ph)=>`<input id="${id}" maxlength="30" placeholder="${ph}" aria-label="${ph}">`;
- $('#evT').textContent=`${t.name} ${g?'골':LB[E.kind]}`;let h='';
+ $('#evT').textContent=`${t.name} ${g?E.edit?'득점자 넣기':'골':LB[E.kind]}`;let h='';
+ if(E.near)h+=`<div class="near"><p>${mt(E.near.min,E.near.extra)}에 들어간 골이 이미 있습니다${E.near.player?`(${esc(E.near.player)})`:''}. 점수 ${S.score.join(' : ')}</p><div class="seg" id="nr"><button data-v="1" aria-pressed="${!!E.edit}">그 골의 득점자 ${E.near.player?'바꾸기':'넣기'}</button><button data-v="" aria-pressed="${!E.edit}">새로운 골, 점수 +1</button></div></div>`;
  if(g&&!E.edit)h+=`<button class="pri" style="width:100%;font-size:18px;padding:14px;margin-bottom:14px" id="fast">득점자 없이 바로 알리기</button>`;if(g)h+=`<div class="seg" id="gk">${['goal','pen','own','penmiss'].filter(k=>!E.edit||k!=='penmiss').map(k=>`<button data-k="${k}" aria-pressed="${E.kind===k}">${LB[k]}</button>`).join('')}</div>`;
  const who=E.kind==='sub'?'나가는 선수':g?(E.kind==='own'?'자책골 선수':E.kind==='penmiss'?'찬 선수':'득점 선수'):'선수';
  h+=`<h2 style="margin-top:14px">${who}</h2>`+B(L.on,'pid')+inp('fp','목록에 없으면 이름 입력');
  if(E.kind==='sub')h+=`<h2 style="margin-top:14px">들어오는 선수</h2>`+B(L.bench,'aid')+inp('fa2','목록에 없으면 이름 입력');
  if(E.kind==='goal')h+=`<h2 style="margin-top:14px">도움 (없으면 비워두세요)</h2>`+B(L.on.filter(p=>p.id!==E.pid),'aid')+inp('fa2','목록에 없으면 이름 입력');
- h+=`<div class="foot">${E.edit?'':'<button id="evQ">기록만 남기기</button>'}<button class="pri" id="evG">화면에 알리기</button></div>`;
+ h+=`<div class="foot">${E.edit?'':'<button id="evQ">기록만 남기기</button>'}<button class="pri" id="evG">${E.edit&&!S.view.scorerPop?'득점자 넣기':'화면에 알리기'}</button></div>`;
  const fp=$('#fp')?.value,fa=$('#fa2')?.value;$('#evB').innerHTML=h;if(fp&&!E.fresh)$('#fp').value=fp;if(fa&&$('#fa2'))$('#fa2').value=fa;E.fresh=false;
  $$('#gk button').forEach(b=>b.onclick=()=>{const was=E.kind==='own',now=b.dataset.k==='own';E.kind=b.dataset.k;if(was!==now)E.pid=0;if(E.kind!=='goal')E.aid=0;drawEv()});
  $$('#evB [data-f]').forEach(b=>b.onclick=()=>{const f=b.dataset.f,id=+b.dataset.id;E[f]=E[f]===id?0:id;drawEv()});
  const send=async(silent,bare)=>{const ev={kind:E.kind,side:E.side};if(!bare){ev.pid=E.pid;ev.aid=E.aid;if(!E.pid)ev.player=$('#fp').value;if(!E.aid&&$('#fa2'))ev.assist=$('#fa2').value;if(E.kind!=='goal'&&E.kind!=='pen'&&E.kind!=='own'&&!ev.pid&&!ev.player.trim())return toast('선수를 고르거나 이름을 입력하세요',1)}if(E.edit){if(!ev.pid&&!ev.player.trim())return toast('선수를 고르거나 이름을 입력하세요',1);if(await cmd('setScorer',{key:E.edit,event:ev}))$('#dEv').close();return}if(await cmd('event',{event:ev,silent,n:E.was+1}))$('#dEv').close()};
+ $$('#nr button').forEach(b=>b.onclick=()=>{E.edit=b.dataset.v?E.near.key:'';drawEv()});
  if($('#fast')){$('#fast').hidden=E.kind==='penmiss';$('#fast').onclick=()=>send(false,true)}if($('#evQ'))$('#evQ').onclick=()=>send(true);$('#evG').onclick=()=>send(false);
 }
 $('#dEv').addEventListener('close',()=>$('#evB').innerHTML='');
@@ -513,6 +548,8 @@ function renderPred(){const L=S.preds,ft=S.status==='FT';$('#pn').textContent=L.
  if(!$('#pp').textContent)pPrev()}
 
 // 중계 화면 읽기
+const ckMs=()=>Math.max(0,S.clock.baseMs+(S.clock.running?(Date.now()+skew-S.clock.anchor)*S.rate:0));
+let kick=null,hunting=false,everOk=false,lostAt=0,connAt=0,autoFind=false; // 점수판을 저절로 찾는 중
 let W=null,trk=null,strm=null,bx={},step='home',scan=null,zoom=1;
 try{bx=JSON.parse(localStorage.getItem('boxes'))||{}}catch{}
 const COL={board:'#FFD21F',home:'var(--h)',away:'var(--a)',clock:'#1A2036'};let man=false,finding=false,findAt=0; // man: 숫자를 하나씩 직접 잡는 중
@@ -522,12 +559,14 @@ async function connect(){
  if(!navigator.mediaDevices?.getDisplayMedia||!window.MediaStreamTrackProcessor)return toast('이 브라우저에서는 화면을 읽을 수 없습니다. 조작판 주소를 크롬이나 엣지에서 여세요',1);
  try{strm=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:8,max:10},width:{max:2560},cursor:'never'},audio:false,selfBrowserSurface:'exclude',monitorTypeSurfaces:'include'})}catch(e){if(e.name!=='NotAllowedError')toast('화면을 연결하지 못했습니다. 다시 시도하세요',1);return}
  trk=strm.getVideoTracks()[0];trk.onended=()=>{if(trk){disconnect();toast('중계 창 연결이 끊겼습니다. 다시 연결하세요',1)}};
+ kick=document.createElement('video');kick.muted=true;kick.srcObject=strm;kick.play().catch(()=>{}); // 받아 보는 곳이 있어야 첫 화면이 들어온다
  W=new Worker('scan.js');W.onmessage=onScan;
  const p=new MediaStreamTrackProcessor({track:trk.clone()});W.postMessage({readable:p.readable,boxes:bx.home&&bx.away?bx:null},[p.readable]);
- $('#scOff').hidden=true;$('#scOn').hidden=false;$('#shSt').textContent='';openScan();
+ $('#scOff').hidden=true;$('#scOn').hidden=false;$('#shSt').textContent='';hunting=everOk=false;lostAt=0;connAt=Date.now();
+ if(bx.home&&bx.away){W.postMessage({live:true});toast('전에 잡은 자리에서 점수판을 읽습니다')}else openScan();
 }
-function disconnect(){setTimeout(()=>{renderT();S&&renderNav()});const t=trk;trk=null;W?.terminate();W=null;strm?.getTracks().forEach(x=>x.stop());strm=null;if(t)t.stop();scan=null;$('#dScan').close();$('#scOff').hidden=false;$('#scOn').hidden=true}
-function openScan(again){if(!strm)return;W.postMessage({live:false});man=false;finding=false;if(again===1){bx={};W.postMessage({boxes:null})}step=!bx.home?'home':!bx.away?'away':'home';const v=document.createElement('video');v.muted=true;v.srcObject=strm;v.play().catch(()=>{});$('#vin').replaceChildren(v);setZoom(1);drawBx();if(!$('#dScan').open)dlg('dScan')}
+function disconnect(){setTimeout(()=>{renderT();S&&renderNav()});const t=trk;trk=null;W?.terminate();W=null;strm?.getTracks().forEach(x=>x.stop());strm=null;if(kick){kick.srcObject=null;kick=null}if(t)t.stop();scan=null;$('#dScan').close();$('#scOff').hidden=false;$('#scOn').hidden=true;if(kept&&!leaving)setTimeout(()=>{if(!trk&&!luDirty)fresh()},2500)}
+function openScan(again){if(!strm)return;let near=bx.board;W.postMessage({live:false});man=false;finding=false;if(again===1){near=bx.board;bx={};W.postMessage({boxes:null})}hunting=false;autoFind=!bx.home;if(autoFind){finding=true;findAt=performance.now();W.postMessage({auto:true,near})}step=!bx.home?'home':!bx.away?'away':'home';const v=document.createElement('video');v.muted=true;v.srcObject=strm;v.play().catch(()=>{});$('#vin').replaceChildren(v);setZoom(1);drawBx();$('#goScan').disabled=!bx.home;if(!$('#dScan').open)dlg('dScan')}
 $('#dScan').addEventListener('close',()=>{$('#vin').replaceChildren();if(!W)return;if(!bx.home||!bx.away){try{bx=JSON.parse(localStorage.getItem('boxes'))||{}}catch{bx={}}W.postMessage({boxes:bx.home&&bx.away?bx:null})}if(bx.home&&bx.away)W.postMessage({live:true})});
 function setZoom(z){const w=$('#vw'),cx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,w.scrollWidth),cy=(w.scrollTop+w.clientHeight/2)/Math.max(1,w.scrollHeight);zoom=z;$('#vin').style.width=z*100+'%';$$('#zm button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===z));
  const f=bx.home?{x:bx.home.x+bx.home.w*2,y:bx.home.y+bx.home.h}:z===1?{x:cx,y:cy}:{x:.15,y:.08};requestAnimationFrame(()=>{w.scrollLeft=f.x*w.scrollWidth-w.clientWidth/2;w.scrollTop=f.y*w.scrollHeight-w.clientHeight/2})}
@@ -535,10 +574,10 @@ $$('#zm button').forEach(b=>b.onclick=()=>setZoom(+b.dataset.z));
 function drawBx(){$$('.bx').forEach(x=>x.remove());for(const k in bx){const b=bx[k];if(!COL[k]||!b)continue;const d=document.createElement('div');d.className='bx'+(k==='board'?' bd':'');d.style.cssText=`left:${b.x*100}%;top:${b.y*100}%;width:${b.w*100}%;height:${b.h*100}%;--c:${COL[k]}`;$('#vin').append(d)}
  $$('#stp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===step));$('#noCk').hidden=!bx.clock;$('#stp').hidden=!man;$('#fnd').hidden=false;$('#manB').textContent=man?'점수판 전체로 잡기':'숫자를 하나씩 직접 잡기';
  $('#scH').textContent=man?'숫자 하나가 다 들어가게 네모를 그리세요. 조금 크게 그려도 숫자에 맞춰집니다.':'팀 이름, 점수, 시계가 모두 들어가게 점수판 전체를 네모로 한 번 감싸세요. 딱 맞추지 않아도 됩니다.';drawFind()}
-function drawFind(){const m=scan||{},v=o=>o&&o.value!=null?o.value:'?',ok=bx.home&&bx.away&&m.st==='ok',late=finding&&performance.now()-findAt>7000,b=$('#fnd');b.className=ok?'ok':late||bx.home&&bx.away?'bad':'';b.hidden=man&&!(bx.home&&bx.away);
+function drawFind(){const m=scan||{},v=o=>o&&o.value!=null?o.value:'?',ok=bx.home&&bx.away&&m.st==='ok',late=finding&&performance.now()-findAt>(autoFind?14000:7000),b=$('#fnd');b.className=ok?'ok':late||bx.home&&bx.away?'bad':'';b.hidden=man&&!(bx.home&&bx.away);
  const put=(e,t)=>{if($(e).textContent!==t)$(e).textContent=t};
- put('#fnT',ok?'이렇게 읽었습니다. 화면과 같은가요?':finding?(late?'점수를 아직 못 찾았습니다':'점수를 찾는 중입니다'):bx.home&&bx.away?'지금은 점수가 안 읽힙니다':'점수판을 네모로 감싸 주세요');
- put('#fnS',ok?(bx.clock?'다르면 네모를 다시 그리세요.':'시계는 못 찾았습니다. 점수만 읽어도 됩니다.'):finding?(late?'점수판이 화면에 보이는지 확인하고, 네모를 조금 넓히거나 좁혀 다시 그려 보세요. 그래도 안 되면 하나씩 직접 잡으세요.':'점수판이 화면에 보여야 합니다.'):bx.home&&bx.away?'점수판이 화면에 보이면 읽습니다. 자리가 바뀌었으면 다시 그리세요.':'글씨가 작으면 2배나 4배로 확대해서 그리세요.');
+ put('#fnT',ok?'이렇게 읽었습니다. 화면과 같은가요?':finding?(late?'점수를 아직 못 찾았습니다':autoFind?'점수판을 저절로 찾는 중입니다':'점수를 찾는 중입니다'):bx.home&&bx.away?'지금은 점수가 안 읽힙니다':'점수판을 네모로 감싸 주세요');
+ put('#fnS',ok?(bx.clock?'다르면 네모를 다시 그리세요.':'시계는 못 찾았습니다. 점수만 읽어도 됩니다.'):finding?autoFind?(late?'점수판을 네모로 한 번 감싸 주세요. 이 자리는 다음에도 기억합니다.':'점수판이 화면에 보여야 합니다. 기다리지 않고 직접 네모로 감싸도 됩니다.'):(late?'점수판이 화면에 보이는지 확인하고, 네모를 조금 넓히거나 좁혀 다시 그려 보세요. 그래도 안 되면 하나씩 직접 잡으세요.':'점수판이 화면에 보여야 합니다.'):bx.home&&bx.away?'점수판이 화면에 보이면 읽습니다. 자리가 바뀌었으면 다시 그리세요.':'글씨가 작으면 2배나 4배로 확대해서 그리세요.');
  put('#fnV',ok?`${v(m.home)} : ${v(m.away)}`:'');put('#fnC',ok&&bx.clock&&m.clock!=null?`시계 ${two(m.clock/60|0)}:${two(m.clock%60)}`:'')}
 $$('#stp button').forEach(b=>b.onclick=()=>{step=b.dataset.k;drawBx()});
 $('#manB').onclick=()=>{man=!man;finding=false;bx={};step='home';scan=null;W?.postMessage({boxes:null});$('#goScan').disabled=true;drawBx()};
@@ -548,14 +587,21 @@ function setBx(){if(bx.home&&bx.away)try{localStorage.setItem('boxes',JSON.strin
  v.onpointerdown=e=>{e.preventDefault();v.setPointerCapture(e.pointerId);s=at(e);cur=null};
  v.onpointermove=e=>{if(!s)return;const[x,y]=at(e);cur={x:Math.min(x,s[0]),y:Math.min(y,s[1]),w:Math.abs(x-s[0]),h:Math.abs(y-s[1])};if(man){bx[step]=cur;delete bx.v;delete bx.board}else bx={board:cur};drawBx()};
  v.onpointerup=e=>{if(!s)return;s=null;const b=cur,r=v.getBoundingClientRect();if(!b||b.w*r.width<6||b.h*r.height<6){if(b){if(man)delete bx[step];else bx={}}drawBx();return}
-  if(man){setBx();if(step==='home'&&!bx.away)step='away'}else{finding=true;findAt=performance.now();scan=null;W?.postMessage({find:b})}drawBx()}}
+  if(man){setBx();if(step==='home'&&!bx.away)step='away'}else{autoFind=false;finding=true;findAt=performance.now();scan=null;W?.postMessage({find:b})}drawBx()}}
 $('#goScan').onclick=()=>$('#dScan').close();
 function onScan(e){const m=e.data;setTimeout(()=>{renderT();renderNav()});if(m.ended){if(trk){disconnect();toast('중계 창 연결이 끊겼습니다. 다시 연결하세요',1)}return}if(m.error)return console.error(m.error);
+ if(m.found&&!$('#dScan').open){ // 저절로 다시 찾았다. 지금 방송과 너무 다른 점수나 시각이면 다른 경기의 화면으로 보고 버린다
+  const d=m.score.map((v,i)=>v-S.score[i]),run=S.clock.running&&S.rate===1,far=run&&everOk&&Math.abs(m.sec-ckMs()/1000)>240;
+  if(everOk&&(d[0]<0||d[1]<0||d[0]+d[1]>2)||far){W.postMessage({auto:true,near:bx.board,keep:bx});return}
+  hunting=false;lostAt=0;bx=m.found;setBx();toast('점수판을 찾았습니다');return}
  if(m.found){finding=false;bx=m.found;setBx();return}
  if(m.snap){if(bx.home||bx.away){bx={...m.snap};if(bx.home&&bx.away)try{localStorage.setItem('boxes',JSON.stringify(bx))}catch{}if($('#dScan').open)drawBx()}return}
  scan=m;const val=o=>o&&o.value!=null?o.value:'?',ok=m.st==='ok',ct=m.clock==null?'':two(m.clock/60|0)+':'+two(m.clock%60);
  if($('#dScan').open){for(const k of['home','away'])$(`#stp [data-k=${k}] .num`).textContent=bx[k]?val(m[k]):'';$('#stp [data-k=clock] .num').textContent=bx.clock?ct||'?':'';drawFind()}
  $('#goScan').disabled=!(ok&&bx.home&&bx.away);
+ if(!$('#dScan').open&&bx.home&&bx.away){const t=Date.now();if(ok){everOk=true;hunting=false;lostAt=0}else if(m.st==='lost'||m.st==='find'){lostAt||=t;
+  if(!hunting&&t-lostAt>(everOk?25000:4000)){hunting=true;W.postMessage({auto:true,near:bx.board,keep:bx})}
+  if(!everOk&&hunting&&t-connAt>25000){connAt=t;openScan(1)}}}
  $('#rd').textContent=`${val(m.home)} : ${val(m.away)}`;$('#rdC').textContent=ct;
  {const c=$('#shot canvas'),im=m.shot;c.style.display=im?'':'none';if(im){c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0)}}
  const s=$('#shSt');s.className=ok?'ok':'bad';
@@ -607,7 +653,10 @@ function drawFx(){const q=$('#fq').value.trim().toLowerCase(),all=$('#fa').check
 $('#fd').onchange=()=>loadFx();$('#fq').oninput=drawFx;$('#fa').onchange=drawFx;
 async function saveKey(e,id){e.preventDefault();const k=$('#'+id).value;if(!k.trim())return toast('API 키를 붙여넣으세요',1);try{const r=await api('api/key',{key:k});$('#'+id).value='';toast(`연결했습니다. 오늘 남은 조회 ${r.remaining}번`);S.feed.hasKey=true;if(id==='k1')showFx();else openSetText()}catch(x){toast(x.message,1)}}
 // 설정
-function openSetText(){$('#kS').textContent=S.feed.hasKey?'API-Football 키가 저장되어 있습니다':'API-Football 키가 없습니다'}
+function openSetText(){const F=S.feed,n=F.remaining>=0,q=n?`오늘 남은 조회 ${F.remaining}번${F.limit>0?` (하루 ${F.limit}번)`:''}`:'',at=F.keyAt?new Date(F.keyAt):null,
+ [c,t,d]=!F.hasKey?['','연결 안 됨','API-Football 키를 넣으면 라인업과 득점자를 받습니다.']:F.keyState==='ok'?['ok','연결됨',q]:F.keyState==='bad'?['bad','연결 안 됨, 키가 올바르지 않습니다','키를 다시 복사해 아래에 넣으세요.']:F.keyState==='quota'?['bad','오늘 조회를 다 썼습니다','키는 연결되어 있습니다. 한국 시간 오전 9시에 다시 채워집니다.']:F.keyState==='net'?['bad','데이터 서버에 닿지 않습니다','인터넷 연결을 확인하고 다시 확인을 누르세요.']:['','확인하는 중','저장된 키가 되는지 보고 있습니다.'];
+ const e=$('#kS');e.className='kst '+c;$('b',e).textContent=t;$('span',e).textContent=d+(c==='ok'&&at?`${d?', ':''}${two(at.getHours())}:${two(at.getMinutes())} 확인`:'');$('#kC').hidden=!F.hasKey;$('#kL').textContent=F.hasKey?'다른 키로 바꾸기':'API 키 넣기'}
+$('#kC').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await api('api/keycheck',{});toast('API가 연결되어 있습니다')}catch(x){toast(x.message,1)}b.disabled=false};
 function fillSet(){openSetText();const put=(q,v)=>{const e=$(q);if(document.activeElement!==e&&e.value!==String(v))e.value=v};put('#iv',S.feed.speed);put('#gS',S.view.goalSec);put('#cS',S.view.cardSec);put('#gB',S.view.goalFx||'cast');put('#lgN',S.league)}
 // 설정은 바꾸는 즉시 저장한다
 // 문의와 의견. 적던 글은 창을 닫아도 남는다
@@ -639,13 +688,14 @@ function codeDraw(){const b=$('#mgC');b.setAttribute('aria-expanded',codeOn);b.t
 function codeHide(){codeOn=false;codeDraw()}
 function renderLink(){const L=S.link,A=S.admin;
  $$('#nav button').forEach(b=>{const k=b.dataset.n;if(k==='test')return;b.hidden=A?!MG.includes(k):k==='join';b.disabled=!!A&&!L.has&&!['join','set','ask'].includes(k)});
+ $$('#nav .g').forEach(g=>g.hidden=!$('button:not([hidden])',g));
  $('#pickB').hidden=$('#setK').hidden=!!A;$('#asd').hidden=!!A&&!L.has;document.body.classList.toggle('mg',!!A);
- if(A){const [t,m]=JN[L.state],e=$('#nav [data-n=join] small');e.textContent=t;e.className=L.state==='ok'?'ok':'warn';$('#jnS').textContent='';$('#jnA').hidden=!['off','none','lost'].includes(L.state);$('#jnB').hidden=L.state==='off';$('#jnT').textContent=t;$('#jnM').textContent=m;$('#jnG').hidden=!L.has;if(LK&&!jnFill){jnFill=true;$('#jnN').value=LK.name}if(!L.has&&!['join','set','ask'].includes(cur)&&cur)nav('join');return}
- const n=(L.names||[]).length,e=$('#nav [data-n=mgr] small');e.textContent=!L.on?'꺼져 있음':!L.net?'연결하는 중':n?`${n}명 연결됨`:'기다리는 중';e.className=L.on?n?'ok':L.net?'':'warn':'';
- $('#mgS').textContent=!L.on?'':L.net?'켜져 있습니다':'중계 서버에 연결하는 중입니다. 인터넷을 확인하세요';$('#mgB').textContent=L.on?'매니저 연결 끄기':'매니저 연결 켜기';$('#mgB').className=L.on?'':'pri';$('#mgO').hidden=!L.on;codeDraw();
- $('#mgL').textContent=n?L.names.join(', '):'아직 들어온 매니저가 없습니다.';$('#mgH').hidden=!L.on;
+ if(A){const [t,m]=JN[L.state],e=$('#nav [data-n=join] small');e.textContent={off:'',net:'연결 중',find:'찾는 중',none:'없음',ok:'연결됨',lost:'끊김'}[L.state];e.className=L.state==='ok'?'ok':'warn';$('#jnS').textContent='';$('#jnA').hidden=!['off','none','lost'].includes(L.state);$('#jnB').hidden=L.state==='off';$('#jnT').textContent=t;$('#jnM').textContent=m;$('#jnG').hidden=!L.has;if(LK&&!jnFill){jnFill=true;$('#jnN').value=LK.name}if(!L.has&&!['join','set','ask'].includes(cur)&&cur)nav('join');return}
+ const n=(L.names||[]).length,e=$('#nav [data-n=mgr] small');e.textContent=!L.on?'꺼짐':!L.net?'연결 중':n?`${n}명`:'대기 중';e.className=L.on?n?'ok':L.net?'':'warn':'';
+ $('#mgS').textContent=L.on&&!L.net?'중계 서버에 연결하는 중입니다. 인터넷을 확인하세요':'';$('#mgX').hidden=$('#mgO').hidden=!L.on;$('#mgF').hidden=L.on;codeDraw();
+ $('#mgL').textContent=n?L.names.join(', '):'아직 없습니다.';$('#mgH').hidden=!L.on||!L.log?.length;
  $('#mgE').innerHTML=L.log?.length?[...L.log].reverse().map(x=>{const d=new Date(x.at);return`<div><span class="num">${two(d.getHours())}:${two(d.getMinutes())}</span><b>${esc(x.name||'매니저')}</b><span>${esc(x.text)}</span></div>`}).join(''):'<p class="hint">아직 없습니다.</p>'}
-$('#mgB').onclick=async()=>{if(S.link.on&&S.link.names?.length&&!confirm('들어와 있는 매니저의 연결이 끊어집니다. 끌까요?'))return;if(await cmd('link',{n:S.link.on?0:1}))loadLink()};
+$('#mgB').onclick=async()=>{if(await cmd('link',{n:1}))loadLink()};$('#mgX').onclick=()=>{if(!S.link.names?.length||confirm('들어와 있는 매니저의 연결이 끊어집니다. 끌까요?'))cmd('link',{n:0})};
 $('#mgC').onclick=()=>{if(String(getSelection())&&codeOn)return;codeOn=!codeOn;codeDraw()};
 $('#mgQ').onclick=async()=>{await loadLink();if(LK?.code)toast(await clip(LK.code)?'초대 코드를 복사했습니다. 매니저에게만 보내세요':'복사하지 못했습니다. 코드를 눌러 직접 복사하세요',0)};
 $('#mgP').onclick=async()=>{await loadLink();if(!LK?.code)return;const t=`SoccerCast 매니저 초대\n\n${LK.get?`1. 매니저 프로그램 받기: ${LK.get}\n2. 실행한 뒤 방송 연결에 아래 코드를 넣고 연결을 누르세요.\n\n`:'매니저 프로그램의 방송 연결에 아래 코드를 넣고 연결을 누르세요.\n\n'}초대 코드: ${LK.code}\n\n이 코드는 다른 사람에게 보여 주지 마세요.`;toast(await clip(t)?'프로그램 주소와 코드를 복사했습니다. 매니저에게만 보내세요':'복사하지 못했습니다. 코드를 눌러 직접 복사하세요',0)};
@@ -674,7 +724,7 @@ async function loadEp(fresh){if(epB){epQ=1;return}epB=1;epL||=lgOf(S.plan||(S.mo
 function epGo(d){const n=EP.rounds.map(r=>r.n),i=n.indexOf(epR)+d;if(n[i]!=null){epR=n[i];drawEp()}}
 $$('#epL button').forEach(b=>b.onclick=()=>{if(b.dataset.v===epL)return;epL=b.dataset.v;epT='';EP=null;$$('#epL button').forEach(x=>x.setAttribute('aria-pressed',x===b));loadEp()});
 function drawEp(){if(!EP)return;const ns=EP.rounds.map(r=>r.n);$('#epR').value=epR;$('#epT').value=epT;$('#epR').disabled=!!epT;$('#epP').disabled=!!epT||epR<=ns[0];$('#epN').disabled=!!epT||epR>=ns[ns.length-1];
- $('#epS').textContent=EP.season+' 시즌, 한국 시각';$('#epH').textContent=(EP.note?EP.note+'. ':'')+(EP.hasKey?'경기를 누르면 팀과 유니폼이 채워집니다. 경기 전날 데이터가 열리면 저절로 연결되고, 라인업은 발표된 뒤 들어옵니다.':'경기를 누르면 팀과 유니폼이 채워집니다. 설정에서 무료 API 키를 넣으면 라인업도 저절로 들어옵니다.');
+ $('#epS').textContent=EP.season+' 시즌, 한국 시각';$('#epH').textContent=(EP.note?EP.note+'. ':'')+(EP.hasKey?'경기를 누르면 팀과 유니폼이 채워집니다. 라인업은 발표된 뒤 저절로 들어옵니다.':'경기를 누르면 팀과 유니폼이 채워집니다. 라인업까지 받으려면 설정에 API 키를 넣으세요.');
  const sel=S.plan||(S.mode==='api'?EP.selected:''),L=EP.rows.filter(r=>epT?(r.home===epT||r.away===epT)&&!['FT','PAST'].includes(r.status):r.round===epR),g={};
  L.forEach(r=>{const d=new Date(r.kick),k=`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`+(r.unset?'|u':'');(g[k]??=[]).push(r)});
  $('#ep').innerHTML=Object.entries(g).map(([k,a])=>{const[d,u]=k.split('|'),past=a.every(r=>['FT','PAST'].includes(r.status));return`<h4>${u?d.replace(/ .요일/,' 무렵'):d}${u&&!past?'<small>날짜와 시각은 바뀔 수 있습니다</small>':''}</h4>`+a.map(r=>{const t=new Date(r.kick),done=r.status==='FT'||r.status==='PAST',on=r.key===sel;
@@ -742,10 +792,19 @@ async function copy(id){const i=$('#'+id);i.select();try{await navigator.clipboa
 
 const es=new EventSource('stream?panel=1');
 es.addEventListener('bye',()=>{leaving=1;if(S?.own)window.close()});
-let ver='',upK='';$('#oUp').onchange=e=>cmd('autoUpdate',{n:e.target.checked?1:0});
-es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver){leaving=1;if(trk)disconnect();luDirty=false;return location.reload()}ver=S.ver;$('#verT').textContent='버전 '+ver;$('#oUp').checked=S.autoUpdate;$('#upO').style.display=S.canUpdate?'':'none';{const U=S.update,k=U.state+U.ver;if(k!==upK){upK=k;if(U.state==='done')toast(`새 버전(${U.ver})으로 업데이트했습니다`);if(U.state==='fail')toast(`새 버전(${U.ver})이 있지만 업데이트하지 못했습니다. ${U.msg}`,1)}}document.title=S.admin?'SoccerCast 매니저 조작판':S.test?'SoccerCast Dev 조작판':'SoccerCast 조작판';
+let ver='',upK='',kept='',later='',wasUp='',deadT=0;$('#oUp').onchange=e=>cmd('autoUpdate',{n:e.target.checked?1:0});
+es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver){if(trk||luDirty)kept=S.ver;else return fresh()} // 화면을 읽는 중이면 끊기지 않게 이 조작판을 그대로 쓴다
+ ver=S.ver;clearTimeout(deadT);deadT=0;$('#verT').textContent='버전 '+ver;$('#oUp').checked=S.autoUpdate;$('#upO').style.display=$('#upR').style.display=S.canUpdate?'':'none';upBar();{const U=S.update,k=U.state+U.ver;if(k!==upK){upK=k;if(U.state==='done')toast(`새 버전(${U.ver})으로 업데이트했습니다`);if(U.state==='fail')toast(U.msg?`업데이트하지 못했습니다. ${U.msg}`:'업데이트하지 못했습니다',1)}}document.title=S.admin?'SoccerCast 매니저 조작판':S.test?'SoccerCast Dev 조작판':'SoccerCast 조작판';
  skew=S.now-Date.now();$('#dead').style.display='none';render();if(first){first=false;let t='';try{t=sessionStorage.tab}catch{}nav(t||(S.admin&&!S.link.has?'join':S.test?'test':'game'));if(!S.admin&&!dirty()&&!S.plan)openPick();notes()}});
 let jnW='';es.addEventListener('state',()=>{if(!S.admin)return;const l=S.link.state;if(l==='ok'&&jnW&&jnW!=='ok')toast(jnW==='lost'?'방송과 다시 연결되었습니다':'방송과 연결되었습니다');if(l==='ok'&&jnW!=='ok'&&jnW!=='lost'&&cur==='join')nav('game');if(l==='lost'&&jnW==='ok')toast('방송과 연결이 끊겼습니다. 다시 잇는 중입니다',1);jnW=l});
 es.addEventListener('mgr',e=>{if(S?.admin)return;const m=JSON.parse(e.data);toast(`${m.name||'매니저'}: ${m.text}`)});
-es.onerror=()=>$('#dead').style.display='block';
+es.onerror=()=>{const k=S?.update?.state;deadT||=setTimeout(()=>{$('#dead').style.display='block'},k==='swap'?20000:1200)};
+// 켜 둔 채로 업데이트
+function fresh(){leaving=1;if(trk)disconnect();luDirty=false;location.reload()}
+function upBar(){const U=S.update,b=$('#upB'),k=U.state,busyU=k==='get'||k==='swap',on=busyU||kept||S.canUpdate&&later!==k+U.ver&&(k==='new'||k==='fail'&&wasUp);if(busyU)wasUp=1;if(k==='done')wasUp='';
+ const h=!on?'':k==='get'?`<span>새 버전을 받는 중입니다. 방송은 그대로 하셔도 됩니다.</span><div class="bar"><i style="width:${U.pct}%"></i></div>`:k==='swap'?'<span>새 버전으로 바꾸는 중입니다. 몇 초면 끝납니다.</span>':k==='fail'&&wasUp?`<span>${esc(U.msg)}</span><button data-a="now">다시 시도</button><button class="q" data-a="later">닫기</button>`:k==='new'&&!kept?`<span>새 버전(${esc(U.ver)})이 나왔습니다. 켜 둔 채로 바꿀 수 있습니다.${S.admin?'':' 캡처와 초대 코드는 끊기지 않습니다.'}</span><button data-a="now">지금 업데이트</button><button class="q" data-a="later">나중에</button>`:kept?`<span>새 버전(${esc(kept)})으로 바꿨습니다. ${trk?'캡처를 이어 가려고 이 창만 이전 모습으로 두었습니다. 새 조작판을 열면 중계 창을 다시 연결해야 합니다.':'고치던 라인업이 있어 이 창은 그대로 두었습니다.'}</span><button data-a="fresh">새 조작판 열기</button><button class="q" data-a="keep">이대로 쓰기</button>`:'';
+ if(b._h!==h){b._h=h;b.innerHTML=h;b.classList.toggle('on',!!h)}
+ $('#upC').disabled=busyU;$('#upC').textContent=k==='new'?'지금 업데이트':'새 버전 확인';$('#upT').textContent={latest:'지금이 가장 새로운 버전입니다',nocheck:'확인하지 못했습니다. 인터넷 연결을 확인하세요',new:`새 버전(${U.ver})이 있습니다`,get:`받는 중 ${U.pct}%`,swap:'바꾸는 중',done:'방금 업데이트했습니다'}[k]||''}
+$('#upB').onclick=e=>{const a=e.target.dataset.a;if(a==='now'){later='';cmd('updNow')}if(a==='later'){later=S.update.state+S.update.ver;upBar()}if(a==='keep'){kept='';upBar()}if(a==='fresh'&&(!trk||confirm('새 조작판을 열면 중계 창 캡처가 끊겨 다시 연결해야 합니다. 열까요?')))fresh()};
+$('#upC').onclick=()=>{later='';$('#upT').textContent='확인하는 중';if(S.update.state==='new')cmd('updNow');else cmd('updCheck')};
 </script></body></html>

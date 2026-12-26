@@ -21,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -116,6 +117,14 @@ type App struct {
 	updMu     sync.Mutex
 	upd       UpdateState
 
+	hotMu   sync.Mutex // 켜 둔 채로 업데이트
+	hotKey  string
+	handed  chan struct{}
+	handing atomic.Bool
+	back    chan net.Listener
+	srvMu   sync.Mutex
+	srv     *http.Server
+
 	port   int
 	lanMu  sync.Mutex
 	lanSrv *http.Server // 다른 컴퓨터의 OBS용
@@ -144,7 +153,7 @@ type fxEntry struct {
 }
 
 func newApp(dir, base string) *App {
-	a := &App{manager: managerBuild != "", dir: dir, subs: map[chan []byte]bool{}, dirty: make(chan struct{}, 1), fxCache: map[string]fxEntry{},
+	a := &App{manager: managerBuild != "", back: make(chan net.Listener, 1), dir: dir, subs: map[chan []byte]bool{}, dirty: make(chan struct{}, 1), fxCache: map[string]fxEntry{},
 		Names: &Names{Teams: map[string]TeamName{}, Players: map[string]string{}}, demo: &Demo{now: time.Now}}
 	fresh := true
 	for _, f := range []string{"config.json", "last.json"} {
@@ -181,7 +190,7 @@ func newApp(dir, base string) *App {
 		}
 	})
 	a.restore()
-	if testBuild != "" && a.E.M.Mode != "replay" && a.E.M.Plan == "" && len(a.E.M.Events) == 0 { // 켜자마자 넣어 둔 경기로 시작한다
+	if testBuild != "" && !hotStart && a.E.M.Mode != "replay" && a.E.M.Plan == "" && len(a.E.M.Events) == 0 { // 켜자마자 넣어 둔 경기로 시작한다
 		a.E.M = newMatch()
 		a.E.M.Mode, a.E.M.FixtureID = "replay", builtinReplay
 	}
@@ -249,8 +258,12 @@ func (a *App) saveLast() {
 	a.saveMu.Lock()
 	defer a.saveMu.Unlock()
 	a.E.mu.Lock()
+	defer a.E.mu.Unlock()
+	a.writeLast()
+}
+
+func (a *App) writeLast() {
 	b, err := json.Marshal(saved{nowMs(), a.E.M, a.E.V, 3, a.E.P})
-	a.E.mu.Unlock()
 	if err != nil {
 		return
 	}
@@ -323,6 +336,7 @@ func (a *App) ownState() []byte {
 		f.State = "off"
 	}
 	f.Remaining, f.Limit = a.API.quota()
+	f.KeyState, f.KeyPlan, f.KeyAt = a.API.keyState()
 	// JSON으로 만든 뒤 잠금을 푼다 (슬라이스 공유 방지)
 	b, _ := json.Marshal(map[string]any{
 		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "kickoff": m.Kickoff, "plan": m.Plan, "status": m.Status,
@@ -501,6 +515,8 @@ func (a *App) run(c Cmd) error {
 		return a.save("config.json", a.Cfg)
 	case "screenStart":
 		m.Screen = ScreenState{}
+	case "screenAlive": // 점수판을 계속 읽고 있다
+		m.ScreenAt = nowMs()
 	case "screenScore":
 		if c.N < 0 || c.N > 19 || c.M < 0 || c.M > 19 {
 			return errors.New("읽은 점수가 올바르지 않습니다")
@@ -552,7 +568,7 @@ func (a *App) run(c Cmd) error {
 			m.Offset[c.Side] += c.N
 		}
 	case "resync":
-		m.Offset, m.Pending, m.Skip = [2]int{}, [2]int{}, [2]int{}
+		m.Offset, m.Pending, m.Skip, m.DropAt, m.Link = [2]int{}, [2]int{}, [2]int{}, [2]int64{}, nil
 		m.PenManual = false
 		m.Hidden = map[string]bool{}
 		kept := []Event{}
@@ -709,6 +725,8 @@ func (a *App) run(c Cmd) error {
 	case "notesSeen":
 		a.Cfg.SeenVer = version
 		return a.save("config.json", a.Cfg)
+	case "updCheck":
+		go a.lookUpdate(true)
 	case "autoUpdate":
 		a.Cfg.NoUpdate = c.N != 1
 		return a.save("config.json", a.Cfg)
@@ -739,8 +757,13 @@ func (a *App) run(c Cmd) error {
 
 // 득점자를 모르는 골이 생기면 데이터가 들어올 시간을 조금 두고 조회를 시작한다
 func (a *App) askScorer() {
-	if a.E.M.Mode == "api" && a.Cfg.level() == "scorer" && a.E.scorerNeeded() > 0 {
-		time.AfterFunc(10*time.Second, a.feed.poke)
+	_, limit := a.API.quota()
+	lv, wait := a.Cfg.level(), 10*time.Second
+	if limit >= 1000 { // 유료 요금제는 바로 찾기 시작한다
+		wait = 3 * time.Second
+	}
+	if a.E.M.Mode == "api" && (lv == "scorer" || lv == "all" && limit >= 1000) && a.E.scorerNeeded() > 0 {
+		time.AfterFunc(wait, a.feed.poke)
 	}
 }
 
@@ -889,6 +912,20 @@ func (a *App) listFixtures(w http.ResponseWriter, r *http.Request) {
 	reply(w, map[string]any{"rows": rows, "remaining": rem, "limit": lim}, nil)
 }
 
+// 저장된 키로 계정 상태를 물어본다. 이 조회는 하루 횟수에 들어가지 않는다
+func (a *App) checkKey(w http.ResponseWriter, r *http.Request) {
+	a.E.mu.Lock()
+	has := a.Cfg.Key != ""
+	a.E.mu.Unlock()
+	if !has {
+		reply(w, nil, errors.New("먼저 API 키를 넣으세요"))
+		return
+	}
+	_, _, _, err := a.API.account()
+	a.changed()
+	reply(w, map[string]bool{"ok": true}, err)
+}
+
 func (a *App) setKey(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Key string `json:"key"`
@@ -898,6 +935,9 @@ func (a *App) setKey(w http.ResponseWriter, r *http.Request) {
 	if key == "" {
 		a.E.mu.Lock()
 		a.Cfg.Key, a.API.Key = "", ""
+		a.API.mu.Lock()
+		a.API.State, a.API.Plan, a.API.Remaining, a.API.Limit = "", "", -1, -1
+		a.API.mu.Unlock()
 		err := a.save("config.json", a.Cfg)
 		a.E.mu.Unlock()
 		a.changed()
@@ -914,6 +954,7 @@ func (a *App) setKey(w http.ResponseWriter, r *http.Request) {
 	a.Cfg.Key, a.API.Key = key, key
 	a.API.mu.Lock()
 	a.API.Remaining, a.API.Limit = limit-used, limit
+	a.API.State, a.API.Plan, a.API.Checked = "ok", plan, nowMs()
 	a.API.mu.Unlock()
 	err = a.save("config.json", a.Cfg)
 	a.E.mu.Unlock()
@@ -955,7 +996,7 @@ func (a *App) handler() http.Handler {
 	}
 	mux.HandleFunc("GET /stream", a.stream)
 	mux.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
-		reply(w, map[string]string{"app": appTitle(), "ver": version}, nil)
+		reply(w, map[string]any{"app": appTitle(), "ver": version, "pid": os.Getpid()}, nil)
 	})
 	mux.HandleFunc("GET /api/kits", func(w http.ResponseWriter, r *http.Request) {
 		a.E.mu.Lock()
@@ -984,6 +1025,7 @@ func (a *App) handler() http.Handler {
 		io.WriteString(w, updatingHTML)
 	})
 	mux.HandleFunc("GET /api/update", func(w http.ResponseWriter, r *http.Request) { reply(w, a.updateState(), nil) })
+	mux.HandleFunc("POST /api/handover", a.handover)
 	mux.HandleFunc("POST /api/quit", func(w http.ResponseWriter, r *http.Request) { // 새 버전을 실행하면 이전 것이 자리를 비켜 준다
 		reply(w, map[string]bool{"ok": true}, nil)
 		time.AfterFunc(200*time.Millisecond, a.quit)
@@ -995,10 +1037,19 @@ func (a *App) handler() http.Handler {
 		}
 	})
 	mux.HandleFunc("POST /api/key", a.setKey)
+	mux.HandleFunc("POST /api/keycheck", a.checkKey)
 	mux.HandleFunc("POST /api/cmd", func(w http.ResponseWriter, r *http.Request) {
 		var c Cmd
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<18)).Decode(&c); err != nil {
 			reply(w, nil, errors.New("명령을 읽을 수 없습니다"))
+			return
+		}
+		if c.Cmd == "updNow" {
+			err := a.hotUpdate()
+			if err == nil {
+				a.changed()
+			}
+			reply(w, map[string]bool{"ok": true}, err)
 			return
 		}
 		run := a.run
@@ -1076,6 +1127,8 @@ func takeOver(port int, u string) net.Listener {
 	return nil
 }
 
+var hotStart bool // 켜 둔 채로 업데이트해서 켜졌다
+
 func main() {
 	port := 7780
 	if managerBuild != "" {
@@ -1100,7 +1153,18 @@ func main() {
 		fatal("설정을 저장할 폴더를 만들지 못했습니다: " + err.Error())
 	}
 	u := fmt.Sprintf("http://localhost:%d", port)
-	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	var ln net.Listener
+	var err error
+	var hot handover
+	if key := os.Getenv(hotEnv); key != "" { // 켜 둔 채로 업데이트: 이전 프로그램이 기다리고 있다
+		os.Unsetenv(hotEnv)
+		hotStart = true
+		if hot, ln, err = takeHandover(port, key); err != nil {
+			os.Exit(1) // 이전 프로그램이 알아채고 이어서 한다
+		}
+	} else {
+		ln, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	}
 	if err != nil {
 		other, ver := runningApp(port)
 		if other == appTitle() && ver == version { // 이미 켜져 있으면 그 창을 앞으로
@@ -1122,6 +1186,7 @@ func main() {
 		fatal(fmt.Sprintf("%d번 포트를 다른 프로그램이 쓰고 있습니다. 그 프로그램을 닫고 다시 실행하세요.", port))
 	}
 	a := newApp(dir, base)
+	a.linkCode = hot.Code
 	a.port, a.winDir, a.own = port, windowDir(dir), os.Getenv("SOCCERCAST_NOBROWSER") == "" && findBrowser() != ""
 	if f, err := os.Create(filepath.Join(dir, "crash.txt")); err == nil { // 창이 없으니 오류는 파일로 남긴다
 		debug.SetCrashOutput(f, debug.CrashOptions{})
@@ -1135,6 +1200,10 @@ func main() {
 	if !a.manager {
 		go a.feed.loop()
 		go a.eplLoop()
+		go a.namesLoop()
+		if a.Cfg.Key != "" { // 켜자마자 키가 되는지 보인다
+			go func() { a.API.account(); a.changed() }()
+		}
 		if a.Cfg.Link {
 			go a.linkApply()
 		}
@@ -1153,8 +1222,8 @@ func main() {
 	fmt.Println("  방송 화면    " + u + "/overlay")
 	fmt.Println("  초록 배경    " + u + "/overlay?bg=green")
 	fmt.Println()
-	go a.launch(u, os.Getenv("SOCCERCAST_NOBROWSER") == "")
-	if err := http.Serve(ln, a.handler()); err != nil {
+	go a.launch(u, os.Getenv("SOCCERCAST_NOBROWSER") == "", hot.Win)
+	if err := a.serve(ln); err != nil {
 		fatal(err.Error())
 	}
 }

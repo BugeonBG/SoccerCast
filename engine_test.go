@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
+	"math/rand"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -231,7 +233,8 @@ func TestFreeQuotaLastsMatch(t *testing.T) {
 func TestPlayerNames(t *testing.T) {
 	n := &Names{Players: map[string]string{"7": "브페"}}
 	for in, want := range map[string]string{"D. Rice": "라이스", "Declan Rice": "라이스", "M. Ødegaard": "외데고르", "Martin Odegaard": "외데고르",
-		"Casemiro": "카세미루", "Gabriel Magalhães": "마갈량이스", "V. van Dijk": "판데이크", "Virgil van Dijk": "판데이크", "Heung-Min Son": "손흥민", "Son Heung-Min": "손흥민", "X. Unknown": "X. Unknown", "": ""} {
+		"Casemiro": "카세미루", "Gabriel Magalhães": "마갈량이스", "V. van Dijk": "판데이크", "Virgil van Dijk": "판데이크", "Heung-Min Son": "손흥민", "Son Heung-Min": "손흥민", "X. Unknown": "X. Unknown", "": "",
+		"E. Buendía": "부엔디아", "Emiliano Buendía Stati": "부엔디아", "T. Harwood-Bellis": "하우드벨리스", "Nico O'Reilly": "오라일리", "J. van Hecke": "판헤커", "Ao Tanaka": "다나카", "Tarik Muharemović": "무하레모비치", "Unai Emery": "에메리"} {
 		if g := n.player(1, in); g != want {
 			t.Errorf("%q → %q, want %q", in, g, want)
 		}
@@ -642,5 +645,207 @@ func TestNotes(t *testing.T) {
 	}
 	if a.run(Cmd{Cmd: "notesSeen"}) != nil || newApp(dir, "").Cfg.SeenVer != version || newApp(dir, "").Cfg.Key != "k" {
 		t.Fatal("확인")
+	}
+}
+
+// 영어로 나와 있던 라인업과 기록도 이름 목록이 늘면 한글로 바뀐다. 사용자가 고친 이름은 그대로 둔다
+func TestRenameAll(t *testing.T) {
+	a := newApp(t.TempDir(), "http://127.0.0.1:1")
+	m := &a.E.M
+	m.Mode = "api"
+	m.Teams[0].Coach = "U. Emery"
+	m.Teams[0].XI = []Player{{ID: 1, Name: "E. Buendía", Orig: "E. Buendía"}, {ID: 2, Name: "맥긴이", Orig: "J. McGinn"}, {ID: 3, Name: "Q. Nobody", Orig: "Q. Nobody"}}
+	m.Events = []Event{{Key: "a", Kind: "goal", Side: 0, PID: 1, Player: "E. Buendía", AID: 2, Assist: "맥긴이"}, {Key: "b", Kind: "yellow", Side: 1, PID: 9, Player: "A. Tanaka"}}
+	if !a.renameAll() || a.renameAll() {
+		t.Error("한 번만 바뀌어야 한다")
+	}
+	x := m.Teams[0].XI
+	if x[0].Name != "부엔디아" || x[1].Name != "맥긴이" || x[2].Name != "Q. Nobody" || m.Teams[0].Coach != "에메리" || m.Events[0].Player != "부엔디아" || m.Events[0].Assist != "맥긴이" || m.Events[1].Player != "다나카" {
+		t.Errorf("%+v %+v", x, m.Events)
+	}
+}
+
+// 화면으로 점수를 읽는 동안에는 데이터가 늦거나 흔들려도 점수와 골 기록이 한 번만 올라간다
+func TestLateDataNeverCountsTwice(t *testing.T) {
+	kinds2 := func(as []Alert) (goals, cancels int) {
+		for _, a := range as {
+			if a.Kind == "goal" {
+				goals++
+			}
+			if a.Kind == "cancel" {
+				cancels++
+			}
+		}
+		return
+	}
+	for _, level := range []string{"all", "scorer"} {
+		e, as, n := setup()
+		e.M.Mode = "api"
+		e.apply(snap("1H", 5, 0, 0), n, level)
+		e.screenScore(0, 0)
+		check := func(step string, want [2]int, events, goals int) {
+			t.Helper()
+			g, c := kinds2(*as)
+			cnt := 0
+			for _, ev := range e.M.Events {
+				if isGoal(ev.Kind) {
+					cnt++
+				}
+			}
+			if e.scores() != want || cnt != events || g != goals || c != 0 {
+				t.Fatalf("%s %s: 점수 %v 기록 %d 골 알림 %d 취소 %d, %+v", level, step, e.scores(), cnt, g, c, e.M.Events)
+			}
+		}
+		e.screenScore(1, 0)
+		check("화면 골", [2]int{1, 0}, 1, 1)
+		e.apply(snap("1H", 10, 0, 0), n, level)
+		check("데이터 아직", [2]int{1, 0}, 1, 1)
+		e.apply(snap("1H", 10, 0, 0, g("a", 0, 10, "가")), n, level)
+		check("기록만 먼저", [2]int{1, 0}, 1, 1)
+		e.apply(snap("1H", 10, 1, 0), n, level)
+		check("점수만", [2]int{1, 0}, 1, 1)
+		e.apply(snap("1H", 11, 1, 0, g("a", 0, 10, "가")), n, level)
+		check("득점자", [2]int{1, 0}, 1, 1)
+		if e.M.Events[0].Player != "가" {
+			t.Fatal(e.M.Events)
+		}
+		for i := 0; i < 3; i++ { // 데이터가 되돌아갔다 온다
+			e.apply(snap("1H", 12, 0, 0), n, level)
+			check("흔들림", [2]int{1, 0}, 1, 1)
+			e.apply(snap("1H", 12, 1, 0, g("a", 0, 10, "가")), n, level)
+			check("돌아옴", [2]int{1, 0}, 1, 1)
+		}
+		e.apply(snap("1H", 13, 1, 0, g("b", 0, 10, "나")), n, level) // 득점자 정정
+		check("정정", [2]int{1, 0}, 1, 1)
+		if e.M.Events[0].Player != "나" {
+			t.Fatal(level, e.M.Events)
+		}
+		// 데이터가 먼저 알아도 화면이 바뀔 때 한 번만
+		e.apply(snap("1H", 20, 1, 1, g("b", 0, 10, "나"), g("c", 1, 20, "다")), n, level)
+		check("데이터가 먼저", [2]int{1, 0}, 1, 1)
+		e.screenScore(1, 1)
+		check("화면이 뒤따름", [2]int{1, 1}, 2, 2)
+		e.apply(snap("1H", 21, 1, 1, g("b", 0, 10, "나"), g("c", 1, 20, "다")), n, level)
+		check("두 번째 득점자", [2]int{1, 1}, 2, 2)
+		// 캡처가 끊긴 뒤에도 이미 센 골을 다시 세지 않는다
+		e.M.ScreenAt = 1
+		for i := 0; i < 3; i++ {
+			e.apply(snap("2H", 50, 1, 1, g("b", 0, 10, "나"), g("c", 1, 20, "다")), n, level)
+			check("캡처 끊김", [2]int{1, 1}, 2, 2)
+			e.apply(snap("2H", 50, 1, 0, g("b", 0, 10, "나")), n, level)
+			check("끊긴 뒤 흔들림", [2]int{1, 1}, 2, 2)
+		}
+		if level == "all" {
+			e.apply(snap("2H", 60, 2, 1, g("b", 0, 10, "나"), g("c", 1, 20, "다"), g("d", 0, 60, "라")), n, level)
+			check("데이터로 새 골", [2]int{2, 1}, 3, 3)
+			e.M.ScreenAt = nowMs() // 다시 읽기 시작한다
+			e.M.Screen = ScreenState{}
+			e.screenScore(2, 1)
+			check("다시 연결", [2]int{2, 1}, 3, 3)
+			e.apply(snap("2H", 61, 2, 1, g("b", 0, 10, "나"), g("c", 1, 20, "다"), g("d", 0, 60, "라")), n, level)
+			check("다시 연결 뒤 데이터", [2]int{2, 1}, 3, 3)
+		}
+	}
+}
+
+// 경기 도중에 화면을 연결해 점수를 맞춘 뒤에도 앞선 골의 득점자가 들어온다. 화면이 끊긴 사이의 골은 데이터가 알린다
+func TestScreenJoinsMidMatch(t *testing.T) {
+	e, as, n := setup()
+	e.M.Mode = "api"
+	e.apply(snap("2H", 50, 0, 0), n, "all")
+	e.screenScore(2, 0)
+	e.apply(snap("2H", 51, 2, 0, g("a", 0, 10, "가"), g("b", 0, 30, "나")), n, "all")
+	if e.scores() != [2]int{2, 0} || len(e.M.Events) != 2 || len(*as) != 0 {
+		t.Fatal(e.scores(), e.M.Events, kinds(*as))
+	}
+	e.M.ScreenAt = 1
+	e.apply(snap("2H", 70, 3, 0, g("a", 0, 10, "가"), g("b", 0, 30, "나"), g("c", 0, 70, "다")), n, "all")
+	if e.scores() != [2]int{3, 0} || len(e.M.Events) != 3 {
+		t.Fatal(e.scores(), e.M.Events)
+	}
+	eq(t, kinds(*as), "goal:다")
+	// 화면으로 VAR 취소
+	e.screenScore(3, 0)
+	e.screenScore(2, 0)
+	e.apply(snap("2H", 71, 3, 0, g("a", 0, 10, "가"), g("b", 0, 30, "나"), g("c", 0, 70, "다")), n, "all")
+	e.apply(snap("2H", 72, 2, 0, g("a", 0, 10, "가"), g("b", 0, 30, "나")), n, "all")
+	if e.scores() != [2]int{2, 0} || len(e.M.Events) != 2 {
+		t.Fatal(e.scores(), e.M.Events)
+	}
+}
+
+// 데이터가 제멋대로 늦고 되돌아가고, 도중에 득점자를 직접 고르고, 캡처가 끊겼다 이어져도 골은 한 번씩만 센다
+func TestRandomDelays(t *testing.T) {
+	for seed := int64(1); seed <= 400; seed++ {
+		r := rand.New(rand.NewSource(seed))
+		e, as, n := setup()
+		e.M.Mode = "api"
+		e.apply(snap("1H", 1, 0, 0), n, "all")
+		e.screenScore(0, 0)
+		var all []Event
+		truth, seen := [2]int{}, 0
+		at := func(k int) (sc [2]int, evs []Event) {
+			for i, ev := range all[:k] {
+				sc[ev.Side]++
+				if i < k-r.Intn(2) {
+					evs = append(evs, ev)
+				}
+			}
+			return
+		}
+		for min := 2; min < 90; min++ {
+			if r.Intn(18) == 0 {
+				s := r.Intn(2)
+				truth[s]++
+				all = append(all, g(fmt.Sprint("k", len(all)), s, min, fmt.Sprint("선수", len(all))))
+				e.screenScore(truth[0], truth[1])
+			}
+			for q := 0; q < 4; q++ {
+				e.M.ScreenAt = nowMs()
+				k := max(seen, len(all)-r.Intn(3))
+				if r.Intn(5) == 0 { // 예전 자료가 돌아온다
+					k = max(0, k-1)
+				} else {
+					seen = k
+				}
+				sc, evs := at(k)
+				e.apply(snap("1H", min, sc[0], sc[1], evs...), n, "all")
+				if r.Intn(25) == 0 {
+					for _, ev := range e.M.Events {
+						if ev.Manual && isGoal(ev.Kind) && ev.Player == "" {
+							e.setScorer(ev.Key, Event{Kind: "goal", Player: "직접"})
+							break
+						}
+					}
+				}
+				if e.scores() != truth {
+					t.Fatalf("seed %d %d분: 점수 %v, 실제 %v", seed, min, e.scores(), truth)
+				}
+			}
+		}
+		sc, evs := truth, all
+		for i := 0; i < 2; i++ {
+			e.apply(snap("1H", 90, sc[0], sc[1], evs...), n, "all")
+		}
+		goals, recs, blank := 0, 0, 0
+		for _, a := range *as {
+			if a.Kind == "goal" {
+				goals++
+			}
+			if a.Kind == "cancel" {
+				t.Fatal(seed, "없는 취소")
+			}
+		}
+		for _, ev := range e.M.Events {
+			if isGoal(ev.Kind) {
+				recs++
+				if ev.Player == "" {
+					blank++
+				}
+			}
+		}
+		if goals != len(all) || recs != len(all) || blank != 0 {
+			t.Fatalf("seed %d: 골 %d, 알림 %d, 기록 %d, 득점자 없음 %d", seed, len(all), goals, recs, blank)
+		}
 	}
 }

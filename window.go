@@ -56,26 +56,57 @@ func (a *App) runWindow(u string) {
 		a.winMu.Lock()
 		a.win = nil
 		a.winMu.Unlock()
-		if err != nil && time.Since(began) > 10*time.Second {
+		if err != nil && time.Since(began) > 10*time.Second && !a.handing.Load() {
 			continue // 창이 갑자기 죽었다. 방송 화면은 살려 두고 창만 다시 연다
 		}
 		// 이미 떠 있던 창에 넘기고 바로 끝난 경우가 있으므로, 조작판이 정말 없는지 본다
-		for quiet, seen := 0, false; ; {
-			time.Sleep(500 * time.Millisecond)
-			if a.panelCount() > 0 {
-				quiet = 0
-				continue
-			}
-			seen = seen || a.everSeen() > ever
-			quiet++
-			if seen && quiet >= 6 {
-				a.quit()
-			}
-			if !seen && quiet >= 30 {
-				openBrowser(u)
-				return
+		if !a.watchPanel(ever) {
+			openBrowser(u)
+			return
+		}
+	}
+}
+
+// 조작판이 닫히면 프로그램도 끝낸다. 15초 동안 한 번도 안 열리면 돌아간다
+func (a *App) watchPanel(ever int) bool {
+	for quiet, seen := 0, false; ; {
+		time.Sleep(500 * time.Millisecond)
+		if a.panelCount() > 0 || a.handing.Load() { // 새 버전에 자리를 넘기는 동안에는 조작판이 잠깐 끊긴다
+			quiet = 0
+			continue
+		}
+		seen = seen || a.everSeen() > ever
+		quiet++
+		if seen && quiet >= 6 {
+			a.quit()
+		}
+		if !seen && quiet >= 30 {
+			return false
+		}
+	}
+}
+
+// 켜 둔 채로 업데이트했을 때: 이전 프로그램이 열어 둔 창을 이어받아 지켜본다
+func (a *App) adoptWindow(u string, pid int) {
+	if pid > 0 {
+		if p, err := os.FindProcess(pid); err == nil {
+			a.winMu.Lock()
+			a.win = p
+			a.winMu.Unlock()
+			st, err := p.Wait()
+			if err == nil {
+				a.winMu.Lock()
+				a.win = nil
+				a.winMu.Unlock()
+				if !st.Success() && !a.handing.Load() {
+					a.runWindow(u)
+					return
+				}
 			}
 		}
+	}
+	if !a.watchPanel(0) {
+		a.runWindow(u)
 	}
 }
 

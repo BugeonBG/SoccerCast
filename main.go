@@ -70,7 +70,8 @@ type Config struct {
 	Lan       bool   `json:"lan,omitempty"`       // 다른 컴퓨터의 OBS에서 보기
 	LanKey    string `json:"lanKey,omitempty"`    // 그 주소에 넣는 암호
 	Link      bool   `json:"link,omitempty"`      // 매니저 연결 켜기
-	LinkCode  string `json:"linkCode,omitempty"`  // 초대 코드
+	LinkCode  string `json:"linkCode,omitempty"`  // 매니저 프로그램이 넣은 초대 코드
+	LinkAt    int64  `json:"linkAt,omitempty"`    // 그 코드를 넣은 시각
 	LinkName  string `json:"linkName,omitempty"`  // 매니저 이름
 	Key       string `json:"key"`
 	Interval  int    `json:"interval"`         // 0 = 자동
@@ -119,11 +120,12 @@ type App struct {
 	lanMu  sync.Mutex
 	lanSrv *http.Server // 다른 컴퓨터의 OBS용
 
-	manager bool // 매니저 프로그램이다
-	linkDo  sync.Mutex
-	linkMu  sync.Mutex
-	host    *linkHost  // 매니저를 받는 쪽
-	guest   *linkGuest // 매니저 프로그램
+	manager  bool // 매니저 프로그램이다
+	linkDo   sync.Mutex
+	linkMu   sync.Mutex
+	linkCode string     // 방송 프로그램의 초대 코드. 저장하지 않고 켤 때마다 새로 만든다
+	host     *linkHost  // 매니저를 받는 쪽
+	guest    *linkGuest // 매니저 프로그램
 
 	repMu   sync.Mutex // 다시보기로 쓰는 경기
 	repID   int
@@ -626,15 +628,11 @@ func (a *App) run(c Cmd) error {
 		}
 		e.V = v
 	case "link", "linkNew":
-		if c.Cmd == "linkNew" {
-			a.Cfg.LinkCode = newCode()
-		} else {
+		if c.Cmd == "link" {
 			a.Cfg.Link = c.N == 1
 		}
+		a.linkCode, a.Cfg.LinkCode = newCode(), ""
 		go a.linkApply()
-		if _, ok := cleanCode(a.Cfg.LinkCode); !ok {
-			a.Cfg.LinkCode = newCode()
-		}
 		return a.save("config.json", a.Cfg)
 	case "kit", "kitSave", "kitReset":
 		return a.kitCmd(c)
@@ -971,7 +969,11 @@ func (a *App) handler() http.Handler {
 		if repo != "" {
 			get = "https://github.com/" + repo + "/releases/latest/download/" + managerFile
 		}
-		reply(w, map[string]string{"code": a.Cfg.LinkCode, "name": a.Cfg.LinkName, "get": get}, nil)
+		code := a.linkCode
+		if a.manager {
+			code = a.Cfg.LinkCode
+		}
+		reply(w, map[string]string{"code": code, "name": a.Cfg.LinkName, "get": get}, nil)
 	})
 	mux.HandleFunc("GET /api/notes", func(w http.ResponseWriter, r *http.Request) { reply(w, patchNotes(), nil) })
 	mux.HandleFunc("GET /api/fixtures", a.listFixtures)
@@ -1134,10 +1136,10 @@ func main() {
 		go a.feed.loop()
 		go a.eplLoop()
 		if a.Cfg.Link {
-			a.linkStart()
+			go a.linkApply()
 		}
-	} else if code, ok := cleanCode(a.Cfg.LinkCode); ok {
-		a.guestJoin(code, a.Cfg.LinkName)
+	} else if code, ok := cleanCode(a.Cfg.LinkCode); ok && nowMs()-a.Cfg.LinkAt < 6*3600*1000 { // 방송 도중 잠깐 껐다 켠 것이면 그대로 이어 준다
+		go a.guestJoin(code, a.Cfg.LinkName)
 	}
 	go a.saver()
 	go a.saveOnExit()

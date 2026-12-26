@@ -42,6 +42,7 @@ aside{position:sticky;top:20px;display:flex;flex-direction:column}aside h3:not(:
 #dMove{width:min(1240px,calc(100vw - 32px))}#mvV{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 290px)*16/9));margin:12px auto 0;border-radius:6px;overflow:hidden}#mvV iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .sz{display:grid;grid-template-columns:110px minmax(120px,340px) 60px;gap:12px;align-items:center;padding:5px 0}.sz[hidden]{display:none}.sz input{width:100%;accent-color:var(--ink);padding:0;border:0;background:none}.sz output{color:var(--mut);font-size:18px}#szR{margin-top:4px;padding-left:0}
 #cpr{padding:18px 20px 22px;text-align:center;font-size:14px;color:var(--mut)}
+#mcV img{height:56px;display:block;background:var(--p2);border-radius:8px;padding:2px 6px}
 #pv{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
 #pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
@@ -224,8 +225,10 @@ a{color:var(--lk)}
   <div class="seg" id="steam" style="margin-top:10px"><button data-v="both">양쪽에 한 팀씩</button><button data-v="one">한 경기장에 두 팀</button><button data-v="auto">두 팀 번갈아</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
   <div id="lsty"></div>
   <div class="opts" id="sopt"><label id="lRight"><input type="checkbox" id="oRight">오른쪽에 두기</label><label><input type="checkbox" id="oBug">점수판 함께 표시</label><label><input type="checkbox" id="oFlip">선수 좌우 뒤집기</label></div>
-  <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">라인업에 팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label id="lBl"><input type="checkbox" id="oBl">점수판 양쪽에 팀 로고 표시</label><label><input type="checkbox" id="oCkD">시계를 점수판 아래에 두기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div><div id="szB"></div><div class="row" id="mvR2" style="margin-top:16px"><button id="mvB2">점수판과 시계 옮기기</button></div></section>
- <section class="box"><h3>알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label><label><input type="checkbox" id="oCr">골 알림에 팀 로고 표시</label><label><input type="checkbox" id="oSp">늦게 확인된 득점자를 따로 알리기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
+  <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">라인업에 팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label id="lBl"><input type="checkbox" id="oBl">점수판 양쪽에 팀 로고 표시</label><label><input type="checkbox" id="oCkD">시계를 점수판 아래에 두기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div><div id="bgB"><p class="hint" style="margin:18px 0 8px">점수판 모양</p><div class="seg" id="bgS"><button data-v="">둥근 띠</button><button data-v="flat">각진 띠</button></div>
+   <div class="row" id="mcR" style="margin-top:10px;align-items:center"><span id="mcV"></span><button id="mcP">가운데 그림 고르기</button><button class="txt" id="mcX">그림 빼기</button><input type="file" id="mcF" accept="image/png,image/jpeg,image/webp" hidden></div></div>
+  <div id="szB"></div><div class="row" id="mvR2" style="margin-top:16px"><button id="mvB2">점수판과 시계 옮기기</button></div></section>
+ <section class="box"><h3>알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label><label id="lCr"><input type="checkbox" id="oCr">골 알림에 팀 로고 표시</label><label><input type="checkbox" id="oSp">늦게 확인된 득점자를 따로 알리기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
  <label class="fld" style="display:block;margin-top:14px"><span>골과 당첨자 발표 연출</span><select id="gB"><option value="cast">중계 느낌 (띠가 지나가고 아래에 자막)</option><option value="big">화면 전체 (약 4초 동안 덮은 뒤 아래 띠)</option><option value="small">작게 (아래 띠만)</option></select></label>
  </section>
  <section class="box"><h3>제목</h3><label class="fld" style="display:block;"><span>중계 보드 위쪽 제목</span><input id="lgN" maxlength="30"></label>
@@ -384,6 +387,7 @@ function tick(){if(!S)return;
 setInterval(tick,200);
 
 // 받아 온 팀 로고. 못 받으면 자리를 두지 않는다
+const LOGOS=false; // 구단 로고는 쓰지 않는다 (api.go 의 clubLogos 와 함께 바꾼다)
 const LG={};function lg(t){const u=t.logo;if(!u)return'';if(LG[u]===undefined){LG[u]=0;const i=new Image();i.onload=()=>{LG[u]=1;luKey='';render()};i.src=u}return LG[u]?`<img class="lg" src="${esc(u)}" alt="">`:''}
 // 왼쪽 메뉴. 각 칸 아래에 지금 상태를 한 줄로 보여 준다
 let cur='';
@@ -427,8 +431,8 @@ function render(){
  $('#lside').style.display=v.scene==='lineup'?'':'none';
  $$('#lsty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.style||'shirt')));$('#steam').style.display=v.scene==='side'?'':'none';$$('#steam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.sideTeam||'both')));$('#lRight').style.display=v.sideTeam==='both'?'none':'';
  if(first){$('#lsO').open=!!$('#lsO [aria-pressed=true]');$('#obs2').open=S.lan.on}
- $('#sopt').style.display=v.scene==='side'?'':'none';$('#lCam').style.display=v.scene==='board'?'':'none';$('#lLogo').style.display=v.scene==='side'||v.scene==='lineup'?'':'none';$('#oRight').checked=v.right;$('#oBug').checked=!v.hideBug;$('#oLogo').checked=!v.hideLogo;$('#oFlip').checked=v.flip;
- $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oSp').checked=!!v.scorerPop;$('#oCr').checked=!v.noCrest;$('#oBl').checked=!!v.bugLogo;$('#lBl').style.display=hasBug()?'':'none';$('#oMin').checked=v.clockMode==='min';szDraw(v);$('#oCkD').checked=!v.clockSide&&!v.spot?.[v.scene]?.clk;{const h=!hasBug();$('#mvB').hidden=$('#mvR2').hidden=h||!!S.admin;if($('#dMove').open&&mvSc!==v.scene){$('#dMove').close();toast('화면이 바뀌어 옮기기 창을 닫았습니다')}}
+ $('#sopt').style.display=v.scene==='side'?'':'none';$('#lCam').style.display=v.scene==='board'?'':'none';$('#lLogo').style.display=LOGOS&&(v.scene==='side'||v.scene==='lineup')?'':'none';$('#oRight').checked=v.right;$('#oBug').checked=!v.hideBug;$('#oLogo').checked=!v.hideLogo;$('#oFlip').checked=v.flip;
+ $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oSp').checked=!!v.scorerPop;$('#oCr').checked=!v.noCrest;$('#oBl').checked=!!v.bugLogo;$('#lBl').style.display=LOGOS&&hasBug()?'':'none';$('#lCr').style.display=LOGOS?'':'none';$('#oMin').checked=v.clockMode==='min';szDraw(v);bgDraw(v);$('#oCkD').checked=!v.clockSide&&!v.spot?.[v.scene]?.clk;{const h=!hasBug();$('#mvB').hidden=$('#mvR2').hidden=h||!!S.admin;if($('#dMove').open&&mvSc!==v.scene){$('#dMove').close();toast('화면이 바뀌어 옮기기 창을 닫았습니다')}}
  $('#ck .st').textContent=ST[S.status]||'';
  $('#per').innerHTML=(NEXT[S.status]||[]).map(([s,l],i)=>`<button class="${i?'':'pri'}" data-s="${s}">${l}</button>`).join('')+(S.mode==='api'?'<button data-r="1">지금 갱신</button>':'');
  $$('#per [data-s]').forEach(b=>b.onclick=()=>cmd('status',{s:b.dataset.s}));$('#per [data-r]')?.addEventListener('click',()=>cmd('refresh'));
@@ -462,6 +466,18 @@ $('#szR').onclick=()=>setView(Object.fromEntries(SZ.map(x=>[x[0],0])));
 function szDraw(v){const sc=v.scene,st=v.style||'shirt';$('#szB').style.display=sc==='side'||sc==='lineup'?'':'none';let any=false;
  for(const l of $$('.sz')){const k=l.dataset.k,e=$('input',l),n=v[k]||100;any||=n!==100;l.hidden=k==='lineSize'&&sc!=='side'||k==='kitSize'&&st==='list'&&!(sc==='side'&&v.sideTeam==='one')||k==='lit'&&st==='clear'&&sc==='side'&&v.sideTeam!=='one';if(k==='lineSize')e.max=v.sideTeam==='one'||st==='band'?104:118;if(!e._on&&!szQ){e.value=n;$('output',l).textContent=n+'%'}}
  $('#szR').disabled=!any}
+// 점수판 모양과 가운데 그림. 그림은 이 컴퓨터에만 저장된다
+$$('#bgS button').forEach(b=>b.onclick=()=>setView({bugStyle:b.dataset.v}));
+function bgDraw(v){$('#bgB').style.display=hasBug()?'':'none';$$('#bgS button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.bugStyle||'')));$('#mcR').style.display=v.bugStyle==='flat'?'none':'';
+ const id=S.mascot||'',d=$('#mcV');if(d._id!==id){d._id=id;d.innerHTML=id?`<img src="mascot?${id}" alt="지금 넣은 그림">`:''}$('#mcP').textContent=id?'그림 바꾸기':'가운데 그림 고르기';$('#mcX').style.display=id?'':'none'}
+$('#mcP').onclick=()=>$('#mcF').click();
+$('#mcX').onclick=async()=>{try{await api('api/mascot',{png:null});toast('그림을 뺐습니다')}catch(e){toast(e.message,1)}};
+// 둘레의 투명한 부분을 잘라 내고 알맞은 크기로 줄여서 보낸다
+$('#mcF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{
+  const im=await createImageBitmap(f).catch(()=>{throw Error('이 파일은 그림으로 열 수 없습니다')}),k0=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k0));c.height=Math.max(1,Math.round(im.height*k0));const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,b=-1;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>60){if(i<l)l=i;if(i>r)r=i;if(j<t)t=j;if(j>b)b=j}
+  if(r<0)throw Error('그림이 비어 있습니다');const w=r-l+1,h=b-t+1,k=Math.min(1,420/h,620/w),o=document.createElement('canvas');o.width=Math.max(8,Math.round(w*k));o.height=Math.max(8,Math.round(h*k));const y=o.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,l,t,w,h,0,0,o.width,o.height);
+  await api('api/mascot',{png:o.toDataURL('image/png').split(',')[1]});toast('점수판에 그림을 넣었습니다')}catch(q){toast(q.message,1)}};
 // 점수판과 시계 옮기기
 const BUGS={side:'옆 라인업',pred:'승부 예측',bug:'점수판만'},hasBug=()=>S.view.scene in BUGS&&!(S.view.scene==='side'&&S.view.hideBug);let mvSc='';
 const mvWin=()=>$('#mvV iframe')?.contentWindow.mv;

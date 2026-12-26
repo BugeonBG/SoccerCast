@@ -308,8 +308,8 @@ func builtinMatch() Snapshot {
 		}
 		return out
 	}
-	s.Teams[0] = Team{ID: 42, Orig: "Arsenal", Logo: "https://media.api-sports.io/football/teams/42.png", Color: "#D5121E", Formation: "4-2-3-1", XI: mk(0, arsXI), Bench: mk(0, arsBench)}
-	s.Teams[1] = Team{ID: 33, Orig: "Manchester United", Logo: "https://media.api-sports.io/football/teams/33.png", Color: "#1F4FC4", Formation: "4-2-3-1", XI: mk(1, munXI), Bench: mk(1, munBench)}
+	s.Teams[0] = Team{ID: 42, Orig: "Arsenal", Logo: safeLogo("https://media.api-sports.io/football/teams/42.png"), Color: "#D5121E", Formation: "4-2-3-1", XI: mk(0, arsXI), Bench: mk(0, arsBench)}
+	s.Teams[1] = Team{ID: 33, Orig: "Manchester United", Logo: safeLogo("https://media.api-sports.io/football/teams/33.png"), Color: "#1F4FC4", Formation: "4-2-3-1", XI: mk(1, munXI), Bench: mk(1, munBench)}
 	for i := range s.Teams {
 		gridFromFormation(&s.Teams[i])
 	}

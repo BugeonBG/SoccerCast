@@ -11,8 +11,9 @@
 html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:Pret,sans-serif;color:var(--ink);word-break:keep-all}
 .num{font-family:Num,Pret,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
-.layer{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
-.layer.on{opacity:1;visibility:visible;transition:opacity .35s}
+/* 숨길 때 visibility 를 쓰지 않는다. 안쪽 요소가 움직이는 동안 바뀌면 크롬이 물려받은 값을 고치지 않아, 다시 보여도 점수판이나 숫자가 숨은 채로 남는다 */
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s}#bug{isolation:isolate}
+.layer.on{opacity:1}
 .nw{white-space:nowrap}
 
 /* 점수판 */
@@ -21,7 +22,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #bug .clk.word{font-family:Pret;font-weight:800;font-size:32px}
 #bug .tm{display:flex;align-items:center;padding:0 26px;font-weight:800;font-size:38px;white-space:nowrap}
 #bug .tm.h{background:var(--h);color:var(--ht)} #bug .tm.a{background:var(--a);color:var(--at)}
-#bug .sc{background:var(--dk);color:var(--dkt);display:flex;align-items:center;justify-content:center;font-size:56px;padding:0 20px;gap:16px}
+#bug .sc{background:var(--dk);color:var(--dkt);display:flex;align-items:center;justify-content:center;font-size:56px;padding:0 20px;gap:16px}#bug .sc b{font-weight:inherit;align-self:stretch;display:flex;align-items:center;overflow:hidden}#bug .sc span{position:relative}#bug .mc{display:none}
+/* 둥근 띠: 팀 색 칸 둘 사이에 점수가 있고, 가운데에 고른 그림이 띠 위로 올라온다 */
+#bug.rd .bar{border-radius:18px;box-shadow:0 8px 22px rgba(8,12,26,.42)}#bug.rd .tm{position:relative;z-index:1;min-width:196px;justify-content:center;font-family:Han;font-weight:400;font-size:42px}
+#bug.rd .tm.h{border-radius:18px 0 0 18px;padding:0 50px 0 30px;margin-right:-24px;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)}#bug.rd .tm.a{border-radius:0 18px 18px 0;padding:0 30px 0 50px;margin-left:-24px;clip-path:polygon(24px 0,100% 0,100% 100%,0 100%)}
+#bug.rd .bar>.clk{border-radius:18px 0 0 18px}#bug.rd .bar>.clk~.tm.h{border-radius:0}
+#bug.rd .sc{position:relative;min-width:276px;box-sizing:border-box;padding:0 50px;justify-content:space-between;gap:12px;font-size:62px;color:#fff;background:linear-gradient(90deg,var(--h),var(--mid) 34%,var(--mid) 66%,var(--a))}#bug.rd .sc b{min-width:44px;justify-content:center;text-shadow:0 2px 5px rgba(0,0,0,.45)}
+#bug.rd .sc:before,#bug.rd .sc:after{content:"";position:absolute;top:0;bottom:0;width:12px;background:#fff;opacity:.3;transform:skewX(-17.500deg)}#bug.rd .sc:before{left:22px}#bug.rd .sc:after{right:22px}
+#bug.rd.pic .sc{min-width:322px}#bug.rd.pic .mc{display:block;position:relative;width:112px;flex:none;align-self:stretch}#bug.rd.pic .sc i{display:none}#bug .mc img{position:absolute;left:50%;bottom:0;translate:-50% 0;height:108px;max-width:150px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 1.500px #fff) drop-shadow(0 0 1.500px #fff) drop-shadow(0 3px 4px rgba(0,0,0,.35))}#bug.rd.up .mc img{height:74px}
+#bug.rd .sub>*,#bug.rd .flo>*{border-radius:0 0 14px 14px}#bug.rd.up .sub>*{border-radius:14px 14px 0 0}#bug.rd .flo>*{border-radius:14px}#bug.rd .sub .clk,#bug.rd .flo .clk{background:var(--tab);color:var(--tabt);padding:0 18px;font-size:38px}#bug.rd .sub .clk.word,#bug.rd .flo .clk.word{font-size:26px}
 #bug .sc i{width:3px;height:34px;background:currentColor;opacity:.45;transform:skewX(-14deg)}
 #bug .sub{position:absolute;left:48px;top:120px;display:flex}
 #bug .bl{width:76px;background:#fff;display:none;align-items:center;justify-content:center}#bug .bl.on{display:flex}#bug .bl img{width:62px;height:62px;object-fit:contain}
@@ -197,19 +206,19 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #ask p b{background:var(--dk);color:var(--dkt);padding:4px 18px;font-weight:800}
 body.al #ask{visibility:hidden}
 #pred .hd .f{font-family:Pret;font-weight:700;font-size:28px}
-#goal.nar .in{gap:34px;padding:0 40px}#goal.nar .shout{font-size:160px}#goal.nar .who p{font-size:34px}
-#goal.nar .rs{font-size:24px;padding:10px 24px 12px}#goal.nar .rs .num{font-size:84px}
+#goal.nar .in{gap:34px;padding:0 40px}#goal.nar .shout{font-size:calc(160px*var(--q))}#goal.nar .who p{font-size:calc(34px*var(--q))}
+#goal.nar .rs{font-size:calc(24px*var(--q));padding:7px 24px 9px}#goal.nar .rs .num{font-size:calc(84px*var(--q))}
 /* 골 */
 #goal{position:absolute;left:0;width:1920px;height:300px;overflow:hidden;visibility:hidden}
 #goal .bg{position:absolute;inset:0;background:var(--c);color:var(--ct)}
 #goal .bg:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(97.9deg,rgba(255,255,255,.07) 0 119px,transparent 119px 238px)}
 #goal .in{position:absolute;inset:0;display:flex;align-items:center;gap:56px;padding:0 84px;color:var(--ct)}
-#goal .shout{font-family:Han;font-size:250px;line-height:1;white-space:nowrap}
+#goal .shout{font-family:Han;font-size:calc(250px*var(--q));line-height:1;white-space:nowrap}
 #goal .who{flex:1;min-width:0}
-#goal .who h1{font-family:Han;font-weight:400;font-size:104px;line-height:1.12;white-space:nowrap}
-#goal .who p{font-size:42px;font-weight:700;white-space:nowrap}
-#goal .rs{background:var(--gp);color:var(--gt);padding:14px 40px 18px;text-align:center;font-weight:800;font-size:32px;white-space:nowrap}
-#goal .rs .num{font-size:128px;line-height:1.02;display:block}
+#goal .who h1{font-family:Han;font-weight:400;font-size:calc(104px*var(--q));line-height:1.12;white-space:nowrap}
+#goal .who p{font-size:calc(42px*var(--q));font-weight:700;white-space:nowrap}
+#goal .rs{background:var(--gp);color:var(--gt);padding:14px 40px 18px;text-align:center;font-weight:800;font-size:calc(32px*var(--q));white-space:nowrap}
+#goal .rs .num{font-size:calc(128px*var(--q));line-height:1.02;display:block}
 /* 골 전체 화면 연출: 잔디 줄무늬가 위아래에서 엇갈려 덮는다 */
 #fx{position:absolute;inset:0;overflow:hidden;visibility:hidden;color:var(--ct)}
 #fx .st{position:absolute;top:-10px;height:1100px;width:433px;clip-path:polygon(153px 0,433px 0,280px 100%,0 100%);background:var(--c)}
@@ -238,21 +247,21 @@ body.al #ask{visibility:hidden}
 #side.sub0 .sp.h .p,#side.sub1 .sp.a .p,#lineup.sub0 .pl.h,#lineup.sub1 .pl.a{opacity:.4}#side.sub0 .one .t0,#side.sub1 .one .t1{opacity:.4}#side .p,#lineup .pl{transition:opacity .25s}
 #cast{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
 #cast .rb{position:absolute;top:-10px;height:1100px;left:0}
-#cast .gw{position:absolute;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:Han;background:var(--c);color:var(--ct)}#cast .gw b{align-self:stretch;aspect-ratio:1;flex:none;background:#fff;display:flex;align-items:center;justify-content:center}#cast .gw b img{width:80%;height:80%;object-fit:contain}#cast .gw:has(b){justify-content:flex-start}#cast .gw b+span{flex:1;min-width:0;text-align:center}
-#cast .l3{position:absolute;width:1220px;height:220px;transform-origin:0 100%;filter:drop-shadow(0 5px 10px rgba(8,12,26,.35))}
+#cast .gw{position:absolute;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:Han;background:var(--c);color:var(--ct)}#cast .gw.rd{border-radius:18px}#cast .gw b{align-self:stretch;aspect-ratio:1;flex:none;background:#fff;display:flex;align-items:center;justify-content:center}#cast .gw b img{width:80%;height:80%;object-fit:contain}#cast .gw:has(b){justify-content:flex-start}#cast .gw b+span{flex:1;min-width:0;text-align:center}
+#cast .l3{position:absolute;width:1220px;height:176px;transform-origin:0 100%;filter:drop-shadow(0 5px 10px rgba(8,12,26,.35))}
 #cast .p{position:absolute;overflow:hidden;clip-path:polygon(0 0,0 0,0 0,0 0)}
-#cast .p0,#cast .p4{top:0;height:186px;background:var(--dk2,#14192B);color:var(--dkt)}#cast .p0{left:0;width:200px}#cast .p4{left:1004px;width:216px}
+#cast .p0,#cast .p4{top:0;height:149px;background:var(--dk2,#14192B);color:var(--dkt)}#cast .p0{left:0;width:200px}#cast .p4{left:1004px;width:216px}
 #cast .p0 div,#cast .p4 div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap}
-#cast .p0 .k{font-family:Han;font-size:92px}#cast .p0 .num{font-size:166px;letter-spacing:-4px}#cast .p4 .num{font-size:104px;gap:12px}#cast .p4 i{font-style:normal;opacity:.5}
-#cast .p1{left:150px;top:18px;width:880px;height:150px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 66%,#000),var(--c) 45%,color-mix(in srgb,var(--c) 88%,#fff));color:var(--ct)}
-#cast .nm{position:absolute;left:86px;top:0;height:150px;line-height:150px;font-family:Han;white-space:nowrap;letter-spacing:2px}#cast .nm b{display:inline-block;font-weight:400;white-space:pre}
-#cast .tn{position:absolute;right:62px;top:0;line-height:150px;font-family:Han;font-size:44px;white-space:nowrap}
-#cast .lg{position:absolute;right:0;top:0;width:176px;height:150px;background:#fff;clip-path:polygon(20px 0,100% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:center}#cast .lg img{width:122px;height:122px;object-fit:contain;margin-left:-8px}#cast .l3.wl .tn{right:206px}
+#cast .p0 .k{font-family:Han;font-size:78px}#cast .p0 .num{font-size:134px;letter-spacing:-3px}#cast .p4 .num{font-size:88px;gap:12px}#cast .p4 i{font-style:normal;opacity:.5}
+#cast .p1{left:150px;top:14px;width:880px;height:120px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 66%,#000),var(--c) 45%,color-mix(in srgb,var(--c) 88%,#fff));color:var(--ct)}
+#cast .nm{position:absolute;left:86px;top:0;height:120px;line-height:120px;font-family:Han;white-space:nowrap;letter-spacing:2px}#cast .nm b{display:inline-block;font-weight:400;white-space:pre}
+#cast .tn{position:absolute;right:62px;top:0;line-height:120px;font-family:Han;font-size:40px;white-space:nowrap}
+#cast .lg{position:absolute;right:0;top:0;width:176px;height:120px;background:#fff;clip-path:polygon(20px 0,100% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:center}#cast .lg img{width:100px;height:100px;object-fit:contain;margin-left:-8px}#cast .l3.wl .tn{right:206px}
 #goal .lg{flex:none;width:216px;height:216px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center}#goal .lg img{width:78%;height:78%;object-fit:contain}#goal.nar .lg{width:128px;height:128px}#goal.nar .in:has(.lg){gap:20px;padding:0 26px}#goal.nar .in:has(.lg) .shout{font-size:128px}
 #low .lg{background:#fff;display:flex;align-items:center;padding:0 16px}#low .lg img{width:76px;height:76px;object-fit:contain}
 #fx .who2 img{height:1.02em;width:1.02em;object-fit:contain;vertical-align:-.2em;margin-right:.22em;background:#fff;border-radius:.12em;padding:.06em}
-#cast .sh{position:absolute;top:0;left:-200px;width:170px;height:150px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-8deg)}
-#cast .p3{left:176px;top:168px;width:826px;height:52px;background:var(--gp);color:var(--gt)}#cast .p3 div{position:absolute;left:62px;top:0;height:52px;display:flex;gap:24px;align-items:center;font-size:32px;font-weight:700;white-space:nowrap}#cast .p3 .num{font-size:42px;color:var(--mc)}
+#cast .sh{position:absolute;top:0;left:-200px;width:170px;height:120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-8deg)}
+#cast .p3{left:170px;top:134px;width:834px;height:42px;background:var(--gp);color:var(--gt)}#cast .p3 div{position:absolute;left:68px;top:0;height:42px;display:flex;gap:22px;align-items:center;font-size:28px;font-weight:700;white-space:nowrap}#cast .p3 .num{font-size:36px;color:var(--mc)}
 #cf{position:absolute;inset:0;pointer-events:none;z-index:2}#fx{z-index:2}#goal,#low{z-index:3}
 /* 한 줄 알림 */
 #low{position:absolute;height:104px;display:flex;align-items:stretch;background:var(--gp);color:var(--gt);visibility:hidden;filter:drop-shadow(0 3px 6px rgba(10,14,30,.35))}
@@ -261,7 +270,7 @@ body.al #ask{visibility:hidden}
 #low .bd .num{font-size:46px} #low .bd span.k{font-weight:700;font-size:34px}
 #low .bd .cardi{width:38px;height:54px;border-radius:4px;box-shadow:none}
 #low .io{font-size:30px;font-weight:700}
-#ed{position:absolute;inset:0}#ed .h{position:absolute;border:3px dashed #1A2036;outline:3px solid #fff;outline-offset:0;border-radius:4px;cursor:grab;touch-action:none}#ed .h[data-k=clk]{border-color:#C2410C}#ed .h.on{cursor:grabbing;border-style:solid}#ed .h:focus-visible{box-shadow:0 0 0 8px rgba(26,32,54,.35)}#ed i{position:absolute;background:#C2410C;display:none}#ed .gx{top:0;bottom:0;width:2px}#ed .gy{left:0;right:0;height:2px}
+#ed{position:absolute;inset:0;z-index:9;user-select:none}#ed .h{position:absolute;border:3px dashed #1A2036;outline:3px solid #fff;outline-offset:0;border-radius:4px;cursor:grab;touch-action:none}#ed .h[data-k=clk]{border-color:#C2410C}#ed .h.on{cursor:grabbing;border-style:solid}#ed .h:focus-visible{box-shadow:0 0 0 8px rgba(26,32,54,.35)}#ed i{position:absolute;background:#C2410C;display:none}#ed .gx{top:0;bottom:0;width:2px}#ed .gy{left:0;right:0;height:2px}
 body.pv{background:repeating-conic-gradient(#cdbfa5 0 25%,#c3b498 0 50%) 0 0/40px 40px}
 body.gr{background:#00FF00}
 </style></head><body>
@@ -280,7 +289,7 @@ body.gr{background:#00FF00}
  <div class="layer" id="side"></div>
  <div class="layer" id="pred"></div>
  <div class="layer" id="bug">
-  <div class="bar"><div class="clk num"></div><div class="bl"></div><div class="tm h"></div><div class="sc num"><span></span><i></i><span></span></div><div class="tm a"></div><div class="bl"></div></div>
+  <div class="bar"><div class="clk num"></div><div class="bl"></div><div class="tm h"></div><div class="sc num"><b><span></span></b><i></i><div class="mc"></div><b><span></span></b></div><div class="tm a"></div><div class="bl"></div></div>
   <div class="sub"><div class="add num"></div><div class="pen"></div></div>
   <div class="flo"></div>
  </div>
@@ -335,19 +344,25 @@ function shrink(el,max,w,h){let s=max;el.style.fontSize=s+'px';while(s>30&&(el.s
 const midX=()=>S.view.scene==='side'&&S.view.style!=='band'?960:0; // 새 모양일 때 가운데
 const isMid=()=>S.view.scene==='pred'||S.view.scene==='side'&&(S.view.sideTeam||'both')==='both';
 // 점수판과 시계를 놓는다. 직접 옮긴 자리가 있으면 그곳에, 없으면 화면마다 정해 둔 자리에 놓는다
+// 점수판 가운데 그림. 조작판에서 고른 것을 이 컴퓨터의 프로그램에서 받아 온다
+let picOK=false,picID='';
+function mascot(){const id=S.mascot||'';if(id===picID)return;picID=id;if(!id){picOK=false;$('#bug .mc').innerHTML='';return}
+ const i=new Image();i.alt='';i.onload=()=>{if(picID!==id)return;$('#bug .mc').replaceChildren(i);picOK=true;render()};i.onerror=()=>{if(picID===id){picOK=false;render()}};i.src='mascot?'+id}
 const EDIT=q.has('edit');let draft=null; // 조작판의 옮기기 창에서 아직 방송에 내보내지 않은 자리
 const spot=()=>EDIT&&draft||S.view.spot?.[S.view.scene]||{};
 function bugPlace(){
  const v=S.view,p=spot(),free=!!p.clk,mid=isMid(),bar=$('#bug .bar'),sb=$('#bug .sub'),fl=$('#bug .flo'),k=$('#bug .clk'),ad=$('#bug .add'),pen=$('#bug .pen'),sc=$('#bug .sc');
  pen.style.display=S.hasPen?'':'none';pen.innerHTML=`${S.status==='P'&&!v.clockSide&&!free?'':'승부차기 '}<span class="num">${S.pen[0]} : ${S.pen[1]}</span>`;
  bar.querySelectorAll('.bl').forEach((d,i)=>{const u=v.bugLogo?logo(S.teams[i],2):'';d.classList.toggle('on',!!u);if(d._u!==u){d._u=u;d.innerHTML=u?`<img src="${esc(u)}" alt="">`:''}});
+ const rd=v.bugStyle!=='flat',B=$('#bug');B.classList.toggle('rd',rd);B.classList.toggle('pic',rd&&picOK);{const t=v.dark||'#1D5C44';B.style.setProperty('--tab',t);B.style.setProperty('--tabt',txt(t));B.style.setProperty('--mid',v.dark||'#1A2036')}
  for(const e of[bar,sb,fl])e.style.zoom=1;
  {const to=free?fl:v.clockSide?bar:sb;if(k.parentNode!==to)to.prepend(k);if(ad.parentNode!==(free?fl:sb))free?fl.append(ad):sb.insertBefore(ad,pen);fl.classList.toggle('on',free)}
- k.style.minWidth=v.clockSide||free?'':sc.offsetWidth+'px';sb.style.paddingLeft=v.clockSide&&!free?'':sc.offsetLeft+'px'; // 시계는 점수 숫자 바로 아래 가운데에 둔다
+ const cw=rd?168:sc.offsetWidth;k.style.minWidth=v.clockSide||free?'':cw+'px';sb.style.paddingLeft=v.clockSide&&!free?'':sc.offsetLeft+(sc.offsetWidth-cw)/2+'px'; // 시계는 점수 숫자 바로 아래 가운데에 둔다
  const z=mid?Math.min(1,830/bar.offsetWidth):1,w=bar.offsetWidth*z; // 두 라인업 사이에 맞춘다
  let x=mid?(midX()||1030)-w/2:v.scene==='side'&&!v.right?712:48,y=v.scene==='side'||mid?40:44;
  if(p.bug){x=p.bug.x-(p.bug.a==='r'?w:p.bug.a==='c'?w/2:0);y=Math.max(0,Math.min(1080-76*z,p.bug.y));x=Math.max(0,Math.min(1920-w,x))}
  const up=y+122*z>1080; // 맨 아래에 두면 시계는 점수판 위로 올라간다
+ B.classList.toggle('up',up);
  for(const e of[bar,sb,fl])e.style.zoom=z;
  bar.style.left=sb.style.left=x/z+'px';bar.style.top=y/z+'px';sb.style.top=y/z+(up?-46:76)+'px';
  if(free){fl.style.left=p.clk.x/z+'px';fl.style.top=Math.min(1080-46*z,p.clk.y)/z+'px';fl.style.translate=p.clk.a==='r'?'-100% 0':p.clk.a==='c'?'-50% 0':'0 0'}
@@ -358,6 +373,7 @@ function boxOf(e){const r=e.getBoundingClientRect(),q=$('#stage').getBoundingCli
 function dodge(x,y,w,h){if(!$('#bug').classList.contains('on')||!Object.keys(spot()).length)return y;const L=['#bug .bar','#bug .sub','#bug .flo'].map(e=>boxOf($(e))).filter(b=>b&&b.h>5);
  for(let n=0;n<3;n++)for(const b of L)if(x<b.x+b.w&&b.x<x+w&&y<b.y+b.h+8&&b.y<y+h+8&&b.y-h-16>0)y=b.y-h-16;return y}
 function render(){
+ mascot();
  if(S.view.scene!==swapIn)$('#swap').innerHTML=''; // 교체 도중 화면을 바꾸면 카드를 바로 치운다
  const v=S.view,r=document.documentElement.style,[H,A]=S.teams;
  r.setProperty('--h',H.color);r.setProperty('--ht',txt(H.color));r.setProperty('--a',A.color);r.setProperty('--at',txt(A.color));
@@ -598,14 +614,14 @@ const Q=[];let busy=false,shown=null;
 function place(){
  const b=S.view.scene==='board',tw=isMid(),sd=tw||S.view.scene==='side',g=$('#goal'),l=$('#low'),x=tw?midX()?532:506:S.view.right?48:600;
  g.classList.toggle('nar',sd);
- g.style.top=b?'158px':sd?'836px':'700px';g.style.height=b?'400px':sd?'196px':'300px';
+ g.style.setProperty('--q',b?1:.8);g.style.top=b?'158px':sd?'875px':'760px';g.style.height=b?'400px':sd?'157px':'240px';
  g.style.left=sd?x+'px':'0';g.style.width=tw?midX()?'856px':'796px':sd?(S.view.right?'1160px':'1272px'):'1920px';
  if(b){l.style.left='50%';l.style.translate='-50% 0';l.style.top='524px'}else{l.style.left=sd?x+'px':'48px';l.style.translate=tw?'-50% 0':'0 0';if(tw)l.style.left=(midX()||904)+'px';l.style.top=S.view.scene==='lineup'?'820px':sd?'928px':'900px'}
  l.style.transformOrigin='50% 100%';l.style.scale=tw&&l.offsetWidth?Math.min(1,796/l.offsetWidth):1;
  if(!b){const G=boxOf(g),Lw=boxOf(l);if(G)g.style.top=dodge(G.x,G.y,G.w,G.h)+'px';if(Lw&&Lw.h>5)l.style.top=parseFloat(l.style.top)+dodge(Lw.x,Lw.y,Lw.w,Lw.h)-Lw.y+'px'}
 }
 function fitLine(){const p=$('#goal p');if(!p)return;p.style.fontSize='';let s=parseFloat(getComputedStyle(p).fontSize);while(p.scrollWidth>p.clientWidth+1&&s>16){s-=1;p.style.fontSize=s+'px'}}
-function fitName(){const h=$('#goal h1');let s=S.view.scene==='side'||isMid()?76:104;h.style.fontSize=s+'px';while(h.scrollWidth>h.clientWidth+1&&s>28){s-=4;h.style.fontSize=s+'px'}}
+function fitName(){const h=$('#goal h1');let s=S.view.scene==='board'?104:S.view.scene==='side'||isMid()?62:84;h.style.fontSize=s+'px';while(h.scrollWidth>h.clientWidth+1&&s>28){s-=4;h.style.fontSize=s+'px'}}
 // 골 화면이 떠 있는 동안 득점자가 확인되면 그 자리에서 이름을 채운다
 function fillScorer(a){
  if(!shown||shown.side!==a.side||shown.event&&shown.event.player)return false;
@@ -698,7 +714,7 @@ function open3(el,d,ms,right){const w=el.offsetWidth,h=el.offsetHeight,c=right?`
 const shut3=(el,d)=>el.animate([{clipPath:el._o},{clipPath:el._c}],{duration:300,delay:d,easing:EI,fill:'both'});
 function castName(root,name,team){ // 이름을 칸에 맞추고, 자리가 모자라면 팀 이름을 뺀다
  const n=$('.nm',root),tn=$('.tn',root),lw=$('.lg',root)?150:0;n.innerHTML=[...name].map(c=>`<b>${esc(c)}</b>`).join('');tn.textContent=team&&team!==name?team:'';
- const room=()=>880-86-60-lw-(tn.textContent?tn.offsetWidth+40:0);let z=112;n.style.fontSize=z+'px';while(n.offsetWidth>room()&&z>64)n.style.fontSize=(z-=4)+'px';if(n.offsetWidth>room())tn.textContent='';while(n.offsetWidth>room()&&z>34)n.style.fontSize=(z-=3)+'px'}
+ const room=()=>880-86-60-lw-(tn.textContent?tn.offsetWidth+40:0);let z=94;n.style.fontSize=z+'px';while(n.offsetWidth>room()&&z>64)n.style.fontSize=(z-=4)+'px';if(n.offsetWidth>room())tn.textContent='';while(n.offsetWidth>room()&&z>34)n.style.fontSize=(z-=3)+'px'}
 function castHTML(a){ // 자막에 들어갈 내용
  const e=a.event,t=S.teams[a.side],wn=a.kind==='winners',ps=e&&e.kind==='own'?1-a.side:a.side,p=e&&e.pid?[...S.teams[ps].xi,...S.teams[ps].bench].find(x=>x.id===e.pid):null;
  const name=wn?(a.count?a.count+'명 당첨':'당첨자 없음'):e&&e.player||t.name,kd=e&&(e.kind==='own'?'자책골':e.kind==='pen'?'페널티킥':'');
@@ -710,18 +726,17 @@ const crest=t=>{const u=logo(t,1);return u?`<div class="lg"><img src="${esc(u)}"
 let cast=null;
 async function broadcast(a,ms,quick){
  const box=$('#cast'),t=S.teams[a.side],wn=a.kind==='winners',C=wn?'#FFD21F':t.color,ct=txt(C),li=ct===ink,rev=!wn&&a.side===1,sc=S.view.scene,H=castHTML(a),B=quick||wn?null:bugBox();
- const one=sc==='side'&&!isMid(),wd=one?(S.view.right?1150:1200):1220,x=one?(S.view.right?40:690):350,z=wd/1220,y=dodge(x,sc==='board'?848:sc==='lineup'?690:sc==='side'&&midX()?838:772,wd,230*z);
+ const one=sc==='side'&&!isMid(),wd=one?(S.view.right?1150:1200):1220,x=one?(S.view.right?40:690):350,z=wd/1220,y=dodge(x,(sc==='board'?848:sc==='lineup'?690:sc==='side'&&midX()?838:772)+44,wd,186*z);
  box.style.cssText=`--c:${C};--ct:${ct};--gp:${li?ink:'#fff'};--gt:${li?'#fff':ink};--mc:${li?'#FFD21F':ct==='#fff'&&!wn?C:ink}`;
  const RB=quick?[]:[[0,430,`color-mix(in srgb,${C} 62%,#000)`],[50,330,C],[95,540,C],[130,90,li?ink:'#fff'],[170,380,`color-mix(in srgb,${C} 62%,#000)`],[210,260,C],[255,60,wn?'#fff':'#FFD21F'],[290,160,`color-mix(in srgb,${C} 62%,#000)`]];
- box.innerHTML=RB.map(([d,w,c])=>`<i class="rb" style="width:${w}px;background:${c};transform:translateX(-1000px)"></i>`).join('')+(B?`<div class="gw" style="left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;font-size:${B.h*.8}px;clip-path:polygon(0 0,0 0,0 0,0 0)">${logo(t,1)?`<b><img src="${esc(logo(t,1))}" alt=""></b>`:''}<span>GOAL</span></div>`:'')+
+ box.innerHTML=RB.map(([d,w,c])=>`<i class="rb" style="width:${w}px;background:${c};transform:translateX(-1000px)"></i>`).join('')+(B?`<div class="gw${S.view.bugStyle!=='flat'?' rd':''}" style="left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;font-size:${B.h*.8}px;clip-path:polygon(0 0,0 0,0 0,0 0)">${logo(t,1)?`<b><img src="${esc(logo(t,1))}" alt=""></b>`:''}<span>GOAL</span></div>`:'')+
   `<div class="l3${!wn&&logo(t,1)?' wl':''}" style="left:${x}px;top:${y}px;transform:scale(${z})"><div class="p p3"${H.sub?'':' style="visibility:hidden"'}><div>${H.sub}</div></div><div class="p p1"><div class="nm"></div><div class="tn"></div>${wn?'':crest(t)}<div class="sh"></div></div><div class="p p0">${H.box}</div>${H.score?`<div class="p p4"><div class="num">${H.score}</div></div>`:''}</div>`;
  const T=quick?0:B?850:420,roll=()=>{ // 띠가 걷히면 점수판 숫자가 굴러 바뀐다
-  const was=bugHold;bugHold=null;render();if(!was)return;const el=document.querySelectorAll('#bug .sc span')[a.side];if(el)el.animate([{transform:'translateY(100%)',opacity:0,color:'#FFD21F'},{transform:'none',opacity:1,color:'#FFD21F',offset:.35},{color:'#FFD21F',offset:.85},{}],{duration:1500,easing:'ease-out'})};
+  const was=bugHold;bugHold=null;render();if(!was)return;const el=document.querySelectorAll('#bug .sc span')[a.side];if(el)el.animate([{top:'70px',color:'#FFD21F'},{top:'0px',color:'#FFD21F',offset:.35},{top:'0px',color:'#FFD21F',offset:.85},{top:'0px'}],{duration:1500,easing:'ease-out'})};
  if(B){const g=$('.gw',box),s=$('span',g),w=B.w,h=B.h,off=`polygon(0 0,0 0,0 100%,0 100%)`,on=`polygon(0 0,${w}px 0,${w}px 100%,0 100%)`,end=`polygon(${w}px 0,${w}px 0,${w}px 100%,${w}px 100%)`;
   g.animate([{clipPath:off},{clipPath:on}],{duration:320,easing:EO,fill:'both'});
   const ls=$('b',g)?Math.max(4,Math.min(36,(w-h-h*2.1)/5)):36;s.animate([{letterSpacing:'4px',textIndent:'4px'},{letterSpacing:ls+'px',textIndent:ls+'px'}],{duration:1700,easing:EO,fill:'both'});
   g.animate([{background:C,color:ct},{background:C,color:ct,offset:.249},{background:li?ink:'#fff',color:li?'#fff':C,offset:.25},{background:li?ink:'#fff',color:li?'#fff':C,offset:.499},{background:C,color:ct,offset:.5},{background:C,color:ct}],{duration:1600});
-  // 점수판(.bar)은 확대하지 않는다. 확대했다 되돌리면 크롬이 점수판을 다시 그리지 않아 사라지는 일이 있었다
   g.style.transformOrigin='50% 0';g.animate([{transform:'none'},{transform:'scale(1.07)',offset:.12},{transform:'scale(1.07)',offset:.8},{transform:'none'}],{duration:2300,easing:'ease-out'});
   setTimeout(()=>{if(g.isConnected)g.animate([{clipPath:on},{clipPath:end}],{duration:380,easing:'cubic-bezier(.6,0,.3,1)',fill:'both'});setTimeout(roll,140)},1750)}
  else roll();

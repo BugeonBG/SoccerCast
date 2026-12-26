@@ -125,6 +125,10 @@ type App struct {
 	srvMu   sync.Mutex
 	srv     *http.Server
 
+	mascotMu sync.Mutex // 점수판 가운데 그림
+	mascot   []byte
+	mascotID string
+
 	port   int
 	lanMu  sync.Mutex
 	lanSrv *http.Server // 다른 컴퓨터의 OBS용
@@ -190,6 +194,7 @@ func newApp(dir, base string) *App {
 		}
 	})
 	a.restore()
+	a.mascotLoad()
 	if testBuild != "" && !hotStart && a.E.M.Mode != "replay" && a.E.M.Plan == "" && len(a.E.M.Events) == 0 { // 켜자마자 넣어 둔 경기로 시작한다
 		a.E.M = newMatch()
 		a.E.M.Mode, a.E.M.FixtureID = "replay", builtinReplay
@@ -246,6 +251,9 @@ func (a *App) restore() {
 		return
 	}
 	a.E.M, a.E.P = s.M, s.P
+	for i := range a.E.M.Teams {
+		a.E.M.Teams[i].Logo = safeLogo(a.E.M.Teams[i].Logo)
+	}
 	if a.E.M.Notified == nil {
 		a.E.M.Notified = map[string]bool{}
 	}
@@ -341,7 +349,7 @@ func (a *App) ownState() []byte {
 	b, _ := json.Marshal(map[string]any{
 		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "kickoff": m.Kickoff, "plan": m.Plan, "status": m.Status,
 		"teams": m.Teams, "score": a.E.scores(), "offset": m.Offset, "pen": m.Pen, "hasPen": m.HasPen,
-		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets, "seenVer": a.Cfg.SeenVer, "link": link})
+		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets, "mascot": a.mascotNow(), "seenVer": a.Cfg.SeenVer, "link": link})
 	return b
 }
 
@@ -620,8 +628,8 @@ func (a *App) run(c Cmd) error {
 			return a.save("names.json", a.Names)
 		}
 	case "lineup":
-		if c.Team == nil || len(c.Team.XI) > 11 || len(c.Team.Bench) > 15 {
-			return errors.New("선발은 11명, 교체는 15명까지 입력할 수 있습니다")
+		if c.Team == nil || len(c.Team.XI) > 11 || len(c.Team.Bench) > 30 {
+			return errors.New("선발은 11명, 교체는 30명까지 입력할 수 있습니다")
 		}
 		a.setLineup(c.Side, *c.Team)
 		if m.Mode == "api" {
@@ -767,6 +775,9 @@ func (a *App) askScorer() {
 	}
 }
 
+// 명단에 직접 적어 넣은 선수의 번호. 데이터의 선수 번호는 100000 을 넘기도 한다
+func typedID(id int) bool { return id >= 100000 && id < 102000 }
+
 func (a *App) setLineup(side int, in Team) {
 	m := &a.E.M
 	t := &m.Teams[side]
@@ -791,7 +802,7 @@ func (a *App) setLineup(side int, in Team) {
 			o, ok := old[p.ID]
 			if ok {
 				p.Orig, p.Row, p.Col, p.Pos = o.Orig, o.Row, o.Col, o.Pos
-				if m.Mode == "api" && p.Name != o.Name && p.ID < 100000 {
+				if m.Mode == "api" && p.Name != o.Name && !typedID(p.ID) {
 					a.Names.Players[strconv.Itoa(p.ID)] = p.Name
 				}
 			} else {
@@ -995,6 +1006,8 @@ func (a *App) handler() http.Handler {
 		})
 	}
 	mux.HandleFunc("GET /stream", a.stream)
+	mux.HandleFunc("GET /mascot", a.mascotGet)
+	mux.HandleFunc("POST /api/mascot", a.mascotSet)
 	mux.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
 		reply(w, map[string]any{"app": appTitle(), "ver": version, "pid": os.Getpid()}, nil)
 	})

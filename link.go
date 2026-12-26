@@ -284,7 +284,7 @@ func (h *linkHost) count() int {
 func (a *App) shareState() []byte {
 	var m map[string]json.RawMessage
 	json.Unmarshal(a.ownState(), &m)
-	for _, k := range []string{"now", "lan", "presets", "update", "autoUpdate", "canUpdate", "seenVer", "own", "ver", "link", "replay", "test", "plan"} {
+	for _, k := range []string{"now", "lan", "presets", "update", "autoUpdate", "canUpdate", "mascot", "seenVer", "own", "ver", "link", "replay", "test", "plan"} {
 		delete(m, k)
 	}
 	b, _ := json.Marshal(m)

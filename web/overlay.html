@@ -119,6 +119,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 .sp.k .kh:before{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--tc)}
 .sp.k .kh img{width:80px;height:80px;object-fit:contain;flex:none;margin-bottom:8px}
 .sp.k .kh .t{font-family:Han;font-size:46px;line-height:1.1;white-space:nowrap;margin-right:auto;margin-bottom:8px}.sp.k .kh .f{font-family:Num;font-weight:700;font-size:34px;white-space:nowrap;margin-bottom:8px}
+.sp.k.one{height:1000px;box-shadow:0 10px 26px rgba(8,12,26,.35)}.oh{position:absolute;left:0;right:0;height:66px;display:flex;align-items:center;gap:14px;padding:0 20px;overflow:hidden}.oh .t{font-family:Han;font-size:40px;line-height:1.1;white-space:nowrap;margin-right:auto}.oh .f{font-family:Num;font-weight:700;font-size:32px;white-space:nowrap}.oh .oe{flex:none;width:52px;height:52px;border-radius:8px;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center}.oh img{width:42px;height:42px;object-fit:contain}
+.sp.k.one .jr .in{font-size:calc(var(--j)*.27);padding:0 4px}.sp.k.one .opt{position:absolute;left:0}.sp.k.one.one .p .nm{margin-top:1px;line-height:1.15;font-weight:800;background:none;color:#fff;padding:0;box-shadow:none;-webkit-text-stroke:0;text-shadow:0 2px 3px rgba(0,0,0,.8),0 0 4px rgba(0,0,0,.65)}
 .sp.k .fld{position:absolute;left:0;top:118px}
 .sp.k .p{color:#fff}.sp.k .p.off .shirt,.sp.k .p.off .nm,.sp.k .p.off .num{opacity:.4}.sp.k .p.off .no,.sp.k .p.off .nm{color:#fff}
 .shirt{display:block;width:100%;height:100%;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}
@@ -230,7 +232,7 @@ body.al #ask{visibility:hidden}
 #swap .f .no{position:absolute;left:0;right:0;top:58px;font-size:122px;line-height:1}
 #swap .f .nm{position:absolute;left:-12px;right:-12px;bottom:14px;font-weight:800;font-size:42px;line-height:1.1;white-space:nowrap}
 #swap .sl{position:absolute;top:0;bottom:0;left:0;width:90px;background:var(--tc);clip-path:polygon(33px 0,100% 0,57px 100%,0 100%)}
-#side.sub0 .sp.h .p,#side.sub1 .sp.a .p,#lineup.sub0 .pl.h,#lineup.sub1 .pl.a{opacity:.4}#side .p,#lineup .pl{transition:opacity .25s}
+#side.sub0 .sp.h .p,#side.sub1 .sp.a .p,#lineup.sub0 .pl.h,#lineup.sub1 .pl.a{opacity:.4}#side.sub0 .one .t0,#side.sub1 .one .t1{opacity:.4}#side .p,#lineup .pl{transition:opacity .25s}
 #cast{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
 #cast .rb{position:absolute;top:-10px;height:1100px;left:0}
 #cast .gw{position:absolute;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:Han;background:var(--c);color:var(--ct)}
@@ -402,7 +404,7 @@ const glow=c=>{let k=0;while(lumi(mixc(c,'#FFFFFF',k))<.46&&k<.7)k+=.05;return m
 // 분필로 그린 원. 선수마다 조금씩 다르게 어긋난다
 function chalkO(c,n,gk){const a=(n*37)%360,o=(n%5)-2;return`<svg class="tk" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-linecap="round" transform="rotate(${a} 50 50)"><path d="M50 ${9+o}C76 8 92 27 91 50S74 92 50 91 8 74 9 49 25 ${10-o} 56 7" stroke-width="5"/><path d="M47 13C72 11 88 29 88 52S70 89 47 88" stroke-width="2.200" opacity=".6"/>${gk?'<circle cx="50" cy="50" r="33" stroke-width="2.600" stroke-dasharray="9 7"/>':''}</g></svg>`}
 const STY=()=>S.view.style||'shirt';
-function jr(i,p,k){const st=STY(),gk=p.row===1,c=gk?keeper(i):S.teams[i].color,kt=SHIRTS.includes(st)&&S.teams[i].kit?gk?KIT.plain(c):S.teams[i].kit:null,eg=kt?KIT.edge(kt):'',art=kt?KIT.svg(kt,st):SHIRTS.includes(st)?shirt(c,st):st==='chalk'?chalkO(mixc(S.teams[i].color,'#FFFFFF',lumi(S.teams[i].color)<.25?.62:.45),(p.num||1)+i*3,gk):'<div class="tk"></div>';
+function jr(i,p,k,as){const st=as||STY(),gk=p.row===1,c=gk?keeper(i):S.teams[i].color,kt=SHIRTS.includes(st)&&S.teams[i].kit?gk?KIT.plain(c):S.teams[i].kit:null,eg=kt?KIT.edge(kt):'',art=kt?KIT.svg(kt,st):SHIRTS.includes(st)?shirt(c,st):st==='chalk'?chalkO(mixc(S.teams[i].color,'#FFFFFF',lumi(S.teams[i].color)<.25?.62:.45),(p.num||1)+i*3,gk):'<div class="tk"></div>';
  return`<div class="jr s-${st}" style="${eg?`--je:${eg};`:''}--jt:${kt?kt.num:st==='vivid'?(lumi(c)>.6?c:onWhite(c)):txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num${eg?' eg':''}">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g)}</div>`:''}</div>`}
 let jersey=true;
 function lineup(){
@@ -499,14 +501,24 @@ function sideHTML(i,W){
   h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${slot-6}" style="left:${x}px;top:${y}px;--n:${num}px;--s:30px"><div class="no num">${p.num||'&nbsp;'}<div class="bd">${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.g?balls(k.g):''}${k.in?'<span class="g">IN</span>':''}</div></div><div class="nm">${esc(p.name)}</div></div>`}
  if(!cur.xi.length){const y=HD+(PH-HD)/2;h+=`<div class="no0" style="left:${X(y)+W/2}px;top:${y}px">라인업 발표 전</div>`}
  return h}
+// 세로 경기장 하나에 두 팀. 아래가 홈팀, 위가 원정팀
+function onePitch(W){
+ const H=1000,B=66,P=H-B*2,s0=STY(),st=['band','list','card'].includes(s0)?'shirt':s0,dk=st==='night'||st==='neon',ch=st==='chalk',[a,b]=ch?['#26453B','#223E35']:dk?['#143F30','#0F3527']:['#2C6B47','#32784F'];let any=0;
+ const bar=(t,y)=>{const lg=logo(t);return`<div class="oh" style="top:${y}px;background:${t.color};color:${txt(t.color)}">${lg?`<span class="oe"><img src="${esc(lg)}" alt=""></span>`:''}<div class="t">${esc(t.name)}</div>${t.formation?`<div class="f">${esc(t.formation)}</div>`:''}</div>`};
+ let h=bar(S.teams[1],0)+bar(S.teams[0],H-B)+`<svg class="opt" style="top:${B}px" width="${W}" height="${P}" viewBox="0 0 ${W} ${P}">${Array.from({length:10},(_,k)=>`<rect y="${k*P/10}" width="${W}" height="${P/10+1}" fill="${k%2?b:a}"/>`).join('')}<g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"><rect x="13" y="13" width="${W-26}" height="${P-26}"/><path d="M13 ${P/2}H${W-13}"/><circle cx="${W/2}" cy="${P/2}" r="${W*.14}"/><rect x="${W*.24}" y="13" width="${W*.52}" height="${P*.115}"/><rect x="${W*.24}" y="${P*.885-13}" width="${W*.52}" height="${P*.115}"/></g></svg>`;
+ for(const i of[1,0]){const cur=current(i),n=Math.max(1,...cur.xi.map(p=>p.row)),cnt={};any+=cur.xi.length;cur.xi.forEach(p=>cnt[p.row]=Math.max(cnt[p.row]||0,p.col));const rh=(P/2-20)/n,J=Math.min(66,rh*.7);
+  for(const p of cur.xi){const c=cnt[p.row],k=cur.mark[p.id]||{},w=(W-34)/Math.max(c,1);let f=(p.col-.5)/c;if(!!i!==!!S.view.flip)f=1-f;const q=12+(p.row-.5)*rh;
+   h+=`<div class="p t${i}${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${Math.min(w-4,170)}" style="left:${(17+f*(W-34)).toFixed(1)}px;top:${(B+(i?q:P-q)).toFixed(1)}px;--j:${Math.min(J,w*.9).toFixed(1)}px;--s:23px">${jr(i,p,k,st)}<div class="nm">${esc(p.name)}</div></div>`}}
+ return h+(any?'':`<div class="no0" style="left:${W/2}px;top:${H*.5}px;color:#fff">라인업 발표 전</div>`)}
 function side(){
  const el=$('#side'),v=S.view,both=(v.sideTeam||'both')==='both',K=v.style!=='band',W=K?both?478:560:both?430:520,full=K?W:W+Math.round(SL*PH);
  S.teams.forEach(t=>{t._light=txt(t.color)===ink;t._dark=parseInt(t.color.slice(1,3),16)+parseInt(t.color.slice(3,5),16)+parseInt(t.color.slice(5),16)<150});
- const html=[0,1].map(i=>{const right=both?i===1:v.right;return `<div class="sp${K?' k s-'+STY():''} ${i?'a':'h'} out" style="${right?`left:${1920-28-full}px`:'left:28px'};width:${full}px">${K?sideAny(i,W):sideHTML(i,W)}</div>`}).join('');
+ const html=v.sideTeam==='one'?`<div class="sp k one s-${['band','list','card'].includes(STY())?'shirt':STY()}" style="left:${v.right?1920-28-560:28}px;width:560px">${onePitch(560)}</div>`:[0,1].map(i=>{const right=both?i===1:v.right;return `<div class="sp${K?' k s-'+STY():''} ${i?'a':'h'} out" style="${right?`left:${1920-28-full}px`:'left:28px'};width:${full}px">${K?sideAny(i,W):sideHTML(i,W)}</div>`}).join('');
  if(el._h!==html){el._h=html;const was=[...el.querySelectorAll('.sp')].map(x=>!x.classList.contains('out'));el.innerHTML=html;
   el.querySelectorAll('.sp').forEach((d,i)=>{d.style.transition='none';d.classList.toggle('out',!was[i]);d.offsetWidth;d.style.transition=''});
   el.querySelectorAll('.hd').forEach(d=>{const t=$('.t',d);let s=d.classList.contains('lg')?48:56;t.style.fontSize=s+'px';while(t.scrollWidth>d.clientWidth+1&&s>26){s-=2;t.style.fontSize=s+'px'}});
   el.querySelectorAll('.kh').forEach(d=>{const t=$('.t',d);let s=46;const l=d.lastElementChild;while(l.offsetLeft+l.offsetWidth>d.clientWidth-Math.min(20,parseFloat(getComputedStyle(d).paddingRight))+1&&s>22){s-=2;t.style.fontSize=s+'px'}});
+  el.querySelectorAll('.oh').forEach(d=>{const t=$('.t',d);let s=40;while(d.scrollWidth>d.clientWidth+1&&s>22){s-=2;t.style.fontSize=s+'px'}});
   const g={};el.querySelectorAll('.p').forEach(d=>(g[d.dataset.r]??=[]).push(d)); // 한 줄은 같은 크기로
   for(const a of Object.values(g)){const s0=parseFloat(a[0].style.getPropertyValue('--s'))||30;let s=s0;for(const d of a){const w=($('.nm>span',d)||$('.nm',d)).offsetWidth;if(w>+d.dataset.w)s=Math.min(s,Math.max(16,Math.floor(s0*d.dataset.w/w)))}a.forEach(d=>d.style.setProperty('--s',s+'px'))}}
  turn()}
@@ -514,7 +526,7 @@ function turn(){ // 어느 팀을 보일지. 골이나 카드가 나온 팀을 �
  if(!S||S.view.scene!=='side')return;const m=S.view.sideTeam||'both',now=Date.now()+skew;
  if(force&&now>force.until)force=null;
  const one=m==='home'?0:m==='away'?1:force?force.side:Math.floor(now/12000)%2;
- document.querySelectorAll('#side .sp').forEach((d,i)=>d.classList.toggle('out',m!=='both'&&i!==one))}
+ document.querySelectorAll('#side .sp').forEach((d,i)=>d.classList.toggle('out',m!=='both'&&m!=='one'&&i!==one))}
 setInterval(turn,250);
 
 // 승부 예측: 왼쪽 정확한 점수, 오른쪽 승무패. 넘치면 8초마다 다음 쪽으로 넘긴다
@@ -734,7 +746,7 @@ async function show(a){
 }
 const es=new EventSource('stream');
 let ver='';
-es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver)return location.reload();ver=S.ver; // 프로그램이 새 버전으로 바뀌면 화면도 새로 연다
+es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver){const go=()=>busy||Q.length?setTimeout(go,500):location.reload();go()}else ver=S.ver; // 프로그램이 새 버전으로 바뀌면, 나가던 알림이 끝난 뒤 화면도 새로 연다
  skew=S.now-Date.now();render()});
 es.addEventListener('alert',e=>{const a=JSON.parse(e.data);if(a.kind==='scorer'&&(fillScorer(a)||castScorer(a)||!S?.view.scorerPop))return; // 늦게 안 득점자는 라인업의 공으로만 보인다
  if(a.kind==='goal'&&S&&!busy&&fxOf()==='cast'&&S.view.alerts&&$('#bug').classList.contains('on')&&a.score[a.side]>S.score[a.side])bugHold=[...S.score];if(a.kind==='sub'&&a.event){hold.add(a.event.key);if(S)render()}Q.push(a);run()});

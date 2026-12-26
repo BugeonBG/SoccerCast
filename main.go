@@ -21,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -116,6 +117,14 @@ type App struct {
 	updMu     sync.Mutex
 	upd       UpdateState
 
+	hotMu   sync.Mutex // 켜 둔 채로 업데이트
+	hotKey  string
+	handed  chan struct{}
+	handing atomic.Bool
+	back    chan net.Listener
+	srvMu   sync.Mutex
+	srv     *http.Server
+
 	port   int
 	lanMu  sync.Mutex
 	lanSrv *http.Server // 다른 컴퓨터의 OBS용
@@ -144,7 +153,7 @@ type fxEntry struct {
 }
 
 func newApp(dir, base string) *App {
-	a := &App{manager: managerBuild != "", dir: dir, subs: map[chan []byte]bool{}, dirty: make(chan struct{}, 1), fxCache: map[string]fxEntry{},
+	a := &App{manager: managerBuild != "", back: make(chan net.Listener, 1), dir: dir, subs: map[chan []byte]bool{}, dirty: make(chan struct{}, 1), fxCache: map[string]fxEntry{},
 		Names: &Names{Teams: map[string]TeamName{}, Players: map[string]string{}}, demo: &Demo{now: time.Now}}
 	fresh := true
 	for _, f := range []string{"config.json", "last.json"} {
@@ -181,7 +190,7 @@ func newApp(dir, base string) *App {
 		}
 	})
 	a.restore()
-	if testBuild != "" && a.E.M.Mode != "replay" && a.E.M.Plan == "" && len(a.E.M.Events) == 0 { // 켜자마자 넣어 둔 경기로 시작한다
+	if testBuild != "" && !hotStart && a.E.M.Mode != "replay" && a.E.M.Plan == "" && len(a.E.M.Events) == 0 { // 켜자마자 넣어 둔 경기로 시작한다
 		a.E.M = newMatch()
 		a.E.M.Mode, a.E.M.FixtureID = "replay", builtinReplay
 	}
@@ -249,8 +258,12 @@ func (a *App) saveLast() {
 	a.saveMu.Lock()
 	defer a.saveMu.Unlock()
 	a.E.mu.Lock()
+	defer a.E.mu.Unlock()
+	a.writeLast()
+}
+
+func (a *App) writeLast() {
 	b, err := json.Marshal(saved{nowMs(), a.E.M, a.E.V, 3, a.E.P})
-	a.E.mu.Unlock()
 	if err != nil {
 		return
 	}
@@ -712,6 +725,8 @@ func (a *App) run(c Cmd) error {
 	case "notesSeen":
 		a.Cfg.SeenVer = version
 		return a.save("config.json", a.Cfg)
+	case "updCheck":
+		go a.lookUpdate(true)
 	case "autoUpdate":
 		a.Cfg.NoUpdate = c.N != 1
 		return a.save("config.json", a.Cfg)
@@ -981,7 +996,7 @@ func (a *App) handler() http.Handler {
 	}
 	mux.HandleFunc("GET /stream", a.stream)
 	mux.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
-		reply(w, map[string]string{"app": appTitle(), "ver": version}, nil)
+		reply(w, map[string]any{"app": appTitle(), "ver": version, "pid": os.Getpid()}, nil)
 	})
 	mux.HandleFunc("GET /api/kits", func(w http.ResponseWriter, r *http.Request) {
 		a.E.mu.Lock()
@@ -1010,6 +1025,7 @@ func (a *App) handler() http.Handler {
 		io.WriteString(w, updatingHTML)
 	})
 	mux.HandleFunc("GET /api/update", func(w http.ResponseWriter, r *http.Request) { reply(w, a.updateState(), nil) })
+	mux.HandleFunc("POST /api/handover", a.handover)
 	mux.HandleFunc("POST /api/quit", func(w http.ResponseWriter, r *http.Request) { // 새 버전을 실행하면 이전 것이 자리를 비켜 준다
 		reply(w, map[string]bool{"ok": true}, nil)
 		time.AfterFunc(200*time.Millisecond, a.quit)
@@ -1026,6 +1042,14 @@ func (a *App) handler() http.Handler {
 		var c Cmd
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<18)).Decode(&c); err != nil {
 			reply(w, nil, errors.New("명령을 읽을 수 없습니다"))
+			return
+		}
+		if c.Cmd == "updNow" {
+			err := a.hotUpdate()
+			if err == nil {
+				a.changed()
+			}
+			reply(w, map[string]bool{"ok": true}, err)
 			return
 		}
 		run := a.run
@@ -1103,6 +1127,8 @@ func takeOver(port int, u string) net.Listener {
 	return nil
 }
 
+var hotStart bool // 켜 둔 채로 업데이트해서 켜졌다
+
 func main() {
 	port := 7780
 	if managerBuild != "" {
@@ -1127,7 +1153,18 @@ func main() {
 		fatal("설정을 저장할 폴더를 만들지 못했습니다: " + err.Error())
 	}
 	u := fmt.Sprintf("http://localhost:%d", port)
-	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	var ln net.Listener
+	var err error
+	var hot handover
+	if key := os.Getenv(hotEnv); key != "" { // 켜 둔 채로 업데이트: 이전 프로그램이 기다리고 있다
+		os.Unsetenv(hotEnv)
+		hotStart = true
+		if hot, ln, err = takeHandover(port, key); err != nil {
+			os.Exit(1) // 이전 프로그램이 알아채고 이어서 한다
+		}
+	} else {
+		ln, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	}
 	if err != nil {
 		other, ver := runningApp(port)
 		if other == appTitle() && ver == version { // 이미 켜져 있으면 그 창을 앞으로
@@ -1149,6 +1186,7 @@ func main() {
 		fatal(fmt.Sprintf("%d번 포트를 다른 프로그램이 쓰고 있습니다. 그 프로그램을 닫고 다시 실행하세요.", port))
 	}
 	a := newApp(dir, base)
+	a.linkCode = hot.Code
 	a.port, a.winDir, a.own = port, windowDir(dir), os.Getenv("SOCCERCAST_NOBROWSER") == "" && findBrowser() != ""
 	if f, err := os.Create(filepath.Join(dir, "crash.txt")); err == nil { // 창이 없으니 오류는 파일로 남긴다
 		debug.SetCrashOutput(f, debug.CrashOptions{})
@@ -1184,8 +1222,8 @@ func main() {
 	fmt.Println("  방송 화면    " + u + "/overlay")
 	fmt.Println("  초록 배경    " + u + "/overlay?bg=green")
 	fmt.Println()
-	go a.launch(u, os.Getenv("SOCCERCAST_NOBROWSER") == "")
-	if err := http.Serve(ln, a.handler()); err != nil {
+	go a.launch(u, os.Getenv("SOCCERCAST_NOBROWSER") == "", hot.Win)
+	if err := a.serve(ln); err != nil {
 		fatal(err.Error())
 	}
 }

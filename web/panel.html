@@ -97,6 +97,7 @@ ol{padding-left:22px}ol li{margin-bottom:6px}
 a{color:var(--lk)}
 #toast{position:fixed;border:0;margin:0;inset:auto;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--inkt);font-weight:700;padding:12px 20px;border-radius:8px;max-width:90vw}
 #toast.bad{background:#FFD9D5;color:#7A1710}
+#upB{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#1A2036;color:#fff;padding:10px 20px;font-weight:700}#upB.on{display:flex}#upB span{flex:1 1 320px}#upB button{background:#fff;color:#1A2036;border-color:#fff}#upB button.q{background:none;color:#fff;border-color:rgba(255,255,255,.45)}#upB .bar{flex:0 1 220px;height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}#upB .bar i{display:block;height:100%;background:#fff;transition:width .3s}
 #dead{display:none;color:#fff;background:#A3231A;padding:10px 20px;font-weight:700}
 @media(max-width:1180px){main{grid-template-columns:204px minmax(0,1fr)}aside{grid-column:2;position:static}}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#nav{flex-flow:row wrap;position:static}#nav .g{display:contents}#nav small,#nav h4{display:none}aside{grid-column:1}.lu{grid-template-columns:1fr}}
@@ -171,6 +172,7 @@ a{color:var(--lk)}
 #mgO .spo[aria-expanded=true]{font-size:24px;letter-spacing:.12em}#mgC{min-width:190px;min-height:46px;padding:2px 10px}.mg .kt .sv,.mg .kt .do,.mg .kt .rs,.mg label:has(#oKitC){display:none}
 </style></head><body>
 <div id="dead" role="alert">프로그램과 연결이 끊겼습니다. 프로그램 창이 켜져 있는지 확인하세요. 다시 켜면 자동으로 연결됩니다.</div>
+<div id="upB" role="status"></div>
 <header><div id="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1A2036"/><path d="M18 10h16L24 54H8z" fill="#0F86AC"/><path d="M40 10h16L46 54H30z" fill="#E4572E"/></svg>SoccerCast</div><h1 id="ttl">축구 입중계</h1><b id="tag" hidden></b><div id="feed" role="status"><i></i><span></span></div>
 <button onclick="openPick()" class="pri" id="pickB">경기 선택</button><button onclick="window.open('guide')">사용법</button></header>
 <main>
@@ -215,7 +217,7 @@ a{color:var(--lk)}
   <div id="pl"></div></section></div>
 <div class="tab" data-t="look" hidden><div class="hd"><h2>화면 꾸미기</h2></div>
  <section class="box"><h3 id="lookT"></h3><p class="hint" id="lookN"></p><div class="seg" id="lside" style="margin-top:10px"><button data-v="both">양 팀</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
-  <div class="seg" id="steam" style="margin-top:10px"><button data-v="both">양쪽에 한 팀씩</button><button data-v="auto">두 팀 번갈아</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
+  <div class="seg" id="steam" style="margin-top:10px"><button data-v="both">양쪽에 한 팀씩</button><button data-v="one">한 경기장에 두 팀</button><button data-v="auto">두 팀 번갈아</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
   <div id="lsty"></div>
   <div class="opts" id="sopt"><label id="lRight"><input type="checkbox" id="oRight">오른쪽에 두기</label><label><input type="checkbox" id="oBug">점수판 함께 표시</label><label><input type="checkbox" id="oFlip">선수 좌우 뒤집기</label></div>
   <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label><input type="checkbox" id="oCkD">시계를 점수판 아래에 두기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div></section>
@@ -270,7 +272,7 @@ a{color:var(--lk)}
  <section class="box" id="setK"><h3>API 연결</h3><div id="kS" class="kst" role="status"><i></i><div><b></b><span></span></div><button type="button" id="kC">다시 확인</button></div><form onsubmit="saveKey(event,'k2')"><label class="fld"><span id="kL"></span></label><div class="url"><input id="k2" type="password" autocomplete="off" placeholder="새 API 키" aria-label="새 API 키"><button>키 저장</button></div></form><label class="fld"><span>경기 중 데이터 갱신 간격 (카드, 교체까지 받을 때만)</span><select id="iv" aria-describedby="ivh"><option value="0">자동 (남은 횟수에 맞춰 조절)</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option></select></label>
  <p class="hint" style="margin:6px 0 16px">무료 요금제는 하루 100번까지 조회할 수 있어 자동을 권합니다.</p>
 </section>
- <section class="box"><h3>프로그램</h3><p id="verT"></p><div class="opts" id="upO"><label><input type="checkbox" id="oUp">켤 때 새 버전이 있으면 자동으로 업데이트</label></div>
+ <section class="box"><h3>프로그램</h3><p id="verT"></p><div class="opts" id="upO"><label><input type="checkbox" id="oUp">켤 때 새 버전이 있으면 자동으로 업데이트</label></div><div class="row" id="upR" style="margin-top:12px;align-items:center"><button id="upC">새 버전 확인</button><span id="upT" role="status"></span></div>
  <div class="row" style="margin-top:14px"><button onclick="quit()">프로그램 끝내기</button></div></section>
  <section class="box"><h3>패치노트</h3><div id="ntL" class="nt"></div></section></div>
 </div>
@@ -563,7 +565,7 @@ async function connect(){
  $('#scOff').hidden=true;$('#scOn').hidden=false;$('#shSt').textContent='';hunting=everOk=false;lostAt=0;connAt=Date.now();
  if(bx.home&&bx.away){W.postMessage({live:true});toast('전에 잡은 자리에서 점수판을 읽습니다')}else openScan();
 }
-function disconnect(){setTimeout(()=>{renderT();S&&renderNav()});const t=trk;trk=null;W?.terminate();W=null;strm?.getTracks().forEach(x=>x.stop());strm=null;if(kick){kick.srcObject=null;kick=null}if(t)t.stop();scan=null;$('#dScan').close();$('#scOff').hidden=false;$('#scOn').hidden=true}
+function disconnect(){setTimeout(()=>{renderT();S&&renderNav()});const t=trk;trk=null;W?.terminate();W=null;strm?.getTracks().forEach(x=>x.stop());strm=null;if(kick){kick.srcObject=null;kick=null}if(t)t.stop();scan=null;$('#dScan').close();$('#scOff').hidden=false;$('#scOn').hidden=true;if(kept&&!leaving)setTimeout(()=>{if(!trk&&!luDirty)fresh()},2500)}
 function openScan(again){if(!strm)return;let near=bx.board;W.postMessage({live:false});man=false;finding=false;if(again===1){near=bx.board;bx={};W.postMessage({boxes:null})}hunting=false;autoFind=!bx.home;if(autoFind){finding=true;findAt=performance.now();W.postMessage({auto:true,near})}step=!bx.home?'home':!bx.away?'away':'home';const v=document.createElement('video');v.muted=true;v.srcObject=strm;v.play().catch(()=>{});$('#vin').replaceChildren(v);setZoom(1);drawBx();$('#goScan').disabled=!bx.home;if(!$('#dScan').open)dlg('dScan')}
 $('#dScan').addEventListener('close',()=>{$('#vin').replaceChildren();if(!W)return;if(!bx.home||!bx.away){try{bx=JSON.parse(localStorage.getItem('boxes'))||{}}catch{bx={}}W.postMessage({boxes:bx.home&&bx.away?bx:null})}if(bx.home&&bx.away)W.postMessage({live:true})});
 function setZoom(z){const w=$('#vw'),cx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,w.scrollWidth),cy=(w.scrollTop+w.clientHeight/2)/Math.max(1,w.scrollHeight);zoom=z;$('#vin').style.width=z*100+'%';$$('#zm button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===z));
@@ -790,10 +792,19 @@ async function copy(id){const i=$('#'+id);i.select();try{await navigator.clipboa
 
 const es=new EventSource('stream?panel=1');
 es.addEventListener('bye',()=>{leaving=1;if(S?.own)window.close()});
-let ver='',upK='';$('#oUp').onchange=e=>cmd('autoUpdate',{n:e.target.checked?1:0});
-es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver){leaving=1;if(trk)disconnect();luDirty=false;return location.reload()}ver=S.ver;$('#verT').textContent='버전 '+ver;$('#oUp').checked=S.autoUpdate;$('#upO').style.display=S.canUpdate?'':'none';{const U=S.update,k=U.state+U.ver;if(k!==upK){upK=k;if(U.state==='done')toast(`새 버전(${U.ver})으로 업데이트했습니다`);if(U.state==='fail')toast(`새 버전(${U.ver})이 있지만 업데이트하지 못했습니다. ${U.msg}`,1)}}document.title=S.admin?'SoccerCast 매니저 조작판':S.test?'SoccerCast Dev 조작판':'SoccerCast 조작판';
+let ver='',upK='',kept='',later='',wasUp='',deadT=0;$('#oUp').onchange=e=>cmd('autoUpdate',{n:e.target.checked?1:0});
+es.addEventListener('state',e=>{S=JSON.parse(e.data);if(ver&&S.ver!==ver){if(trk||luDirty)kept=S.ver;else return fresh()} // 화면을 읽는 중이면 끊기지 않게 이 조작판을 그대로 쓴다
+ ver=S.ver;clearTimeout(deadT);deadT=0;$('#verT').textContent='버전 '+ver;$('#oUp').checked=S.autoUpdate;$('#upO').style.display=$('#upR').style.display=S.canUpdate?'':'none';upBar();{const U=S.update,k=U.state+U.ver;if(k!==upK){upK=k;if(U.state==='done')toast(`새 버전(${U.ver})으로 업데이트했습니다`);if(U.state==='fail')toast(U.msg?`업데이트하지 못했습니다. ${U.msg}`:'업데이트하지 못했습니다',1)}}document.title=S.admin?'SoccerCast 매니저 조작판':S.test?'SoccerCast Dev 조작판':'SoccerCast 조작판';
  skew=S.now-Date.now();$('#dead').style.display='none';render();if(first){first=false;let t='';try{t=sessionStorage.tab}catch{}nav(t||(S.admin&&!S.link.has?'join':S.test?'test':'game'));if(!S.admin&&!dirty()&&!S.plan)openPick();notes()}});
 let jnW='';es.addEventListener('state',()=>{if(!S.admin)return;const l=S.link.state;if(l==='ok'&&jnW&&jnW!=='ok')toast(jnW==='lost'?'방송과 다시 연결되었습니다':'방송과 연결되었습니다');if(l==='ok'&&jnW!=='ok'&&jnW!=='lost'&&cur==='join')nav('game');if(l==='lost'&&jnW==='ok')toast('방송과 연결이 끊겼습니다. 다시 잇는 중입니다',1);jnW=l});
 es.addEventListener('mgr',e=>{if(S?.admin)return;const m=JSON.parse(e.data);toast(`${m.name||'매니저'}: ${m.text}`)});
-es.onerror=()=>$('#dead').style.display='block';
+es.onerror=()=>{const k=S?.update?.state;deadT||=setTimeout(()=>{$('#dead').style.display='block'},k==='swap'?20000:1200)};
+// 켜 둔 채로 업데이트
+function fresh(){leaving=1;if(trk)disconnect();luDirty=false;location.reload()}
+function upBar(){const U=S.update,b=$('#upB'),k=U.state,busyU=k==='get'||k==='swap',on=busyU||kept||S.canUpdate&&later!==k+U.ver&&(k==='new'||k==='fail'&&wasUp);if(busyU)wasUp=1;if(k==='done')wasUp='';
+ const h=!on?'':k==='get'?`<span>새 버전을 받는 중입니다. 방송은 그대로 하셔도 됩니다.</span><div class="bar"><i style="width:${U.pct}%"></i></div>`:k==='swap'?'<span>새 버전으로 바꾸는 중입니다. 몇 초면 끝납니다.</span>':k==='fail'&&wasUp?`<span>${esc(U.msg)}</span><button data-a="now">다시 시도</button><button class="q" data-a="later">닫기</button>`:k==='new'&&!kept?`<span>새 버전(${esc(U.ver)})이 나왔습니다. 켜 둔 채로 바꿀 수 있습니다.${S.admin?'':' 캡처와 초대 코드는 끊기지 않습니다.'}</span><button data-a="now">지금 업데이트</button><button class="q" data-a="later">나중에</button>`:kept?`<span>새 버전(${esc(kept)})으로 바꿨습니다. ${trk?'캡처를 이어 가려고 이 창만 이전 모습으로 두었습니다. 새 조작판을 열면 중계 창을 다시 연결해야 합니다.':'고치던 라인업이 있어 이 창은 그대로 두었습니다.'}</span><button data-a="fresh">새 조작판 열기</button><button class="q" data-a="keep">이대로 쓰기</button>`:'';
+ if(b._h!==h){b._h=h;b.innerHTML=h;b.classList.toggle('on',!!h)}
+ $('#upC').disabled=busyU;$('#upC').textContent=k==='new'?'지금 업데이트':'새 버전 확인';$('#upT').textContent={latest:'지금이 가장 새로운 버전입니다',nocheck:'확인하지 못했습니다. 인터넷 연결을 확인하세요',new:`새 버전(${U.ver})이 있습니다`,get:`받는 중 ${U.pct}%`,swap:'바꾸는 중',done:'방금 업데이트했습니다'}[k]||''}
+$('#upB').onclick=e=>{const a=e.target.dataset.a;if(a==='now'){later='';cmd('updNow')}if(a==='later'){later=S.update.state+S.update.ver;upBar()}if(a==='keep'){kept='';upBar()}if(a==='fresh'&&(!trk||confirm('새 조작판을 열면 중계 창 캡처가 끊겨 다시 연결해야 합니다. 열까요?')))fresh()};
+$('#upC').onclick=()=>{later='';$('#upT').textContent='확인하는 중';if(S.update.state==='new')cmd('updNow');else cmd('updCheck')};
 </script></body></html>

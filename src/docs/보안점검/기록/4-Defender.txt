@@ -1,0 +1,39 @@
+UpdateLogging: UpdateSessionGuid: 7182E113-54F6-4E8A-9775-6A22BAF7C0A7
+Signature update started . . .
+
+Service Version: 4.18.26100.4
+Engine Version: 1.1.26110.10
+AntiSpyware Signature Version: 1.467.175.0
+AntiVirus Signature Version: 1.467.175.0
+Signature update finished.
+
+AMRunningMode                 : Normal
+AMServiceEnabled              : True
+AMEngineVersion               : 1.1.26110.10
+AMProductVersion              : 4.18.26110.10
+AntivirusSignatureVersion     : 1.467.175.0
+AntivirusSignatureLastUpdated : 12/25/2026 7:01:52 PM
+
+== C:\chk\ctl\eicar.txt
+Scan starting...
+Scan finished.
+Scanning C:\chk\ctl\eicar.txt found 1 threats.
+
+<===========================LIST OF DETECTED THREATS==========================>
+----------------------------- Threat information ------------------------------
+Threat                  : Virus:DOS/EICAR_Test_File
+Resources               : 1 total
+    file                : C:\chk\ctl\eicar.txt
+-------------------------------------------------------------------------------
+exit code 2 (0 = 발견 없음, 2 = 발견)
+== C:\chk\rel\SoccerCast.exe
+Scan starting...
+Scan finished.
+Scanning C:\chk\rel\SoccerCast.exe found no threats.
+exit code 0 (0 = 발견 없음, 2 = 발견)
+== C:\chk\rel\SoccerCast-Test.exe
+Scan starting...
+Scan finished.
+Scanning C:\chk\rel\SoccerCast-Test.exe found no threats.
+exit code 0 (0 = 발견 없음, 2 = 발견)
+

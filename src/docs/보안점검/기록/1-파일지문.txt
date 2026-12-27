@@ -1,0 +1,4 @@
+v1.2.0
+e72632941b1033ad69428ccb38db79c0fbe9858d14062bbb2d9b8b5bc3f97f46  SoccerCast-Test.exe
+ab85539ef96aabf382d9c46d82c2adbf3b2ff1083966a0a64a20a2c3d2c1c1ee  SoccerCast.exe
+758c144e38afdbfdbc169566dd0e4dcb449d48c669b4ca73b1e3895fee441012  latest.json

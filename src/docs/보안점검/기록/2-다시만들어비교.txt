@@ -1,0 +1,18 @@
+go version go1.23.12 linux/amd64
+/home/runner/work/_temp/rel/SoccerCast.exe: go1.23.12
+	path	soccercast
+	mod	soccercast	(devel)	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=windows
+	build	GOAMD64=v1
+	build	vcs=git
+	build	vcs.revision=ac2d861b5d7a2082378c330f07beace3914fa35e
+	build	vcs.time=2026-12-25T22:47:27Z
+	build	vcs.modified=false
+{"version":"1.2.0","files":{"main":{"name":"SoccerCast.exe","size":9671680,"sha256":"ab85539ef96aabf382d9c46d82c2adbf3b2ff1083966a0a64a20a2c3d2c1c1ee"},"test":{"name":"SoccerCast-Test.exe","size":9671680,"sha256":"e72632941b1033ad69428ccb38db79c0fbe9858d14062bbb2d9b8b5bc3f97f46"}}}
+SAME SoccerCast.exe
+SAME SoccerCast-Test.exe

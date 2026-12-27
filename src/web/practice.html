@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>연습용 중계 화면</title><style>
+@font-face{font-family:Pret;src:url(fonts/pretendard.woff2) format("woff2");font-weight:45 920}
+*{box-sizing:border-box;margin:0}body{background:#EFE5D3;color:#29241D;font:500 15px/1.5 Pret,sans-serif;word-break:keep-all}
+canvas{display:block;width:100%;max-height:calc(100vh - 110px);object-fit:contain;background:#16301f}
+div{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;align-items:center}button{font:inherit;font-weight:700;padding:9px 14px;border:0;border-radius:6px;background:#1A2036;color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #2F62D9;outline-offset:2px}p{color:#6B5F4E;padding:0 16px 12px}</style></head><body>
+<canvas id="c" width="1280" height="720"></canvas>
+<div><button data-a="h">한강 골</button><button data-a="a">북악 골</button><button data-a="x">마지막 골 취소</button><button data-a="r">리플레이 8초</button></div>
+<p>실제 중계 대신 쓰는 연습 화면입니다. 조작판에서 이 창을 연결하고 점수판을 잡은 뒤 골 버튼을 눌러 보세요.</p>
+<script>
+const c=document.getElementById('c').getContext('2d'),S={h:0,a:0,log:[],hide:0},t0=performance.now()-8*60e3;
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.a));
+function act(k){if(k==='h'||k==='a'){S[k]++;S.log.push(k)}else if(k==='x'){const l=S.log.pop();if(l)S[l]--}else S.hide=performance.now()+8000}
+const P=[...Array(20)].map((_,i)=>({x:Math.random()*1280,y:160+Math.random()*500,p:Math.random()*9,t:i%2}));
+function draw(){const n=performance.now(),t=n/1000,rep=n<S.hide;
+ const off=(t*(rep?90:25))%160;for(let i=-1;i<9;i++){c.fillStyle=i%2?'#3a7d47':'#33713f';c.fillRect(i*160+off-(((t*(rep?90:25))/160|0)%2)*160,0,160,720)}
+ for(let i=-2;i<10;i++){c.fillStyle=(i&1)?'#3a7d47':'#33713f';c.fillRect(i*160+((t*25)%320),0,160,720)}
+ for(const p of P){const x=(p.x+Math.sin(t*.7+p.p)*120+1280)%1280,y=p.y+Math.cos(t*.5+p.p)*50;c.fillStyle=p.t?'#e4572e':'#f4f4f4';c.fillRect(x,y,14*(rep?3:1),26*(rep?3:1));c.fillStyle='#caa07a';c.fillRect(x+3,y-9,8*(rep?3:1),9*(rep?3:1))}
+ if(!rep){const s=Math.floor((n-t0)/1000),m=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  c.fillStyle='#101733';c.fillRect(48,36,430,44);c.fillStyle='#fff';c.fillRect(246,36,82,44);
+  c.font='700 22px Pret';c.textBaseline='middle';c.textAlign='center';c.fillStyle='#fff';c.fillText(m,92,59);c.fillText('한강',190,59);c.fillText('북악',385,59);
+  c.fillStyle='#101733';c.font='800 26px Pret';c.fillText(S.h,266,59);c.fillText(S.a,308,59);c.fillRect(286,50,2,18)}
+ else{c.fillStyle='#fff';c.font='700 24px Pret';c.textAlign='left';c.fillText('다시 보기',60,59)}
+}
+setInterval(draw,100);</script></body></html>

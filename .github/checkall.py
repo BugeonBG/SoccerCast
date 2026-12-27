@@ -4,11 +4,11 @@ R=r'C:\chk';os.makedirs(R,exist_ok=True);bad=0;REL='https://github.com/BugeonBG/
 def ck(n,ok,x=''):
     global bad;bad+=not ok;print('OK ' if ok else '실패',n,x,flush=True)
 def dl(u,p):open(p,'wb').write(U.urlopen(u,timeout=60).read())
-dl(REL+'latest/download/latest.json',R+'/latest.json');L=json.load(open(R+'/latest.json'));print('배포 버전',L['version'])
+shutil.copy('src/dist/latest.json',R+'/latest.json');L=json.load(open(R+'/latest.json'));print('시험 버전',L['version'])
 F={}
 for k,f in L['files'].items():
-    p=os.path.join(R,f['name']);dl(REL+'latest/download/'+f['name'],p);b=open(p,'rb').read();F[k]=p;ck('해시 '+f['name'],hashlib.sha256(b).hexdigest()==f['sha256'] and len(b)==f['size'],len(b))
-OLD=R+'/old.exe';dl(REL+'download/v1.9.1/SoccerCast.exe',OLD)
+    p=os.path.join(R,f['name']);shutil.copy('src/dist/'+f['name'],p);b=open(p,'rb').read();F[k]=p;ck('해시 '+f['name'],hashlib.sha256(b).hexdigest()==f['sha256'] and len(b)==f['size'],len(b))
+OLD=R+'/old.exe';dl(REL+'download/v1.10.0/SoccerCast.exe',OLD)
 # 백신
 import glob
 mp=(sorted(glob.glob(r'C:\ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe')) or [r'C:\Program Files\Windows Defender\MpCmdRun.exe'])[-1]
@@ -38,9 +38,13 @@ def wait(f,t):
             if v:return v
         except Exception:pass
         time.sleep(.2)
-print('== 1.9.1에서 실제 배포 버전으로 켜 둔 채 업데이트')
-d=R+'/중계 프로그램';os.makedirs(d+'/data');exe=d+'/SoccerCast.exe';shutil.copy(OLD,exe);json.dump({'key':'','source':'screen','noUpdate':True,'link':True,'lan':True,'seenVer':'1.9.1'},open(d+'/data/config.json','w'))
-P=subprocess.Popen([exe],env={**os.environ,'SOCCERCAST_DIR':d+'/data'});p0=wait(ping,30);time.sleep(8);w0=wins();ck('1.9.1 창이 열림',len(w0)==1,p0)
+import http.server,functools
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a):pass
+sv=http.server.ThreadingHTTPServer(('127.0.0.1',7999),functools.partial(H,directory='src/dist'));threading.Thread(target=sv.serve_forever,daemon=True).start();os.environ['SOCCERCAST_UPDATE_URL']='http://127.0.0.1:7999'
+print('== 1.10.0에서 새 버전으로 켜 둔 채 업데이트')
+d=R+'/중계 프로그램';os.makedirs(d+'/data');exe=d+'/SoccerCast.exe';shutil.copy(OLD,exe);json.dump({'key':'','source':'screen','noUpdate':True,'link':True,'lan':True,'seenVer':'1.10.0'},open(d+'/data/config.json','w'))
+P=subprocess.Popen([exe],env={**os.environ,'SOCCERCAST_DIR':d+'/data'});p0=wait(ping,30);time.sleep(8);w0=wins();ck('1.10.0 창이 열림',len(w0)==1,p0)
 cmd(cmd='manual');cmd(cmd='team',side=0,team={'name':'시험팀','short':'시험','color':'#D0202E'});cmd(cmd='screenStart');cmd(cmd='screenScore',n=0,m=0);cmd(cmd='screenScore',n=1,m=0);code=get('api/link')['code']
 cmd(cmd='updCheck') if 0 else None
 cmd(cmd='updNow');t0=time.time();gap=0;last=t0;p=p0

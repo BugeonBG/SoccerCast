@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"net/url"
@@ -369,7 +370,7 @@ func sp(p *string) string {
 	if p == nil {
 		return ""
 	}
-	return strings.TrimSpace(*p)
+	return strings.TrimSpace(html.UnescapeString(*p)) // 이름의 따옴표를 &apos; 로 보내기도 한다
 }
 
 func mapStatus(short string, elapsed int) string {
@@ -564,7 +565,13 @@ func lineupKit(raw json.RawMessage) *Kit {
 	return &k
 }
 
+// 구단 로고는 구단의 상표라서 쓰지 않는다. 다시 쓰려면 true 로 바꾸고 조작판의 로고 체크 칸 셋을 보이게 한다
+const clubLogos = false
+
 func safeLogo(u string) string {
+	if !clubLogos {
+		return ""
+	}
 	p, err := url.Parse(u)
 	if err != nil || p.Scheme != "https" || p.Host == "" {
 		return ""

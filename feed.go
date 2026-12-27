@@ -210,7 +210,10 @@ func nextPoll(s Snapshot, remaining, limit, pref int, now time.Time) time.Durati
 	case "FT", "CANC", "PST", "INT":
 		return sec(60)
 	}
-	if pref >= 15 {
+	if pref > 0 && pref < 15 && (!rich || remaining >= 0 && remaining < 500) { // 횟수가 넉넉할 때만 15초보다 자주 본다
+		pref = 15
+	}
+	if pref > 0 {
 		return sec(pref)
 	}
 	if rich {

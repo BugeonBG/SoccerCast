@@ -1,6 +1,7 @@
 package main
 
 import (
+	"html"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -13,7 +14,18 @@ var moreNames atomic.Pointer[map[string]string]
 
 func init() {
 	b, _ := webFS.ReadFile("web/players.txt")
-	m := parseNames(b)
+	setNames(parseNames(b))
+	dictBare = bareNames(playerDict)
+}
+
+var (
+	moreBare atomic.Pointer[map[string]string]
+	dictBare map[string]string
+)
+
+func setNames(m map[string]string) {
+	b := bareNames(m)
+	moreBare.Store(&b)
 	moreNames.Store(&m)
 }
 
@@ -28,27 +40,60 @@ func parseNames(b []byte) map[string]string {
 	return m
 }
 
-// 한글 이름을 찾는다. "Declan Rice" 와 "D. Rice" 는 모두 "d rice" 로 찾고,
-// "Emiliano Buendía Stati" 처럼 긴 이름은 첫 글자에 가운데나 끝 이름을 붙여서도 찾는다
-func korean(name string) (string, bool) {
-	p := strings.Fields(foldMap.Replace(strings.ToLower(name)))
-	if len(p) == 0 {
-		return "", false
-	}
-	keys := []string{strings.Join(p, " ")}
-	if len(p) > 1 {
-		f := string([]rune(p[0])[:1]) + " "
-		keys = append(keys, f+strings.Join(p[1:], " "))
-		if len(p) > 2 {
-			keys = append(keys, f+p[len(p)-1], f+p[1])
+// 따옴표와 붙임표가 있고 없고는 같은 이름으로 본다 (O'Reilly, OReilly / Ait-Nouri, Ait Nouri)
+func bare(s string) string {
+	return strings.Join(strings.Fields(bareMap.Replace(s)), " ")
+}
+
+var bareMap = strings.NewReplacer("'", "", "`", "", "´", "", "‘", "", "-", " ", "–", " ")
+
+func bareNames(m map[string]string) map[string]string {
+	out := make(map[string]string, len(m))
+	for k, v := range m {
+		if n := bare(k); n != k {
+			out[n] = v
 		}
 	}
+	return out
+}
+
+// 한글 이름을 찾는다. "Declan Rice" 와 "D. Rice" 는 모두 "d rice" 로 찾고,
+// "Emiliano Buendía Stati" 처럼 긴 이름은 첫 글자에 가운데나 끝 이름을 붙여서도 찾는다.
+// "Mathis Rayan Cherki" 처럼 가운데 이름으로 불리는 선수도 찾는다
+func korean(name string) (string, bool) {
+	p := strings.Fields(foldMap.Replace(strings.ToLower(html.UnescapeString(name)))) // 데이터가 O&apos;Reilly 로 보내기도 한다
+	if len(p) == 0 {
+		return name, false
+	}
+	keys := []string{strings.Join(p, " ")}
+	first := func(s string) string { return string([]rune(s)[:1]) + " " }
+	if n := len(p); n > 1 {
+		keys = append(keys, first(p[0])+strings.Join(p[1:], " "))
+		if n > 2 {
+			keys = append(keys, first(p[0])+p[n-1])
+			for i := 1; i < n-1; i++ {
+				keys = append(keys, first(p[0])+p[i])
+			}
+			for i := 1; i < n-1; i++ {
+				keys = append(keys, first(p[i])+p[n-1])
+			}
+		}
+	}
+	more := *moreNames.Load()
 	for _, k := range keys {
-		if v, ok := (*moreNames.Load())[k]; ok {
+		if v, ok := more[k]; ok {
 			return v, true
 		}
 		if v, ok := playerDict[k]; ok {
 			return v, true
+		}
+	}
+	for _, k := range keys {
+		k = bare(k)
+		for _, m := range []map[string]string{more, playerDict, *moreBare.Load(), dictBare} {
+			if v, ok := m[k]; ok {
+				return v, true
+			}
 		}
 	}
 	return name, false
@@ -61,7 +106,7 @@ func (a *App) namesLoop() {
 		if len(m) < 100 { // 엉뚱한 것을 받았다
 			return false
 		}
-		moreNames.Store(&m)
+		setNames(m)
 		return true
 	}
 	own := ownBase()

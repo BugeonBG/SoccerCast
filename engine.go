@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"hash/fnv"
+	"html"
 	"sort"
 	"strings"
 	"sync"
@@ -121,10 +123,35 @@ type View struct {
 	Accent     string `json:"accent"`               // 프로그램의 고른 메뉴와 주요 버튼
 	Plate      string `json:"plate"`                // 방송 화면의 밝은 칸
 	Dark       string `json:"dark"`                 // 방송 화면의 진한 칸
+	Tab        string `json:"tab,omitempty"`        // 둥근 점수판의 시계 칸
 	Grass      string `json:"grass"`                // 전체 라인업의 잔디
 	ScorerPop  bool   `json:"scorerPop,omitempty"`  // 골 알림이 사라진 뒤에 알게 된 득점자를 따로 한 번 더 알린다
+	BugStyle   string `json:"bugStyle,omitempty"`   // 점수판 모양: 빈 값(둥근 띠), flat(각진 띠)
+	BugLogo    bool   `json:"bugLogo,omitempty"`    // 점수판 양쪽 끝에 팀 로고를 넣는다
+	NoCrest    bool   `json:"noCrest,omitempty"`    // 골 알림에 팀 로고를 넣지 않는다
 	ClockSide  bool   `json:"clockSide,omitempty"`  // 시계를 점수판 아래가 아니라 왼쪽에 둔다
 	NoKitColor bool   `json:"noKitColor,omitempty"` // 팀 색을 유니폼에 맞추지 않는다
+
+	// 퍼센트. 0은 처음 크기(100)
+	LineSize int `json:"lineSize,omitempty"` // 옆 라인업 전체
+	KitSize  int `json:"kitSize,omitempty"`  // 유니폼
+	NameSize int `json:"nameSize,omitempty"` // 선수 이름
+	Lit      int `json:"lit,omitempty"`      // 경기장 밝기
+
+	Spot map[string]Spot `json:"spot,omitempty"` // 화면마다 직접 옮긴 점수판과 시계 자리
+}
+
+// 점수판과 시계 자리. 없으면 처음 자리다. 시계만 없으면 점수판에 붙어 다닌다
+type Spot struct {
+	Bug *Pos `json:"bug,omitempty"`
+	Clk *Pos `json:"clk,omitempty"`
+}
+
+// 1920x1080 화면에서의 자리. 팀 이름이 길어져도 맞춰 둔 쪽이 움직이지 않게 왼쪽(l), 가운데(c), 오른쪽(r) 가운데 하나를 기준으로 잡는다
+type Pos struct {
+	A string `json:"a"`
+	X int    `json:"x"`
+	Y int    `json:"y"`
 }
 
 type Feed struct {
@@ -357,6 +384,69 @@ func (e *Engine) manualEvent(ev Event, silent bool) {
 }
 
 // 자책골은 득점 팀의 상대 선수가 넣은 것
+// 기록에 적힌 선수를 명단과 잇는다. 데이터의 기록과 명단이 같은 선수를 다른 번호로 적거나 번호를 빠뜨리기도 한다.
+// 이어 두지 않으면 교체가 라인업에 나오지 않고, 명단에서 고친 이름도 기록에 전달되지 않는다
+func (e *Engine) seat(s *Snapshot, names *Names) {
+	evs := append([]Event{}, s.Events...)
+	for i := range evs {
+		ev := &evs[i]
+		side := e.playerSide(*ev)
+		t := &e.M.Teams[side]
+		if len(t.XI) == 0 {
+			continue
+		}
+		link := func(id *int, name string) bool {
+			if name == "" || e.findPlayer(side, *id) != nil {
+				return true
+			}
+			hit := 0
+			for _, l := range [][]Player{t.XI, t.Bench} {
+				for _, p := range l {
+					if samePlayer(p.Orig, name) {
+						if hit != 0 && hit != p.ID {
+							return false // 비슷한 이름이 둘이면 정하지 않는다
+						}
+						hit = p.ID
+					}
+				}
+			}
+			if hit != 0 {
+				*id = hit
+			}
+			return hit != 0
+		}
+		link(&ev.PID, ev.Player)
+		if ev.Kind == "sub" && !link(&ev.AID, ev.Assist) { // 후보 명단에 없는 선수가 들어왔다
+			if ev.AID == 0 {
+				h := fnv.New32a()
+				h.Write([]byte(ev.Assist))
+				ev.AID = 1_500_000_000 + int(h.Sum32()%400_000_000)
+			}
+			if e.findPlayer(side, ev.AID) == nil {
+				t.Bench = append(t.Bench, Player{ID: ev.AID, Orig: ev.Assist, Name: names.player(ev.AID, ev.Assist)})
+			}
+		} else if ev.Kind != "sub" {
+			link(&ev.AID, ev.Assist)
+		}
+	}
+	s.Events = evs
+}
+
+// "N. O'Reilly" 와 "Nico O'Reilly" 를 같은 선수로 본다
+func samePlayer(a, b string) bool {
+	f := func(s string) []string {
+		return strings.Fields(bare(foldMap.Replace(strings.ToLower(html.UnescapeString(s)))))
+	}
+	x, y := f(a), f(b)
+	if len(x) == 0 || len(y) == 0 {
+		return false
+	}
+	if strings.Join(x, " ") == strings.Join(y, " ") {
+		return true
+	}
+	return len(x) > 1 && len(y) > 1 && x[len(x)-1] == y[len(y)-1] && x[0][:1] == y[0][:1] && (len(x[0]) == 1 || len(y[0]) == 1 || x[0] == y[0])
+}
+
 func (e *Engine) playerSide(ev Event) int {
 	if ev.Kind == "own" {
 		return 1 - ev.Side
@@ -458,6 +548,8 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 	if len(s.Teams[0].XI) > 0 && len(s.Teams[1].XI) > 0 && (m.Teams[1].Kit == nil || e.V.NoKitColor) && tooClose(m.Teams[0].Color, m.Teams[1].Color) {
 		m.Teams[1].Color = alternate(m.Teams[0].Color)
 	}
+
+	e.seat(&s, names)
 
 	if level != "all" && !first {
 		if level == "scorer" {

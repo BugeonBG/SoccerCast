@@ -40,10 +40,39 @@ func (v View) valid() View {
 	pick(&v.Lineup, "both", "home", "away")
 	pick(&v.SideTeam, "both", "one", "auto", "home", "away")
 	pick(&v.ClockMode, "full", "min")
-	for _, c := range []*string{&v.Bg, &v.Accent, &v.Plate, &v.Dark, &v.Grass} {
+	pick(&v.BugStyle, "", "flat")
+	for _, c := range []*string{&v.Bg, &v.Accent, &v.Plate, &v.Dark, &v.Tab, &v.Grass} {
 		if !hexColor.MatchString(*c) {
 			*c = ""
 		}
+	}
+	size := func(p *int, lo, hi int) {
+		if *p == 100 {
+			*p = 0
+		}
+		if *p != 0 {
+			*p = min(max(*p, lo), hi)
+		}
+	}
+	size(&v.LineSize, 50, 120)
+	size(&v.KitSize, 70, 160)
+	size(&v.NameSize, 70, 160)
+	size(&v.Lit, 50, 150)
+	at := func(p *Pos) *Pos {
+		if p == nil || p.A != "l" && p.A != "c" && p.A != "r" {
+			return nil
+		}
+		return &Pos{p.A, min(max(p.X, 0), 1920), min(max(p.Y, 0), 1080)}
+	}
+	spots := map[string]Spot{}
+	for _, k := range []string{"side", "pred", "bug"} { // 점수판이 나오는 화면
+		if s := (Spot{at(v.Spot[k].Bug), at(v.Spot[k].Clk)}); s.Bug != nil || s.Clk != nil {
+			spots[k] = s
+		}
+	}
+	v.Spot = nil
+	if len(spots) > 0 {
+		v.Spot = spots
 	}
 	return v
 }
@@ -57,7 +86,7 @@ func (p Preset) valid() Preset {
 		p.Level = "scorer"
 	}
 	if p.Interval != 0 {
-		p.Interval = min(max(p.Interval, 15), 90)
+		p.Interval = min(max(p.Interval, 5), 90)
 	}
 	return p
 }

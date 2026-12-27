@@ -16,10 +16,10 @@ import (
 
 // 리그 일정. 누구나 쓸 수 있게 공개된 openfootball 자료(퍼블릭 도메인)를 하루 두 번까지 새로 받는다.
 // 거기에 없는 챔피언스리그와 라리가의 확정 시각은 이 프로그램의 저장소에 둔 파일을 받는다.
-// API 키가 있으면 어제부터 내일까지의 경기는 API-Football 의 시각과 점수로 바로잡는다.
+// API 키가 있으면 어제부터 내일까지의 경기는 데이터 서비스의 시각과 점수로 바로잡는다.
 type league struct {
 	code string // 주소와 경기 이름 앞에 붙는다
-	id   int    // API-Football 의 리그 번호
+	id   int    // 데이터 서비스의 리그 번호
 	name string
 	file string // 프로그램에 넣어 둔 일정
 	save string
@@ -112,7 +112,7 @@ type eplRow struct {
 	fix    *eplFix
 }
 
-// 자료마다 다른 팀 이름을 API-Football 의 이름으로 맞춘다
+// 자료마다 다른 팀 이름을 데이터 서비스의 이름으로 맞춘다
 var eplAlias = map[string]string{"Brighton & Hove Albion": "Brighton", "Coventry City": "Coventry", "Ipswich Town": "Ipswich", "Leeds United": "Leeds", "Newcastle United": "Newcastle",
 	"Tottenham Hotspur": "Tottenham", "West Ham United": "West Ham", "Wolverhampton Wanderers": "Wolves", "Leicester City": "Leicester", "Luton Town": "Luton", "Sheffield United": "Sheffield Utd",
 	"Birmingham City": "Birmingham", "Swansea City": "Swansea",

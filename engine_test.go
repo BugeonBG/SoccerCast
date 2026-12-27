@@ -1,8 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"image"
+	"image/png"
 	"math/rand"
 	"net/http"
 	"net/http/httptest"
@@ -565,7 +568,7 @@ func TestLanOnlyOverlay(t *testing.T) {
 		{"GET", "/abc/overlay", "192.168.0.9:5000", 200}, {"GET", "/abc/fonts/pretendard.woff2", "10.0.0.2:5000", 200}, {"GET", "/abc/kit.js", "10.0.0.2:5000", 200}, {"GET", "/abc/kits.json", "10.0.0.2:5000", 403}, {"GET", "/abc/api/kits", "10.0.0.2:5000", 403},
 		{"GET", "/overlay", "192.168.0.9:5000", 403}, {"GET", "/abd/overlay", "192.168.0.9:5000", 403}, {"GET", "/abc/overlay", "8.8.8.8:5000", 403},
 		{"GET", "/abc/", "192.168.0.9:5000", 403}, {"POST", "/abc/api/cmd", "192.168.0.9:5000", 403}, {"GET", "/abc/api/fixtures", "192.168.0.9:5000", 403},
-		{"POST", "/abc/overlay", "192.168.0.9:5000", 403}, {"GET", "/abc/fonts/../api/ping", "192.168.0.9:5000", 403}, {"GET", "/abc/guide", "192.168.0.9:5000", 403}, {"GET", "/", "192.168.0.9:5000", 403},
+		{"POST", "/abc/overlay", "192.168.0.9:5000", 403}, {"GET", "/abc/fonts/../api/ping", "192.168.0.9:5000", 403}, {"GET", "/abc/manual", "192.168.0.9:5000", 403}, {"GET", "/", "192.168.0.9:5000", 403},
 	} {
 		if got := try(x.m, x.p, x.r); got != x.want {
 			t.Errorf("%s %s %s = %d", x.m, x.p, x.r, got)
@@ -603,7 +606,7 @@ func TestPresets(t *testing.T) {
 	}
 	do(Cmd{Cmd: "presetLoad", S: "없음"}, false)
 	do(Cmd{Cmd: "presetImport", Presets: []Preset{{Name: "평소"}, {Name: "두 번째", Interval: 1}, {}}}, true)
-	if len(a.Presets) != 2 || a.Presets[0].View.Bg != "" || a.Presets[0].View.GoalFx != "cast" || a.Presets[1].Interval != 15 {
+	if len(a.Presets) != 2 || a.Presets[0].View.Bg != "" || a.Presets[0].View.GoalFx != "cast" || a.Presets[1].Interval != 5 {
 		t.Fatal(a.Presets)
 	}
 	many := []Preset{}
@@ -847,5 +850,85 @@ func TestRandomDelays(t *testing.T) {
 		if goals != len(all) || recs != len(all) || blank != 0 {
 			t.Fatalf("seed %d: 골 %d, 알림 %d, 기록 %d, 득점자 없음 %d", seed, len(all), goals, recs, blank)
 		}
+	}
+}
+
+func TestSpotValid(t *testing.T) {
+	v := defaultView()
+	v.Spot = map[string]Spot{"side": {Bug: &Pos{"c", 960, 5000}, Clk: &Pos{"x", 1, 1}}, "pred": {}, "board": {Bug: &Pos{"l", 1, 1}}}
+	v = v.valid()
+	if len(v.Spot) != 1 || *v.Spot["side"].Bug != (Pos{"c", 960, 1080}) || v.Spot["side"].Clk != nil {
+		t.Fatalf("%+v", v.Spot)
+	}
+}
+
+func TestPollFive(t *testing.T) {
+	now := time.Now()
+	s := Snapshot{Status: "1H"}
+	for _, c := range []struct{ rem, limit, pref, want int }{{7000, 7500, 5, 5}, {80, 100, 5, 15}, {300, 7500, 5, 15}, {7000, 7500, 30, 30}, {7000, 7500, 0, 15}} {
+		if d := nextPoll(s, c.rem, c.limit, c.pref, now); d != time.Duration(c.want)*time.Second {
+			t.Errorf("%+v: %v", c, d)
+		}
+	}
+}
+
+func TestSizes(t *testing.T) {
+	v := defaultView()
+	v.LineSize, v.KitSize, v.NameSize, v.Lit = 100, 500, 10, 130
+	if v = v.valid(); v.LineSize != 0 || v.KitSize != 160 || v.NameSize != 70 || v.Lit != 130 {
+		t.Fatalf("%+v", v)
+	}
+}
+
+func TestKoreanSpelling(t *testing.T) {
+	for in, want := range map[string]string{"N. O&apos;Reilly": "오라일리", "Nico O’Reilly": "오라일리", "N. OReilly": "오라일리", "J. O&#39;Brien": "오브라이언", "Mathis Rayan Cherki": "셰르키", "R. Ait Nouri": "아이트누리",
+		"Iliman Cheikh Baroy Ndiaye": "은디아예", "Allan Elias": "알랑", "Fabian Lukas Schär": "셰어", "Zz O'Nobody": "Zz O'Nobody"} {
+		if g, _ := korean(in); g != want {
+			t.Errorf("%s: %s", in, g)
+		}
+	}
+}
+
+func TestSeat(t *testing.T) {
+	e := newEngine(func(string, any) {})
+	e.M.Teams[0].XI = []Player{{ID: 1, Orig: "E. Fernandez", Name: "엔소"}}
+	e.M.Teams[0].Bench = []Player{{ID: 307123, Orig: "Nico O&apos;Reilly", Name: "오라일리"}, {ID: 5, Orig: "J. Smith"}, {ID: 6, Orig: "J. Smith"}}
+	n := &Names{Teams: map[string]TeamName{}, Players: map[string]string{}}
+	s := Snapshot{Events: []Event{{Kind: "sub", PID: 9, Player: "Enzo Fernandez", AID: 0, Assist: "N. O'Reilly"}, {Kind: "sub", PID: 1, Player: "E. Fernandez", Assist: "Q. Newman"}, {Kind: "yellow", PID: 77, Player: "J. Smith"}}}
+	e.seat(&s, n)
+	if ev := s.Events[0]; ev.PID != 1 || ev.AID != 307123 {
+		t.Fatalf("%+v", ev)
+	}
+	if ev := s.Events[1]; ev.AID < 1_500_000_000 || e.findPlayer(0, ev.AID) == nil || e.findPlayer(0, ev.AID).Name != "Q. Newman" {
+		t.Fatalf("%+v", ev)
+	}
+	if s.Events[2].PID != 77 { // 같은 이름이 둘이면 그대로 둔다
+		t.Fatalf("%+v", s.Events[2])
+	}
+}
+
+func TestMascot(t *testing.T) {
+	a := newApp(t.TempDir(), "http://127.0.0.1:1")
+	post := func(b []byte) int {
+		j, _ := json.Marshal(map[string][]byte{"png": b})
+		w := httptest.NewRecorder()
+		a.mascotSet(w, httptest.NewRequest("POST", "/api/mascot", bytes.NewReader(j)))
+		return w.Code
+	}
+	var ok bytes.Buffer
+	png.Encode(&ok, image.NewRGBA(image.Rect(0, 0, 40, 60)))
+	if post([]byte("<svg>")) != 400 || a.mascotNow() != "" {
+		t.Fatal("그림이 아닌 것을 받았다")
+	}
+	if post(ok.Bytes()) != 200 || a.mascotNow() == "" {
+		t.Fatal("그림을 받지 못했다")
+	}
+	id := a.mascotNow()
+	b := newApp(a.dir, "http://127.0.0.1:1")
+	if b.mascotNow() != id {
+		t.Fatal("다시 켜면 사라진다")
+	}
+	if post(nil) != 200 || a.mascotNow() != "" {
+		t.Fatal("그림이 빠지지 않는다")
 	}
 }

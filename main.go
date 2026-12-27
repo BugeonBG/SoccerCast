@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"html"
 	"io"
 	"io/fs"
 	"net"
@@ -57,12 +56,6 @@ func dataName() string {
 	}
 	return appName
 }
-
-const guideHTML = `<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>사용법</title>
-<style>@font-face{font-family:Pret;src:url(fonts/pretendard.woff2) format("woff2");font-weight:45 920}
-body{background:#EFE5D3;color:#29241D;font:500 16px/1.75 Pret,sans-serif;max-width:820px;margin:auto;padding:32px 20px;word-break:keep-all}
-pre{font:inherit;white-space:pre-wrap;margin:0}details{margin-top:40px;color:#6B5F4E;font-size:14px}summary{cursor:pointer}</style>
-<pre>%s</pre><details><summary>글꼴 라이선스</summary><pre>%s</pre></details></html>`
 
 type Config struct {
 	SeenVer   string `json:"seenVer,omitempty"`   // 패치노트를 확인한 버전
@@ -124,6 +117,10 @@ type App struct {
 	back    chan net.Listener
 	srvMu   sync.Mutex
 	srv     *http.Server
+
+	mascotMu sync.Mutex // 점수판 가운데 그림
+	mascot   []byte
+	mascotID string
 
 	port   int
 	lanMu  sync.Mutex
@@ -190,6 +187,7 @@ func newApp(dir, base string) *App {
 		}
 	})
 	a.restore()
+	a.mascotLoad()
 	if testBuild != "" && !hotStart && a.E.M.Mode != "replay" && a.E.M.Plan == "" && len(a.E.M.Events) == 0 { // 켜자마자 넣어 둔 경기로 시작한다
 		a.E.M = newMatch()
 		a.E.M.Mode, a.E.M.FixtureID = "replay", builtinReplay
@@ -246,6 +244,9 @@ func (a *App) restore() {
 		return
 	}
 	a.E.M, a.E.P = s.M, s.P
+	for i := range a.E.M.Teams {
+		a.E.M.Teams[i].Logo = safeLogo(a.E.M.Teams[i].Logo)
+	}
 	if a.E.M.Notified == nil {
 		a.E.M.Notified = map[string]bool{}
 	}
@@ -341,7 +342,7 @@ func (a *App) ownState() []byte {
 	b, _ := json.Marshal(map[string]any{
 		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "kickoff": m.Kickoff, "plan": m.Plan, "status": m.Status,
 		"teams": m.Teams, "score": a.E.scores(), "offset": m.Offset, "pen": m.Pen, "hasPen": m.HasPen,
-		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets, "seenVer": a.Cfg.SeenVer, "link": link})
+		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets, "mascot": a.mascotNow(), "seenVer": a.Cfg.SeenVer, "link": link})
 	return b
 }
 
@@ -620,8 +621,8 @@ func (a *App) run(c Cmd) error {
 			return a.save("names.json", a.Names)
 		}
 	case "lineup":
-		if c.Team == nil || len(c.Team.XI) > 11 || len(c.Team.Bench) > 15 {
-			return errors.New("선발은 11명, 교체는 15명까지 입력할 수 있습니다")
+		if c.Team == nil || len(c.Team.XI) > 11 || len(c.Team.Bench) > 30 {
+			return errors.New("선발은 11명, 교체는 30명까지 입력할 수 있습니다")
 		}
 		a.setLineup(c.Side, *c.Team)
 		if m.Mode == "api" {
@@ -725,6 +726,13 @@ func (a *App) run(c Cmd) error {
 	case "notesSeen":
 		a.Cfg.SeenVer = version
 		return a.save("config.json", a.Cfg)
+	case "show": // 방송 화면에 시험으로 띄워 본다. 경기 기록에는 남지 않는다
+		switch c.S {
+		case "goal", "late", "own", "yellow", "red", "sub", "cancel", "var", "winners":
+			a.send("test", c.S)
+		default:
+			return errors.New("시험할 수 없는 알림입니다")
+		}
 	case "updCheck":
 		go a.lookUpdate(true)
 	case "autoUpdate":
@@ -743,8 +751,8 @@ func (a *App) run(c Cmd) error {
 	case "refresh":
 		poke = true
 	case "interval":
-		if c.N != 0 && c.N < 15 {
-			return errors.New("갱신 간격은 15초 이상이어야 합니다")
+		if c.N != 0 && c.N < 5 {
+			return errors.New("갱신 간격은 5초 이상이어야 합니다")
 		}
 		a.Cfg.Interval = c.N
 		poke = m.Mode == "api"
@@ -766,6 +774,9 @@ func (a *App) askScorer() {
 		time.AfterFunc(wait, a.feed.poke)
 	}
 }
+
+// 명단에 직접 적어 넣은 선수의 번호. 데이터의 선수 번호는 100000 을 넘기도 한다
+func typedID(id int) bool { return id >= 100000 && id < 102000 }
 
 func (a *App) setLineup(side int, in Team) {
 	m := &a.E.M
@@ -791,7 +802,7 @@ func (a *App) setLineup(side int, in Team) {
 			o, ok := old[p.ID]
 			if ok {
 				p.Orig, p.Row, p.Col, p.Pos = o.Orig, o.Row, o.Col, o.Pos
-				if m.Mode == "api" && p.Name != o.Name && p.ID < 100000 {
+				if m.Mode == "api" && p.Name != o.Name && !typedID(p.ID) {
 					a.Names.Players[strconv.Itoa(p.ID)] = p.Name
 				}
 			} else {
@@ -977,15 +988,29 @@ func (a *App) handler() http.Handler {
 	mux.HandleFunc("GET /{$}", page("panel.html"))
 	mux.HandleFunc("GET /overlay", page("overlay.html"))
 	mux.HandleFunc("GET /practice", page("practice.html"))
-	static := http.FileServer(http.FS(web))
-	mux.HandleFunc("GET /guide", func(w http.ResponseWriter, r *http.Request) {
-		b, _ := fs.ReadFile(web, "guide.txt")
-		l, _ := fs.ReadFile(web, "fonts/LICENSE.txt")
-		if testBuild != "" {
-			b = append([]byte(replayGuide), b...)
+	files := http.FileServer(http.FS(web))
+	static := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/") { // 파일 목록은 보여 주지 않는다
+			http.NotFound(w, r)
+			return
 		}
+		files.ServeHTTP(w, r)
+	})
+	mux.Handle("GET /guide", http.RedirectHandler("/manual", http.StatusFound)) // 예전 주소
+	mux.HandleFunc("GET /manual", func(w http.ResponseWriter, r *http.Request) {
+		b, _ := fs.ReadFile(web, "manual.html")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		fmt.Fprintf(w, guideHTML, html.EscapeString(string(b)), html.EscapeString(string(l)))
+		w.Header().Set("Cache-Control", "no-cache")
+		dev := ""
+		if testBuild != "" {
+			dev = replayGuide
+		}
+		strings.NewReplacer("<!--v-->", version+" 기준", "<!--dev-->", dev).WriteString(w, string(b))
+	})
+	mux.Handle("GET /manual/", static)
+	mux.HandleFunc("GET /manual.pdf", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		static.ServeHTTP(w, r)
 	})
 	mux.Handle("GET /fonts/", static)
 	for _, f := range []string{"recog.js", "scan.js", "model.json", "kit.js"} {
@@ -995,6 +1020,8 @@ func (a *App) handler() http.Handler {
 		})
 	}
 	mux.HandleFunc("GET /stream", a.stream)
+	mux.HandleFunc("GET /mascot", a.mascotGet)
+	mux.HandleFunc("POST /api/mascot", a.mascotSet)
 	mux.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
 		reply(w, map[string]any{"app": appTitle(), "ver": version, "pid": os.Getpid()}, nil)
 	})

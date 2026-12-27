@@ -98,6 +98,9 @@ function splitClock(w,D){ // 숫자 3~5개와 그 사이의 콜론
  const n=w.l.length;if(n<3||n>5)return null;const a=w.l[n-3],b=w.l[n-2];if(b.x0-a.x1<w.h*.08||!colon(a,b,D))return null;
  const s=w.l.map(g=>g.k).join(''),m=+s.slice(0,-2),c=+s.slice(-2);return c>59||m>130?null:m*60+c}
 const num=l=>l.length===1?l[0].k:l.length===2&&l[0].k===1?10+l[1].k:null;
+// '맨시티'의 ㅣ처럼 숫자 1을 닮은 글자 획이면 뒤로 미룬다. 진짜 1보다 가늘고, 왼쪽에 조금 작은 글자 조각이 붙어 있다
+const stem=(x,G)=>{const g=x.l[0];if(x.l.length>1||g.k!==1)return 0;const h=g.y1-g.y0,w=g.x1-g.x0;
+ return(w<h*.24?.45:0)+(G.some(y=>y.k!==1&&y!==g&&y.x1<=g.x0+h*.06&&g.x0-y.x1<h*.4&&y.y1-y.y0>h*.4&&y.y1-y.y0<h*.93&&y.y0>g.y0-h*.05&&y.y1<g.y1+h*.05)?.45:0)};
 // 처음 잡을 때: 점수 두 개와 시계의 자리를 찾는다. 좌표는 0~1
 function findBoard(M,px,w,h){
  const{G,D}=glyphs(M,px,w,h,Math.max(7,h*.1),h*.8),W=words(G,D),rel=b=>({x:b.x0/w,y:b.y0/h,w:(b.x1-b.x0)/w,h:(b.y1-b.y0)/h});
@@ -107,7 +110,7 @@ function findBoard(M,px,w,h){
   if(x.l.length<=2&&num(x.l)!=null)S.push(x);
   if(x.l.length===2){const[a,b]=x.l;if(b.x0-a.x1>x.h*.12)S.push(...x.l.map(g=>({l:[g],...box([g]),h:g.h,cx:g.cx,of:x})))}}
  let best=null;for(const a of S)for(const b of S){if(a===b||a.x1>=b.x0||!near(a.l[0],b.l[0]))continue;const gap=(b.x0-a.x1)/a.h;if(gap>5||gap<.1||a.of!==b.of)continue;
-  const mid=(a.cx+b.cx)/2,p=Math.min(...a.l.concat(b.l).map(g=>g.p*Math.min(1,g.n/2)));let sc=a.h/h*2+p-gap*.12;if(ck&&Math.abs(ck.x.cx-mid)<a.h*.6)sc+=.8;if(ck&&a.h<ck.x.h*.8)sc-=1;
+  const mid=(a.cx+b.cx)/2,p=Math.min(...a.l.concat(b.l).map(g=>g.p*Math.min(1,g.n/2)));let sc=a.h/h*2+p-gap*.12;if(ck&&Math.abs(ck.x.cx-mid)<a.h*.6)sc+=.8;if(ck&&a.h<ck.x.h*.8)sc-=1;sc-=stem(a,G)+stem(b,G);
   if(!best||sc>best.sc)best={sc,a,b}}
  // 시계가 점수 가운데 아래나 위에 있으면, 한쪽만 찾았을 때 반대쪽 같은 거리에서 다시 찾는다
  if(ck)for(const a of S){if(a.l.length>1||a.h<ck.x.h*1.15||best&&best.a.h>=a.h*.87)continue;const cx=ck.x.cx,d=a.cx-cx;if(Math.abs(d)<a.h*.4||Math.abs(d)>a.h*3)continue;

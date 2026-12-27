@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>방송 화면</title>
+<html lang="ko"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>방송 화면</title>
 <style>
 @font-face{font-family:Pret;src:url(fonts/pretendard.woff2) format("woff2");font-weight:45 920}
 @font-face{font-family:Han;src:url(fonts/blackhan-kr.woff2) format("woff2")}
@@ -863,19 +863,21 @@ es.addEventListener('test',e=>{if(!EDIT&&!q.has('preview'))sim(JSON.parse(e.data
 // 시험하는 도중에 진짜 알림이 오면 바로 그만둔다
 let real=null,simN=0,simI=0;
 const simView=v=>({...v,alerts:true,hideBug:false,scene:v.scene==='off'?'side':v.scene});
-function simEnd(){if(!real)return;S=real;real=null;simN++;seenG=null;hold.clear();render()}
+// 아직 나오지 않고 밀려 있는 시험 알림을 버린다
+function simDrop(){for(let i=Q.length;i--;)if(Q[i].sim)release(Q.splice(i,1)[0])}
+function simEnd(){if(!real)return;simDrop();S=real;real=null;simN++;seenG=null;hold.clear();render()}
 function simBase(r){const s=structuredClone(r);s.view=simView(s.view);
  s.teams.forEach((t,i)=>{if(!t.xi.length){let n=0;t.formation='4-3-3';t.xi=[1,4,3,3].flatMap((c,j)=>Array.from({length:c},(_,k)=>({id:-1000*(i+1)-(++n),num:n,name:'선수 '+n,row:j+1,col:k+1})))}if(!t.bench.length)t.bench=[12,13,14].map(n=>({id:-1000*(i+1)-n,num:n,name:'교체 '+n}))});
  if(!CAP[s.status]){s.status='2H';s.clock={...s.clock,baseMs:63*60000,running:false,added:0}}return s}
 async function sim(kind){
- if(!S||EDIT)return;if(!real){real=S;S=simBase(S);render();await wait(60)}
+ if(!S||EDIT)return;simDrop();if(!real){real=S;S=simBase(S);render();await wait(60)}
  const my=++simN,i=simI^=1,pick=l=>l[Math.floor(Math.random()*l.length)],min=Math.max(1,Math.ceil((S.clock.baseMs+(S.clock.running?Date.now()+skew-S.clock.anchor:0))/60000)),on=j=>current(j).xi.filter(p=>p.row>1),p=pick(on(i).filter(p=>p.row>2))||pick(on(i)),z=pick(on(i).filter(x=>x.id!==p.id)),o=pick(on(1-i));
- const ev=(k,x)=>({key:'sim'+my+k,kind:k,side:i,min,extra:0,pid:p.id,player:p.name,aid:0,assist:'',manual:true,...x}),send=(k,e,x)=>onAlert({id:my,kind:k,side:i,score:[...S.score],minTxt:min+"'",event:e,text:'',...x}),put=e=>{S={...S,events:[...S.events,e]};render()};
+ const ev=(k,x)=>({key:'sim'+my+k,kind:k,side:i,min,extra:0,pid:p.id,player:p.name,aid:0,assist:'',manual:true,...x}),send=(k,e,x)=>onAlert({id:my,sim:1,kind:k,side:i,score:[...S.score],minTxt:min+"'",event:e,text:'',...x}),put=e=>{S={...S,events:[...S.events,e]};render()};
  const goal=e=>{const sc=[...S.score];sc[i]++;send('goal',e.pid?e:null,{score:sc});S={...S,score:sc};put(e)};
  let hang=1200;
  if(kind==='goal')goal(ev('goal',{aid:z.id,assist:z.name}));
  if(kind==='own')goal(ev('own',{pid:o.id,player:o.name}));
- if(kind==='late'){const e=ev('goal',{pid:0,player:''});goal(e);await wait(600);while(my===simN&&busy)await wait(100);await wait(500);if(my!==simN)return;const f={...e,pid:p.id,player:p.name,aid:z.id,assist:z.name};onAlert({id:my,kind:'scorer',side:i,score:[...S.score],minTxt:min+"'",event:f,text:''});S={...S,events:S.events.map(x=>x.key===e.key?f:x)};render();await wait(400)}
+ if(kind==='late'){const e=ev('goal',{pid:0,player:''});goal(e);await wait(600);while(my===simN&&busy)await wait(100);await wait(500);if(my!==simN)return;const f={...e,pid:p.id,player:p.name,aid:z.id,assist:z.name};onAlert({id:my,sim:1,kind:'scorer',side:i,score:[...S.score],minTxt:min+"'",event:f,text:''});S={...S,events:S.events.map(x=>x.key===e.key?f:x)};render();await wait(400)}
  if(kind==='yellow'||kind==='red'||kind==='penmiss'){const e=ev(kind);send(kind,e);put(e)}
  if(kind==='sub'){const n=pick(current(i).bench);if(n){const e=ev('sub',{aid:n.id,assist:n.name});send('sub',e);put(e)}}
  if(kind==='cancel'){const sc=[...S.score];if(!sc[i]){sc[i]=1;S={...S,score:[...sc]};render();await wait(700)}sc[i]--;send('cancel',null,{score:sc});S={...S,score:sc};render()}

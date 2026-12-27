@@ -781,7 +781,7 @@ async function loadEp(fresh){if(epB){epQ=1;return}epB=1;epL||=lgOf(S.plan||(S.mo
   $('#epR').innerHTML=EP.rounds.map(r=>`<option value="${r.n}">${r.label}</option>`).join('');
   $('#epT').innerHTML='<option value="">모든 팀</option>'+[...new Set(EP.rows.map(r=>r.home))].sort((a,b)=>a.localeCompare(b,'ko')).map(n=>`<option>${esc(n)}</option>`).join('');drawEp()}catch(e){if(e){$('#epS').textContent='';if(!EP)$('#ep').innerHTML=`<p class="empty">${esc(e.message)}</p>`;else toast(e.message,1)}}
  epB=0;$('#epF').disabled=false;if(epQ){epQ=0;loadEp()}}
-function epGo(d){const n=EP.rounds.map(r=>r.n),i=n.indexOf(epR)+d;if(n[i]!=null){epR=n[i];drawEp()}}
+function epGo(d){if(!EP)return;const n=EP.rounds.map(r=>r.n),i=n.indexOf(epR)+d;if(n[i]!=null){epR=n[i];drawEp()}}
 $$('#epL button').forEach(b=>b.onclick=()=>{if(b.dataset.v===epL)return;epL=b.dataset.v;epT='';EP=null;$$('#epL button').forEach(x=>x.setAttribute('aria-pressed',x===b));loadEp()});
 function drawEp(){if(!EP)return;const ns=EP.rounds.map(r=>r.n);$('#epR').value=epR;$('#epT').value=epT;$('#epR').disabled=!!epT;$('#epP').disabled=!!epT||epR<=ns[0];$('#epN').disabled=!!epT||epR>=ns[ns.length-1];
  $('#epS').textContent=EP.season+' 시즌, 한국 시각';$('#epH').textContent=(EP.note?EP.note+'. ':'')+(EP.hasKey?'경기를 누르면 팀과 유니폼이 채워집니다. 라인업은 발표된 뒤 저절로 들어옵니다.':'경기를 누르면 팀과 유니폼이 채워집니다. 라인업까지 받으려면 설정에 API 키를 넣으세요.');

@@ -41,7 +41,7 @@ function places(p){const l=[];if(p)l.push(p,lim({x:p.x-p.w*.2,y:p.y-p.h*.4,w:p.w
 const lim=b=>{const x=Math.max(0,b.x),y=Math.max(0,b.y);return{x,y,w:Math.min(1,b.x+b.w)-x,h:Math.min(1,b.y+b.h)-y}};
 function hunt(f,o,FW,FH){const g=auto.l[auto.i++%auto.l.length],im=crop(f,g,1000),r=Recog.findBoard(M,im.data,im.width,im.height);tried++;o.tried=tried;if(!r)return;
  const h=r.home.h*g.h,u=h*FH/FW,x0=g.x+r.home.x*g.w,x1=g.x+(r.away.x+r.away.w)*g.w,y=g.y+r.home.y*g.h;
- for(const k of[5.2,11]){const q=lim({x:x0-u*k,y:y-h*.6,w:x1-x0+u*k*2,h:h*2.5}),c=crop(f,q,1000),t=Recog.findBoard(M,c.data,c.width,c.height);if(t&&t.sec!=null){find=q;found=null;auto.m=0;return}}}
+ for(const[k,v]of[[5.2,2.5],[11,2.5],[5.2,4.7]]){const q=lim({x:x0-u*k,y:y-h*.6,w:x1-x0+u*k*2,h:h*v}),c=crop(f,q,1000),t=Recog.findBoard(M,c.data,c.width,c.height);if(t&&t.sec!=null){find=q;found=null;auto.m=0;return}}}
 // 같은 점수가 충분히 이어질 때만 인정한다
 function judge(now){
  if(!live||!last||seen===judged)return;judged=seen;const h=last.home?.value,a=last.away?.value;

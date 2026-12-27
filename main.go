@@ -988,7 +988,14 @@ func (a *App) handler() http.Handler {
 	mux.HandleFunc("GET /{$}", page("panel.html"))
 	mux.HandleFunc("GET /overlay", page("overlay.html"))
 	mux.HandleFunc("GET /practice", page("practice.html"))
-	static := http.FileServer(http.FS(web))
+	files := http.FileServer(http.FS(web))
+	static := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/") { // 파일 목록은 보여 주지 않는다
+			http.NotFound(w, r)
+			return
+		}
+		files.ServeHTTP(w, r)
+	})
 	mux.Handle("GET /guide", http.RedirectHandler("/manual", http.StatusFound)) // 예전 주소
 	mux.HandleFunc("GET /manual", func(w http.ResponseWriter, r *http.Request) {
 		b, _ := fs.ReadFile(web, "manual.html")

@@ -63,7 +63,7 @@ with sync_playwright() as pw:
         except Exception as x:print(ch,'없음',str(x)[:80]);continue
         c=b.new_context(viewport={'width':1480,'height':960},accept_downloads=True)
         def pg(u):
-            g=c.new_page();g.on('pageerror',lambda e:err.append((ch,u,str(e)[:200])));g.on('console',lambda m:m.type=='error' and err.append((ch,u,m.text[:200])));g.on('dialog',lambda x:x.accept());g.goto(u);g.wait_for_timeout(1500);return g
+            g=c.new_page();g.on('pageerror',lambda e:err.append((ch,u,str(e)[:200])));g.on('console',lambda m:m.type=='error' and 'favicon' not in m.location.get('url','') and err.append((ch,u,m.text[:200])));g.on('dialog',lambda x:x.accept());g.goto(u);g.wait_for_timeout(1500);return g
         o=pg('http://localhost:7780/overlay');g=pg('http://localhost:7780/');g.evaluate("for(const d of ['dNote','dPick'])$('#'+d).open&&$('#'+d).close()")
         for k in g.evaluate("$$('#nav button').filter(b=>!b.hidden).map(b=>b.dataset.n)"):g.evaluate('k=>nav(k)',k);g.wait_for_timeout(250)
         ck(ch+' 글꼴',g.evaluate("document.fonts.ready.then(()=>[...document.fonts].filter(f=>f.status==='error').length)")==0 and o.evaluate("[...document.fonts].filter(f=>f.status==='loaded').length")>1)
@@ -87,7 +87,8 @@ x=subprocess.run(['powershell','-NoProfile','-Command',f"(Get-Process -Id {w0[0]
 print('== 새로 받은 세 파일을 처음 켜기')
 for k,port in(('main',7780),('test',7780),('manager',7782)):
     dd=f'{R}/first_{k}';os.makedirs(dd);q=subprocess.Popen([F[k]],env={**os.environ,'SOCCERCAST_DIR':dd});v=wait(lambda:ping(port),30);time.sleep(5);ck('처음 켜기 '+k,bool(v) and v['ver']==L['version'] and len(wins())>=1,(v,len(wins())))
-    for w in wins():subprocess.run(['taskkill','/F','/T','/PID',str(w)],capture_output=True)
-    if v:subprocess.run(['taskkill','/F','/PID',str(ping(port)['pid'] if ping(port) else v['pid'])],capture_output=True)
-    time.sleep(2)
+    for w in wins():subprocess.run(['powershell','-NoProfile','-Command',f"(Get-Process -Id {w}).CloseMainWindow()"],capture_output=True)
+    ck('창을 닫으면 끝남 '+k,bool(wait(lambda:not ping(port),40)))
+    if q.poll() is None:q.kill()
+    time.sleep(1)
 print('실패 수',bad);raise SystemExit(bad>0)

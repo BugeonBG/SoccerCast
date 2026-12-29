@@ -44,11 +44,13 @@ func (n *Names) team(id int, orig string) TeamName {
 	return TeamName{Name: orig, Short: short}
 }
 
-func (n *Names) player(id int, orig string) string {
+func (n *Names) player(id int, orig string) string { return n.playerIn("", id, orig) }
+
+func (n *Names) playerIn(team string, id int, orig string) string {
 	if v, ok := n.Players[strconv.Itoa(id)]; ok && id != 0 && v != "" {
 		return v
 	}
-	v, _ := korean(orig)
+	v, _ := koreanIn(team, orig)
 	return v
 }
 

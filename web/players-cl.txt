@@ -5,7 +5,7 @@
 
 [AEK Athens FC]
 strakosha=스트라코샤, brignoli=브리뇰리, balamotis=발라모티스, argyriou=아르기리우, moukoudi=무쿠디, pilios=필리오스, alexiou=알렉시우, rota=로타, vida=비다, lykogiannis=리코기아니스, relvas=헬바스, karargyris=카라르기리스
-kairinen=카이리넨, kutesa=쿠테사, gacinovic=가치노비치, majer=마예르, georgiev=게오르기에프, arriaga=아리아가, kaloskamis=칼로스카미스, marin=마린, mantalos=만탈로스, joao mario=주앙 마리우, vitalis=비탈리시, sahabo=사하보, christakopoulos=흐리스타코풀로스
+kairinen=카이리넨, kutesa=쿠테사, gacinovic=가치노비치, majer=마예르, georgiev=게오르기에프, arriaga=아리아가, kaloskamis=칼로스카미스, marin=마린, mantalos=만탈로스, joao mario=주앙 마리우, mario=주앙 마리우, vitalis=비탈리시, sahabo=사하보, christakopoulos=흐리스타코풀로스
 jovic=요비치, zubkov=주브코우, koita=코이타, varga=버르거, zini=지니, nikolic=니콜리치
 
 [AS Roma]
@@ -118,7 +118,7 @@ antony=안토니, cucho=쿠초, hernandez=쿠초, ezzalzouli=에잘줄리, abde=
 [Real Madrid]
 courtois=쿠르투아, lunin=루닌, asencio=아센시오, militao=밀리탕, huijsen=하위선, alexander-arnold=아놀드, arnold=아놀드, konate=코나테, cucurella=쿠쿠레야, carreras=카레라스, rudiger=뤼디거, mendy=멘디, dumfries=둠프리스
 bellingham=벨링엄, camavinga=카마빙가, valverde=발베르데, tchouameni=추아메니, guler=귈러, bernardo silva=베르나르두, silva=베르나르두, pitarch=피타르치
-vinicius=비니시우스, vinicius junior=비니시우스, mbappe=음바페, endrick=엔드릭, rodrygo=호드리구, brahim=브라힘, diaz=브라힘, espi=에스피, diomande=디오망데, mourinho=모리뉴
+vinicius=비니시우스, vinicius junior=비니시우스, junior=비니시우스, mbappe=음바페, endrick=엔드릭, rodrygo=호드리구, brahim=브라힘, diaz=브라힘, espi=에스피, diomande=디오망데, mourinho=모리뉴
 
 [Sabah FA]
 pokatilov=포카틸로프, mukhtarov=무흐타로프, ibrahimov=이브라히모프, ramazanov=라마자노프, solvet=솔베, mccarthy=매카시, dashdamirov=다시다미로프, puchacz=푸하치, zedadka=제다드카, dungus=둥구스, lepinjica=레피니차, almeida=알메이다

@@ -11,7 +11,7 @@ func TestKitFile(t *testing.T) {
 		for _, v := range kitVars {
 			k := *s.at(v)
 			if k == nil {
-				if v == "home" || (s.Away == nil) != (s.Third == nil) {
+				if v == "home" || v == "away" && s.Third != nil {
 					t.Fatal(n, v)
 				}
 				continue
@@ -28,8 +28,16 @@ func TestKitFile(t *testing.T) {
 			}
 		}
 	}
-	if full != 20*3+len(kitFile.Teams)-20 {
-		t.Error("프리미어리그는 세 벌, 나머지는 홈만", full)
+	for _, l := range []string{"en", "cl"} { // 프리미어리그와 챔피언스리그는 홈과 원정이 모두 있다
+		s := &Schedule{lg: leagues[map[string]int{"en": 0, "cl": 2}[l]]}
+		s.ready(2026)
+		for _, m := range s.Matches {
+			for _, n := range []string{eplName(m.Team1), eplName(m.Team2)} {
+				if kitFile.Teams[n].Away == nil {
+					t.Error("원정 유니폼 없음", l, n)
+				}
+			}
+		}
 	}
 }
 

@@ -361,8 +361,10 @@ func TestScreenClock(t *testing.T) {
 	if m, _ := e.minute(); e.M.Status != "1H" || m != 2 {
 		t.Fatal(e.M.Status, m)
 	}
-	e.setStatus("HT")
+	e.setClock(48*60_000+20_000, true)
+	e.setStatus("HT")      // 직접 누른 전반 종료
 	e.screenClock(30 * 60) // 하프타임에 나온 하이라이트의 시계
+	e.screenClock(48*60 + 24)
 	if e.M.Status != "HT" {
 		t.Fatal("하프타임이 풀림")
 	}
@@ -373,6 +375,43 @@ func TestScreenClock(t *testing.T) {
 	e.screenClock(12 * 60)
 	if m, _ := e.minute(); m != 46 {
 		t.Fatal("후반에 전반 시계를 따라감")
+	}
+}
+
+// 데이터가 중계보다 먼저 전반이 끝났다고 알려도, 화면의 추가시간 시계가 가는 동안에는 전반이다
+func TestBreakBeforeScreen(t *testing.T) {
+	e, _, n := setup()
+	e.apply(snap("1H", 45, 0, 0), n, "all")
+	e.screenClock(48 * 60)
+	e.apply(snap("HT", 45, 0, 0), n, "all")
+	if m, x := e.minute(); e.M.Status != "1H" || m != 45 || x != 4 || e.holdAt == 0 {
+		t.Fatal(e.M.Status, m, x)
+	}
+	e.clkSeen -= holdBreak + 1
+	e.apply(snap("HT", 45, 0, 0), n, "all")
+	if e.M.Status != "HT" || e.holdAt != 0 {
+		t.Fatal(e.M.Status)
+	}
+	e.screenClock(48*60 + 30) // 다시 보기 때문에 점수판이 잠깐 사라졌던 것이다
+	if m, x := e.minute(); e.M.Status != "1H" || m != 45 || x != 4 {
+		t.Fatal(e.M.Status, m, x)
+	}
+	e.clkSeen -= holdBreak + 1
+	e.apply(snap("HT", 45, 0, 0), n, "all")
+	e.screenClock(45*60 + 4)
+	if e.M.Status != "2H" {
+		t.Fatal(e.M.Status)
+	}
+	e.apply(snap("2H", 46, 0, 0), n, "all")
+	e.screenClock(98 * 60)
+	e.apply(snap("FT", 90, 0, 0), n, "all")
+	if e.M.Status != "2H" {
+		t.Fatal(e.M.Status)
+	}
+	e.holdAt -= 5 * 60_000 // 시계를 계속 잘못 읽더라도 언젠가는 끝난다
+	e.apply(snap("FT", 90, 0, 0), n, "all")
+	if e.M.Status != "FT" {
+		t.Fatal(e.M.Status)
 	}
 }
 

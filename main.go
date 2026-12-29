@@ -340,7 +340,7 @@ func (a *App) ownState() []byte {
 	f.KeyState, f.KeyPlan, f.KeyAt = a.API.keyState()
 	// JSON으로 만든 뒤 잠금을 푼다 (슬라이스 공유 방지)
 	b, _ := json.Marshal(map[string]any{
-		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "kickoff": m.Kickoff, "plan": m.Plan, "status": m.Status,
+		"now": nowMs(), "mode": m.Mode, "fixtureId": m.FixtureID, "league": m.League, "theme": a.E.theme(), "kickoff": m.Kickoff, "plan": m.Plan, "status": m.Status,
 		"teams": m.Teams, "score": a.E.scores(), "offset": m.Offset, "pen": m.Pen, "hasPen": m.HasPen,
 		"clock": m.Clock, "rate": max(1, m.Rate), "events": m.Events, "synced": m.Synced, "preds": a.E.P.judged(a.E.scores(), m.Status), "predClosed": a.E.P.Closed, "view": a.E.V, "feed": f, "test": testBuild != "", "ver": version, "own": a.own, "update": a.updateState(), "autoUpdate": !a.Cfg.NoUpdate, "canUpdate": updateBase() != "", "replay": m.Replay, "obs": a.obsCount(), "lan": a.lanInfo(), "presets": a.Presets, "mascot": a.mascotNow(), "seenVer": a.Cfg.SeenVer, "link": link})
 	return b
@@ -1013,7 +1013,7 @@ func (a *App) handler() http.Handler {
 		static.ServeHTTP(w, r)
 	})
 	mux.Handle("GET /fonts/", static)
-	for _, f := range []string{"recog.js", "scan.js", "model.json", "kit.js"} {
+	for _, f := range []string{"recog.js", "scan.js", "model.json", "kit.js", "licenses.txt"} {
 		mux.HandleFunc("GET /"+f, func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Cache-Control", "no-cache")
 			static.ServeHTTP(w, r)

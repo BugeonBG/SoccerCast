@@ -7,15 +7,77 @@ import (
 	"time"
 )
 
-var foldMap = strings.NewReplacer("ø", "o", "ö", "o", "ó", "o", "ò", "o", "ô", "o", "õ", "o", "ő", "o", "á", "a", "à", "a", "â", "a", "ã", "a", "ä", "a", "å", "a", "ă", "a", "é", "e", "è", "e", "ê", "e", "ë", "e", "ę", "e", "í", "i", "ì", "i", "î", "i", "ï", "i", "ı", "i", "ú", "u", "ù", "u", "û", "u", "ü", "u", "ç", "c", "ć", "c", "č", "c", "ñ", "n", "ń", "n", "š", "s", "ş", "s", "ś", "s", "ž", "z", "ż", "z", "ğ", "g", "ł", "l", "đ", "d", "ý", "y", "ß", "ss", "æ", "ae", ".", " ", "’", "'")
+var foldMap = strings.NewReplacer("ø", "o", "ö", "o", "ó", "o", "ò", "o", "ô", "o", "õ", "o", "ő", "o", "á", "a", "à", "a", "â", "a", "ã", "a", "ä", "a", "å", "a", "ă", "a", "é", "e", "è", "e", "ê", "e", "ë", "e", "ę", "e", "í", "i", "ì", "i", "î", "i", "ï", "i", "ı", "i", "ú", "u", "ù", "u", "û", "u", "ü", "u", "ç", "c", "ć", "c", "č", "c", "ñ", "n", "ń", "n", "š", "s", "ş", "s", "ś", "s", "ž", "z", "ż", "z", "ğ", "g", "ł", "l", "đ", "d", "ý", "y", "ß", "ss", "æ", "ae", ".", " ", "’", "'",
+	"ř", "r", "ě", "e", "ė", "e", "ē", "e", "ů", "u", "ū", "u", "ű", "u", "ť", "t", "ţ", "t", "ț", "t", "ș", "s", "ď", "d", "ľ", "l", "ĺ", "l", "ň", "n", "ņ", "n", "ź", "z", "ō", "o", "ā", "a", "ą", "a", "ī", "i", "ð", "d", "þ", "th", "ə", "a", "\u0307", "", "\u0301", "", "\u0300", "", "\u0302", "", "\u0303", "", "\u0308", "", "\u030c", "", "\u0327", "", "\u030a", "")
 
 // 새로 받을 수 있는 이름 목록(web/players.txt). 프로그램에 든 것보다 먼저 본다
 var moreNames atomic.Pointer[map[string]string]
+
+// 팀마다 따로 찾는 이름(web/players-cl.txt). 성이 같은 다른 팀 선수와 섞이지 않는다
+var teamNames atomic.Pointer[map[string]map[string]string]
 
 func init() {
 	b, _ := webFS.ReadFile("web/players.txt")
 	setNames(parseNames(b))
 	dictBare = bareNames(playerDict)
+	b, _ = webFS.ReadFile("web/players-cl.txt")
+	t := parseTeamNames(b)
+	teamNames.Store(&t)
+}
+
+// "[팀]" 아래에 "이름=한글" 을 쉼표나 줄로 나눠 적는다. 이름은 성만 적어도 되고, 한 팀에 성이 같은 선수가 있으면 "이름 첫 글자 + 성" 으로 적는다
+func parseTeamNames(b []byte) map[string]map[string]string {
+	out := map[string]map[string]string{}
+	var m map[string]string
+	for _, l := range strings.Split(string(b), "\n") {
+		l = strings.TrimSpace(l)
+		if n := len(l); n > 2 && l[0] == '[' && l[n-1] == ']' {
+			m = map[string]string{}
+			out[l[1:n-1]] = m
+			continue
+		}
+		if m == nil || strings.HasPrefix(l, "#") {
+			continue
+		}
+		for _, w := range strings.Split(l, ",") {
+			k, v, ok := strings.Cut(strings.TrimSpace(w), "=")
+			if v = clean(v, 30); ok && k != "" && v != "" {
+				m[bare(k)] = v
+			}
+		}
+	}
+	return out
+}
+
+func nameParts(name string) []string {
+	return strings.Fields(foldMap.Replace(strings.ToLower(html.UnescapeString(name)))) // 데이터가 O&apos;Reilly 로 보내기도 한다
+}
+
+// 그 팀의 이름 목록에서 먼저 찾는다. 이름 전체, 첫 글자 + 성, 뒤에서부터의 성, 낱말 하나 차례다
+func koreanIn(team, name string) (string, bool) {
+	m := (*teamNames.Load())[eplName(team)]
+	p := nameParts(name)
+	if n := len(p); m != nil && n > 0 {
+		keys := []string{strings.Join(p, " ")}
+		if n > 1 {
+			f := string([]rune(p[0])[:1]) + " "
+			keys = append(keys, f+strings.Join(p[1:], " "), f+p[n-1])
+			for i := 1; i < n; i++ {
+				keys = append(keys, strings.Join(p[i:], " "))
+			}
+			for i := n - 2; i >= 0; i-- {
+				if len(p[i]) > 2 {
+					keys = append(keys, p[i])
+				}
+			}
+		}
+		for _, k := range keys {
+			if v, ok := m[bare(k)]; ok {
+				return v, true
+			}
+		}
+	}
+	return korean(name)
 }
 
 var (
@@ -61,7 +123,7 @@ func bareNames(m map[string]string) map[string]string {
 // "Emiliano Buendía Stati" 처럼 긴 이름은 첫 글자에 가운데나 끝 이름을 붙여서도 찾는다.
 // "Mathis Rayan Cherki" 처럼 가운데 이름으로 불리는 선수도 찾는다
 func korean(name string) (string, bool) {
-	p := strings.Fields(foldMap.Replace(strings.ToLower(html.UnescapeString(name)))) // 데이터가 O&apos;Reilly 로 보내기도 한다
+	p := nameParts(name)
 	if len(p) == 0 {
 		return name, false
 	}
@@ -118,6 +180,11 @@ func (a *App) namesLoop() {
 			if b, err := getFile(own + "players.txt"); err == nil {
 				set(b)
 			}
+			if b, err := getFile(own + "players-cl.txt"); err == nil {
+				if t := parseTeamNames(b); len(t) >= 10 {
+					teamNames.Store(&t)
+				}
+			}
 		}
 		if a.renameAll() {
 			a.changed()
@@ -133,8 +200,8 @@ func (a *App) renameAll() bool {
 	if m.Mode != "api" {
 		return false
 	}
-	fix := func(id int, name *string) {
-		if n := a.Names.player(id, *name); n != *name {
+	fix := func(team string, id int, name *string) {
+		if n := a.Names.playerIn(team, id, *name); n != *name {
 			*name, hit = n, true
 		}
 	}
@@ -143,11 +210,11 @@ func (a *App) renameAll() bool {
 		for _, l := range [][]Player{t.XI, t.Bench} {
 			for j := range l {
 				if l[j].Name == l[j].Orig {
-					fix(l[j].ID, &l[j].Name)
+					fix(t.Orig, l[j].ID, &l[j].Name)
 				}
 			}
 		}
-		if n, ok := korean(t.Coach); ok && n != t.Coach {
+		if n, ok := koreanIn(t.Orig, t.Coach); ok && n != t.Coach {
 			t.Coach, hit = n, true
 		}
 	}
@@ -162,7 +229,7 @@ func (a *App) renameAll() bool {
 					*x.name, hit = p.Name, true
 				}
 			} else if *x.name != "" {
-				fix(x.id, x.name)
+				fix(m.Teams[a.E.playerSide(*ev)].Orig, x.id, x.name)
 			}
 		}
 	}

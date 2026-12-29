@@ -127,10 +127,12 @@ type View struct {
 	Grass      string `json:"grass"`                // 전체 라인업의 잔디
 	ScorerPop  bool   `json:"scorerPop,omitempty"`  // 골 알림이 사라진 뒤에 알게 된 득점자를 따로 한 번 더 알린다
 	BugStyle   string `json:"bugStyle,omitempty"`   // 점수판 모양: 빈 값(둥근 띠), flat(각진 띠)
+	BugColor   string `json:"bugColor,omitempty"`   // 점수판 색: 빈 값(챔피언스리그만 한 가지 색), team(팀 색), one(한 가지 색)
 	BugLogo    bool   `json:"bugLogo,omitempty"`    // 점수판 양쪽 끝에 팀 로고를 넣는다
 	NoCrest    bool   `json:"noCrest,omitempty"`    // 골 알림에 팀 로고를 넣지 않는다
 	ClockSide  bool   `json:"clockSide,omitempty"`  // 시계를 점수판 아래가 아니라 왼쪽에 둔다
 	NoKitColor bool   `json:"noKitColor,omitempty"` // 팀 색을 유니폼에 맞추지 않는다
+	NoTheme    bool   `json:"noTheme,omitempty"`    // 챔피언스리그 경기에도 기본색을 쓴다
 
 	// 퍼센트. 0은 처음 크기(100)
 	LineSize int `json:"lineSize,omitempty"` // 옆 라인업 전체
@@ -183,12 +185,17 @@ type Alert struct {
 }
 
 type Engine struct {
-	mu     sync.Mutex
-	M      Match
-	V      View
-	F      Feed
-	P      Predictions
-	seq    int64
+	mu  sync.Mutex
+	M   Match
+	V   View
+	F   Feed
+	P   Predictions
+	seq int64
+
+	clkSeen int64                     // 화면에서 흐르는 시계를 마지막으로 읽은 시각
+	holdAt  int64                     // 데이터가 먼저 알린 종료를 미루기 시작한 시각. 0이면 미루는 중이 아니다
+	brk     struct{ from, to string } // 데이터가 끝낸 전후반. 화면의 시계가 계속 가면 되돌린다
+
 	notify func(kind string, payload any)
 }
 
@@ -202,6 +209,14 @@ func newMatch() Match {
 func newEngine(notify func(string, any)) *Engine {
 	return &Engine{M: newMatch(), notify: notify,
 		V: defaultView()}
+}
+
+// 대회의 색. 챔피언스리그만 따로 있다
+func (e *Engine) theme() string {
+	if !e.V.NoTheme && e.M.League == leagueDict[2] {
+		return "cl"
+	}
+	return ""
 }
 
 func nowMs() int64 { return time.Now().UnixMilli() }
@@ -290,7 +305,7 @@ func (e *Engine) setStatus(st string) {
 		return
 	}
 	prev := e.M.Status
-	e.M.Status = st
+	e.M.Status, e.brk.from = st, ""
 	start, capm := periodBase(st)
 	if capm > 0 {
 		if pr, ok := rank[prev]; prev == "INT" || ok && pr > rank[st] { // 재개하거나 되돌릴 때는 시간을 이어 간다
@@ -423,7 +438,7 @@ func (e *Engine) seat(s *Snapshot, names *Names) {
 				ev.AID = 1_500_000_000 + int(h.Sum32()%400_000_000)
 			}
 			if e.findPlayer(side, ev.AID) == nil {
-				t.Bench = append(t.Bench, Player{ID: ev.AID, Orig: ev.Assist, Name: names.player(ev.AID, ev.Assist)})
+				t.Bench = append(t.Bench, Player{ID: ev.AID, Orig: ev.Assist, Name: names.playerIn(t.Orig, ev.AID, ev.Assist)})
 			}
 		} else if ev.Kind != "sub" {
 			link(&ev.AID, ev.Assist)
@@ -538,10 +553,10 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 				t.Color = n.Color
 			}
 			t.Formation, t.Coach = n.Formation, n.Coach
-			if v, ok := korean(n.Coach); ok {
+			if v, ok := koreanIn(n.Orig, n.Coach); ok {
 				t.Coach = v
 			}
-			t.XI, t.Bench = localize(n.XI, names), localize(n.Bench, names)
+			t.XI, t.Bench = localize(n.Orig, n.XI, names), localize(n.Orig, n.Bench, names)
 		}
 	}
 	e.autoKits(names)
@@ -559,15 +574,22 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 	}
 
 	// 경기 상태: API 값이 바뀌었을 때만 따라가고, 사용자가 먼저 넘긴 상태는 되돌리지 않는다
-	if first || s.Status != m.APIStatus {
+	if s.Status == m.APIStatus {
+		e.holdAt = 0
+	}
+	if first || s.Status != m.APIStatus && !e.holdStatus(s.Status) {
 		m.APIStatus = s.Status
 		_, known := rank[m.Status]
 		nr, nk := rank[s.Status]
 		if first || !known || !nk || nr > rank[m.Status] {
+			from := m.Status
 			if first {
-				m.Status = "" // 반드시 새로 설정
+				from, m.Status = "", "" // 반드시 새로 설정
 			}
 			e.setStatus(s.Status)
+			if _, c := periodBase(from); c > 0 {
+				e.brk.from, e.brk.to = from, s.Status
+			}
 		}
 	}
 	e.syncClock(s, first)
@@ -651,8 +673,9 @@ func (e *Engine) apply(s Snapshot, names *Names, level string) {
 				continue
 			}
 		}
-		ev.Player = names.player(ev.PID, ev.Player)
-		ev.Assist = names.player(ev.AID, ev.Assist)
+		tm := m.Teams[e.playerSide(ev)].Orig
+		ev.Player = names.playerIn(tm, ev.PID, ev.Player)
+		ev.Assist = names.playerIn(tm, ev.AID, ev.Assist)
 		if p := e.findPlayer(e.playerSide(ev), ev.PID); p != nil {
 			ev.Player = p.Name
 		}
@@ -819,11 +842,11 @@ func abs(a int) int {
 	return a
 }
 
-func localize(ps []Player, n *Names) []Player {
+func localize(team string, ps []Player, n *Names) []Player {
 	out := make([]Player, len(ps))
 	for i, p := range ps {
 		p.Orig = p.Name
-		p.Name = n.player(p.ID, p.Name)
+		p.Name = n.playerIn(team, p.ID, p.Name)
 		out[i] = p
 	}
 	return out

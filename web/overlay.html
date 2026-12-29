@@ -23,6 +23,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #bug .tm{display:flex;align-items:center;padding:0 26px;font-weight:800;font-size:38px;white-space:nowrap}
 #bug .tm.h{background:var(--h);color:var(--ht)} #bug .tm.a{background:var(--a);color:var(--at)}
 #bug .sc{background:var(--dk);color:var(--dkt);display:flex;align-items:center;justify-content:center;font-size:56px;padding:0 20px;gap:16px}#bug .sc b{font-weight:inherit;align-self:stretch;display:flex;align-items:center;overflow:hidden}#bug .sc span{position:relative}#bug .mc{display:none}
+/* 챔피언스리그: 시계 칸이 파랑에서 보라로 번지고 아래에 하늘색 빛이 있다 */
+#bug.cl.rd .sub .clk,#bug.cl.rd .flo .clk{background:linear-gradient(90deg,var(--tab),#5A22D6);box-shadow:inset 0 -4px 0 #35D6F4}
 /* 둥근 띠: 팀 색 칸 둘 사이에 점수가 있고, 가운데에 고른 그림이 띠 위로 올라온다 */
 #bug.rd .bar{border-radius:18px;box-shadow:0 8px 22px rgba(8,12,26,.42)}#bug.rd .tm{position:relative;z-index:1;min-width:196px;justify-content:center;font-family:Han;font-weight:400;font-size:42px}
 #bug.rd .tm.h{border-radius:18px 0 0 18px;padding:0 50px 0 30px;margin-right:-24px;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)}#bug.rd .tm.a{border-radius:0 18px 18px 0;padding:0 30px 0 50px;margin-left:-24px;clip-path:polygon(24px 0,100% 0,100% 100%,0 100%)}
@@ -203,7 +205,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent}
 #ask{position:absolute;left:506px;top:836px;width:796px;height:196px;background:var(--plate);color:var(--plt);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 40px}
 #ask h1{font-family:Han;font-weight:400;font-size:62px;line-height:1.1;white-space:nowrap}
 #ask p{display:flex;align-items:center;gap:12px;font-size:32px;font-weight:700;white-space:nowrap}
-#ask p b{background:var(--dk);color:var(--dkt);padding:4px 18px;font-weight:800}
+#ask p b{background:var(--chip,var(--dk));color:var(--dkt);padding:4px 18px;font-weight:800}
 body.al #ask{visibility:hidden}
 #pred .hd .f{font-family:Pret;font-weight:700;font-size:28px}
 #goal.nar .in{gap:34px;padding:0 40px}#goal.nar .shout{font-size:calc(160px*var(--q))}#goal.nar .who p{font-size:calc(34px*var(--q))}
@@ -311,6 +313,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$('#stage').style.transform=`scale(${k})`}
 addEventListener('resize',fit);fit();
 let S=null,skew=0;
+// 대회마다 다른 색. 직접 고른 색이 있으면 그 색이 먼저다
+const THEME={cl:{dark:'#0A1250',tab:'#1B34DC',plate:'#0A1250',grass:'#1D2FA6'}},tint=n=>{const t=THEME[n.theme];n.ownTab=!!n.view.tab;n.blue=!!t&&!n.view.grass;if(t)n.view={...n.view,dark:n.view.dark||t.dark,tab:n.view.tab||t.tab,plate:n.view.plate||t.plate,grass:n.view.grass||t.grass};return n};
 const ink='#1A2036';
 function txt(c){const n=parseInt(c.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};
  const L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return (1.05/(L+.05))>=3?'#fff':ink}
@@ -356,7 +360,8 @@ function bugPlace(){
  const v=S.view,p=spot(),free=!!p.clk,mid=isMid(),bar=$('#bug .bar'),sb=$('#bug .sub'),fl=$('#bug .flo'),k=$('#bug .clk'),ad=$('#bug .add'),pen=$('#bug .pen'),sc=$('#bug .sc');
  pen.style.display=S.hasPen?'':'none';pen.innerHTML=`${S.status==='P'&&!v.clockSide&&!free?'':'승부차기 '}<span class="num">${S.pen[0]} : ${S.pen[1]}</span>`;
  bar.querySelectorAll('.bl').forEach((d,i)=>{const u=v.bugLogo?logo(S.teams[i],2):'';d.classList.toggle('on',!!u);if(d._u!==u){d._u=u;d.innerHTML=u?`<img src="${esc(u)}" alt="">`:''}});
- const rd=v.bugStyle!=='flat',B=$('#bug');B.classList.toggle('rd',rd);B.classList.toggle('pic',rd&&picOK);{const t=v.tab||'#270029';B.style.setProperty('--tab',t);B.style.setProperty('--tabt',txt(t));B.style.setProperty('--mid',v.dark||'#1A2036')}
+ const rd=v.bugStyle!=='flat',B=$('#bug');B.classList.toggle('rd',rd);B.classList.toggle('pic',rd&&picOK);B.classList.toggle('cl',S.theme==='cl'&&!S.ownTab);{const t=v.tab||'#270029';B.style.setProperty('--tab',t);B.style.setProperty('--tabt',txt(t));B.style.setProperty('--mid',v.dark||'#1A2036');
+  const one=v.bugColor==='one'||v.bugColor!=='team'&&S.theme==='cl',c=one?S.theme==='cl'?'#1C33BE':mixc(v.tab||'#270029','#9A4FC4',.3):'';for(const[k,x]of[['--h',c],['--a',c],['--ht',c&&txt(c)],['--at',c&&txt(c)]])x?B.style.setProperty(k,x):B.style.removeProperty(k)}
  for(const e of[bar,sb,fl])e.style.zoom=1;
  {const to=free?fl:v.clockSide?bar:sb;if(k.parentNode!==to)to.prepend(k);if(ad.parentNode!==(free?fl:sb))free?fl.append(ad):sb.insertBefore(ad,pen);fl.classList.toggle('on',free)}
  const cw=rd?168:sc.offsetWidth;k.style.minWidth=v.clockSide||free?'':cw+'px';sb.style.paddingLeft=v.clockSide&&!free?'':sc.offsetLeft+(sc.offsetWidth-cw)/2+'px'; // 시계는 점수 숫자 바로 아래 가운데에 둔다
@@ -380,7 +385,7 @@ function render(){
  const v=S.view,r=document.documentElement.style,[H,A]=S.teams;
  r.setProperty('--h',H.color);r.setProperty('--ht',txt(H.color));r.setProperty('--a',A.color);r.setProperty('--at',txt(A.color));
  const lt=txt(H.color)===ink||txt(A.color)===ink;r.setProperty('--pl',v.plate||(lt?ink:'#fff'));r.setProperty('--pt',v.plate?txt(v.plate):lt?'#fff':ink);
- const own=(k,x)=>x?r.setProperty(k,x):r.removeProperty(k);own('--plate',v.plate);own('--plt',v.plate&&txt(v.plate));own('--dk',v.dark);own('--dk2',v.dark);own('--dkt',v.dark&&txt(v.dark));{const g=v.grass||v.lit?lit(v.grass||'#46A35F'):'';own('--g1',g);own('--g2',g&&`color-mix(in srgb,${g} 91%,#000)`)}
+ const own=(k,x)=>x?r.setProperty(k,x):r.removeProperty(k);own('--plate',v.plate);own('--plt',v.plate&&txt(v.plate));own('--dk',v.dark);own('--chip',v.plate&&v.plate===v.dark&&(v.tab||'#270029'));own('--dk2',v.dark);own('--dkt',v.dark&&txt(v.dark));{const g=v.grass||v.lit?lit(S.blue?turf(0,1):v.grass||'#46A35F'):'';own('--g1',g);own('--g2',g&&`color-mix(in srgb,${g} 91%,#000)`)}
  for(const s of['bug','board','lineup','side','pred'])$('#'+s).classList.toggle('on',v.scene===s||s==='bug'&&(v.scene==='side'&&!v.hideBug||v.scene==='pred'));
  // 점수판
  $('#bug .tm.h').textContent=H.short;$('#bug .tm.a').textContent=A.short;
@@ -454,10 +459,12 @@ const liftBy=(rh,j,s,m=3)=>{const o=j*.92+m+s*1.18-rh;return o>0?Math.max(-j*.34
 const lift=(rh,j,s,m=3)=>{const y=liftBy(rh,j,s,m);return y<m?` style="margin-top:${y.toFixed(1)}px"`:''},numUp=(rh,j,s,m=3)=>`--up:${Math.max(0,-liftBy(rh,j,s,m)*.5).toFixed(1)}px;`; // 이름이 덮는 만큼 등번호도 위로 올린다
 const lit=c=>{const k=(S.view.lit||100)/100;return k===1?c:'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('')};
 // 잔디색. 유니폼이 잔디와 비슷한 초록이면 묻히지 않게 진하게 한다
-const turf=(...i)=>{const g=S.view.grass||'#46A35F';return i.some(n=>dist(S.teams[n].kit?.body||S.teams[n].color,g)<120)?mixc(g,'#0B2A18',.5):g};
+// 챔피언스리그는 파란 경기장이다. 파란 옷이면 짙은 남색, 남색 옷이면 밝은 파랑으로 바꿔 옷이 보이게 한다
+const BLUE=['#1D2FA6','#0B1352','#3A66F2'],kitC=n=>S.teams[n].kit?.body||S.teams[n].color,shade=(c,k)=>mixc(c,S.blue?'#050A3A':'#0B2A18',S.blue?k*1.6:k);
+const turf=(...i)=>{if(S.blue){const q=BLUE.map(b=>Math.min(...i.map(n=>KIT.far(kitC(n),b))));return BLUE[q[0]>=100?0:q.indexOf(Math.max(...q))]}const g=S.view.grass||'#46A35F';return i.some(n=>dist(S.teams[n].kit?.body||S.teams[n].color,g)<120)?mixc(g,'#0B2A18',.5):g};
 function jr(i,p,k,as){const st=as||STY(),gk=p.row===1,c=gk?keeper(i):S.teams[i].color,kt=SHIRTS.includes(st)&&S.teams[i].kit?gk?KIT.plain(c):S.teams[i].kit:null,eg=kt?KIT.edge(kt):'',art=kt?KIT.svg(kt,st):SHIRTS.includes(st)?shirt(c,st):st==='chalk'?chalkO(mixc(S.teams[i].color,'#FFFFFF',lumi(S.teams[i].color)<.25?.62:.45),(p.num||1)+i*3,gk):'<div class="tk"></div>';
- return`<div class="jr s-${st}${SHIRTS.includes(st)?near(gk?c:kt?.body||c):''}" style="${eg?`--je:${eg};`:''}--jt:${kt?kt.num:st==='vivid'?(lumi(c)>.6?c:onWhite(c)):txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num${eg?' eg':''}">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g,k.w)}</div>`:''}</div>`}
-const near=c=>dist(c,S.view.grass||'#46A35F')<150&&['shirt','night'].includes(STY())?' gl':'';
+ return`<div class="jr s-${st}${SHIRTS.includes(st)?near(gk?c:kt?.body||c,i):''}" style="${eg?`--je:${eg};`:''}--jt:${kt?kt.num:st==='vivid'?(lumi(c)>.6?c:onWhite(c)):txt(c)};--jc:${c};--nc:${onWhite(c)};--gl:${glow(c)}">${art}<div class="num${eg?' eg':''}">${p.num||''}</div>${k.r?'<span class="cardi r"></span>':k.y?'<span class="cardi y"></span>':''}${k.in?'<span class="in">IN</span>':''}${k.g?`<div class="bl">${balls(k.g,k.w)}</div>`:''}</div>`}
+const near=(c,i)=>(S.blue?Math.min(KIT.far(c,turf(i)),KIT.far(c,turf(0,1)))<135:dist(c,S.view.grass||'#46A35F')<150)&&['shirt','night'].includes(STY())?' gl':'';
 let jersey=true;
 function lineup(){
  jersey=STY()!=='band'&&STY()!=='list';
@@ -502,13 +509,13 @@ function sideShirt(i,W){
  // 검은 유니폼은 묻히지 않게 경기장을 밝힌다
  const blk=[1,3,5].reduce((a,i)=>a+parseInt(t.color.slice(i,i+2),16),0)<170,base=blk?mixc(t.color,'#8E95A6',.5):mixc(t.color,'#0D0D12',.8),deep=blk?mixc(t.color,'#8E95A6',.36):mixc(t.color,'#08080B',.9),ln=mixc(t.color,'#FFFFFF',.72),st=STY(),lit=lumi(t.color)>.6,a=at(0,1),b=at(1,1),cx=W/2,cy=at(.5,.41)[1];
  // 모양별 바닥색, 줄무늬, 선, 앞쪽 턱
- const[B,D,L,E,op]=st==='shirt'?[turf(i),mixc(turf(i),'#0B2A18',.1),'#FFFFFF',mixc(t.color,'#000000',.12),.7]:st==='night'?['#2A7D57','#236A49','#FFFFFF',mixc(t.color,'#000000',.15),.5]:st==='vivid'?[mixc(t.color,lit?'#10131F':'#000000',lit?.12:.04),mixc(t.color,lit?'#10131F':'#000000',lit?.24:.2),lit?'#1A2036':'#FFFFFF',mixc(t.color,'#000000',.5),.6]:st==='white'?['#F9FAFD','#E6EAF2',onWhite(t.color),onWhite(t.color),.9]:[base,deep,ln,mixc(t.color,'#000000',.55),.45];
+ const[B,D,L,E,op]=st==='shirt'||S.blue&&st==='night'?[turf(i),shade(turf(i),.1),'#FFFFFF',mixc(t.color,'#000000',.12),.7]:st==='night'?['#2A7D57','#236A49','#FFFFFF',mixc(t.color,'#000000',.15),.5]:st==='vivid'?[mixc(t.color,lit?'#10131F':'#000000',lit?.12:.04),mixc(t.color,lit?'#10131F':'#000000',lit?.24:.2),lit?'#1A2036':'#FFFFFF',mixc(t.color,'#000000',.5),.6]:st==='white'?['#F9FAFD','#E6EAF2',onWhite(t.color),onWhite(t.color),.9]:[base,deep,ln,mixc(t.color,'#000000',.55),.45];
  let h=khead(t);
  if(st==='locker'){ // 옷걸이 봉이 줄마다 있는 라커룸
   const dk=lumi(t.color)<.2,w0=dk?'#6A7185':mixc(t.color,'#232733',.84),w1=dk?'#4F5568':mixc(t.color,'#14161E',.86),rh=(H*.985)/n;
   h+=`<svg class="fld" style="top:108px" width="${W}" height="${H+22}" viewBox="0 0 ${W} ${H+22}"><rect width="${W}" height="${H+22}" fill="${w0}"/>${[0,1,2,3,4,5].map(k=>`<rect x="${k*W/6}" width="${W/12}" height="${H+22}" fill="${w1}" opacity=".5"/><path d="M${k*W/6} 0V${H+22}" stroke="#000" stroke-opacity=".35" stroke-width="2"/>`).join('')}${Array.from({length:n},(_,k)=>{const y=k*rh+20;return`<rect y="${y+6}" width="${W}" height="16" fill="#000" opacity=".2"/><rect y="${y}" width="${W}" height="8" fill="#B9C0CE"/><rect y="${y+1}" width="${W}" height="2.500" fill="#fff" opacity=".75"/>`}).join('')}<rect y="${H+12}" width="${W}" height="10" fill="${t.color}"/></svg>`}
  else if(st!=='sticker')h+=`<svg class="fld" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}V${b[1]+14}H${a[0]}Z" fill="${E}"/><path id="gr${i}" d="M${pt([[0,0],[1,0],[1,1],[0,1]])}Z" fill="${B}" fill-opacity="1"/>${[0,1,2,3,4].map(k=>`<path d="M${pt([[0,k*.2],[1,k*.2],[1,k*.2+.1],[0,k*.2+.1]])}Z" fill="${D}" fill-opacity="${st==='shirt'?1:.8}"/>`).join('')}
- ${st==='night'?`<defs><radialGradient id="fl${i}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#DDF0FF" stop-opacity=".42"/><stop offset="1" stop-color="#DDF0FF" stop-opacity="0"/></radialGradient><clipPath id="fc${i}"><use href="#gr${i}"/></clipPath></defs><g clip-path="url(#fc${i})"><ellipse cx="${W*.12}" cy="0" rx="${W*.55}" ry="${H*.42}" fill="url(#fl${i})"/><ellipse cx="${W*.88}" cy="0" rx="${W*.55}" ry="${H*.42}" fill="url(#fl${i})"/></g>`:''}
+ ${st==='night'||S.blue&&st==='shirt'?`<defs><radialGradient id="fl${i}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${S.blue?SKY:'#DDF0FF'}" stop-opacity="${S.blue?st==='night'?.55:.3:.42}"/><stop offset="1" stop-color="${S.blue?SKY:'#DDF0FF'}" stop-opacity="0"/></radialGradient><clipPath id="fc${i}"><use href="#gr${i}"/></clipPath></defs><g clip-path="url(#fc${i})"><ellipse cx="${W*.12}" cy="0" rx="${W*.55}" ry="${H*.42}" fill="url(#fl${i})"/><ellipse cx="${W*.88}" cy="0" rx="${W*.55}" ry="${H*.42}" fill="url(#fl${i})"/></g>`:''}
  <g fill="none" stroke="${L}" stroke-opacity="${op}" stroke-width="2.500"><path d="M${pt([[0,0],[1,0],[1,1],[0,1]])}Z" stroke-opacity=".9" stroke-width="3.500"/><path d="M${pt([[0,.41],[1,.41]])}"/><ellipse cx="${cx}" cy="${cy}" rx="${W*.16}" ry="${H*.105}"/><path d="M${pt([[.18,0],[.18,.13],[.82,.13],[.82,0]])}M${pt([[.35,0],[.35,.05],[.65,.05],[.65,0]])}M${pt([[.18,1],[.18,.79],[.82,.79],[.82,1]])}M${pt([[.34,1],[.34,.905],[.66,.905],[.66,1]])}"/></g></svg>`;
  const J=Math.min(W>500?112:98,H/n*(st==='locker'?.58:st==='sticker'?.64:.68))*kz(),big=kz()>1?1.04:.92,ns=28*nz(),lk=st==='locker'?H/n*.07:0,vs=st==='vivid'?`--vn:${lit?'#1A2036':'#fff'};--vs:${lit?'none':'0 2px 3px rgba(0,0,0,.6)'};`:'';
  for(const p of cur.xi){const c=cnt[p.row],q=(n-p.row+.5)/n,sp={1:1,2:.62,3:.96}[c]||1.02;let f=(p.col-.5)/c;if(v.flip)f=1-f;
@@ -516,7 +523,9 @@ function sideShirt(i,W){
   h+=`<div class="p${k.r?' off':''}" data-pid="${p.id}" data-r="${i}-${p.row}" data-w="${Math.min(slot-6,170*Math.max(1,nz()),2*Math.min(.5+(f-.5)*sp,.5-(f-.5)*sp)*w(q)+10)}" style="${vs}left:${x}px;top:${118+y+lk}px;${numUp(H/n,j,ns)}--j:${j}px;--s:${ns}px">${jr(i,p,k)}<div class="nm"${lift(H/n,j,ns)}>${esc(p.name)}</div></div>`}
  if(!cur.xi.length)h+=`<div class="no0" style="left:${W/2}px;top:${118+H*.41}px;color:#fff">라인업 발표 전</div>`;
  return h}
-const khead=(t,extra='')=>{const lg=logo(t);return`<div class="kh" style="--tc:${t.color};${extra}">${lg?`<img src="${esc(lg)}" alt="">`:''}<div class="t">${esc(t.name)}</div>${t.formation?`<div class="f">${esc(t.formation)}</div>`:''}</div>`};
+// 챔피언스리그의 남색과 비슷한 옷을 입은 팀은 경계가 묻히지 않게 하늘색으로 가른다
+const SKY='#35D6F4',navy=c=>S.theme==='cl'&&KIT.far(c,S.view.dark)<90;
+const khead=(t,extra='')=>{const lg=logo(t);return`<div class="kh" style="--tc:${navy(t.color)?SKY:t.color};${extra}">${lg?`<img src="${esc(lg)}" alt="">`:''}<div class="t">${esc(t.name)}</div>${t.formation?`<div class="f">${esc(t.formation)}</div>`:''}</div>`};
 const NOXI=(W,y)=>`<div class="no0" style="left:${W/2}px;top:${y}px;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.7)">라인업 발표 전</div>`;
 // 명단: 골키퍼부터 한 줄에 한 명씩. 수비, 미드필드, 공격 사이를 띄운다
 function sideList(i,W){const t=S.teams[i],cur=current(i),H=682,L=[...cur.xi].sort((a,b)=>a.row-b.row||(S.view.flip?b.col-a.col:a.col-b.col)),g=new Set(L.map(p=>p.row)).size-1,u=(H-28-g*10)/Math.max(11,L.length),blk=lumi(t.color)<.2;
@@ -555,7 +564,7 @@ function sideHTML(i,W){
  return h}
 // 세로 경기장 하나에 두 팀. 아래가 홈팀, 위가 원정팀
 function onePitch(W){
- const H=1000,B=66,P=H-B*2,s0=STY(),st=['band','list','card'].includes(s0)?'shirt':s0,dk=st==='night'||st==='neon',ch=st==='chalk',[a,b]=ch?['#26453B','#223E35']:st==='night'?['#2A7850','#318A5D']:dk?['#17503B','#1D6047']:[mixc(turf(0,1),'#0B2A18',.1),turf(0,1)];let any=0;
+ const H=1000,B=66,P=H-B*2,s0=STY(),st=['band','list','card'].includes(s0)?'shirt':s0,dk=st==='night'||st==='neon',ch=st==='chalk',[a,b]=ch?['#26453B','#223E35']:st==='night'&&!S.blue?['#2A7850','#318A5D']:dk&&!S.blue?['#17503B','#1D6047']:[shade(turf(0,1),.1),turf(0,1)];let any=0;
  const bar=(t,y)=>{const lg=logo(t);return`<div class="oh" style="top:${y}px;background:${t.color};color:${txt(t.color)}">${lg?`<span class="oe"><img src="${esc(lg)}" alt=""></span>`:''}<div class="t">${esc(t.name)}</div>${t.formation?`<div class="f">${esc(t.formation)}</div>`:''}</div>`};
  let h=bar(S.teams[1],0)+bar(S.teams[0],H-B)+`<svg class="opt" style="top:${B}px" width="${W}" height="${P}" viewBox="0 0 ${W} ${P}">${Array.from({length:10},(_,k)=>`<rect y="${k*P/10}" width="${W}" height="${P/10+1}" fill="${k%2?b:a}"/>`).join('')}<g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"><rect x="13" y="13" width="${W-26}" height="${P-26}"/><path d="M13 ${P/2}H${W-13}"/><circle cx="${W/2}" cy="${P/2}" r="${W*.14}"/><rect x="${W*.24}" y="13" width="${W*.52}" height="${P*.115}"/><rect x="${W*.24}" y="${P*.885-13}" width="${W*.52}" height="${P*.115}"/></g></svg>`;
  for(const i of[0,1]){const cur=current(i),n=Math.max(1,...cur.xi.map(p=>p.row)),cnt={};any+=cur.xi.length;cur.xi.forEach(p=>cnt[p.row]=Math.max(cnt[p.row]||0,p.col));const rh=(P/2-20)/n,J=Math.min(66,rh*.7)*kz(),ns=23*nz();
@@ -575,8 +584,8 @@ function side(){
   el.querySelectorAll('.kh').forEach(d=>{const t=$('.t',d);let s=46;const l=d.lastElementChild;while(l.offsetLeft+l.offsetWidth>d.clientWidth-Math.min(20,parseFloat(getComputedStyle(d).paddingRight))+1&&s>22){s-=2;t.style.fontSize=s+'px'}});
   el.querySelectorAll('.oh').forEach(d=>{const t=$('.t',d);let s=40;while(d.scrollWidth>d.clientWidth+1&&s>22){s-=2;t.style.fontSize=s+'px'}});
   const g={};el.querySelectorAll('.p').forEach(d=>(g[d.dataset.r]??=[]).push(d)); // 한 줄은 같은 크기로
-  for(const a of Object.values(g)){const s0=parseFloat(a[0].style.getPropertyValue('--s'))||30;let s=s0;const Q=nz()>1&&!['list','card'].includes(STY())?.74:1,N=a.map(d=>[d,$('.nm>span',d)||$('.nm',d)]).map(([d,x])=>[d,x,x.offsetWidth,+d.dataset.w]);
-   for(const[,,w,m]of N)if(w*Q>m)s=Math.min(s,Math.max(16,Math.floor(s0*m/w/Q)));for(const[d,x,w,m]of N){d.style.setProperty('--s',s+'px');const r=m/(w*s/s0);if(Q<1&&r<1)x.style.transform=`scaleX(${r.toFixed(3)})`}}} // 이름을 키웠는데 긴 이름이 있으면 좌우로 조금 눌러 칸에 맞춘다
+  for(const a of Object.values(g)){const s0=parseFloat(a[0].style.getPropertyValue('--s'))||30;let s=s0;const N=a.map(d=>[d,$('.nm>span',d)||$('.nm',d)]).map(([d,x])=>[d,x,x.offsetWidth,+d.dataset.w]),Q=!['list','card'].includes(STY())&&(nz()>1||N.some(([,,w,m])=>m/w<.8))?.74:1;
+   for(const[,,w,m]of N)if(w*Q>m)s=Math.min(s,Math.max(16,Math.floor(s0*m/w/Q)));for(const[d,x,w,m]of N){d.style.setProperty('--s',s+'px');const r=m/(w*s/s0);if(Q<1&&r<1)x.style.transform=`scaleX(${r.toFixed(3)})`}}} // 이름을 키웠거나 유난히 긴 이름이 있으면 좌우로 조금 눌러 칸에 맞춘다
  turn()}
 function turn(){ // 어느 팀을 보일지. 골이나 카드가 나온 팀을 먼저 보여준다
  if(!S||S.view.scene!=='side')return;const m=S.view.sideTeam||'both',now=Date.now()+skew;
@@ -779,7 +788,7 @@ let cast=null;
 async function broadcast(a,ms,quick){
  const box=$('#cast'),t=S.teams[a.side],wn=a.kind==='winners',C=wn?'#FFD21F':t.color,ct=txt(C),li=ct===ink,rev=!wn&&a.side===1,sc=S.view.scene,H=castHTML(a),B=quick||wn?null:bugBox();
  const one=sc==='side'&&!isMid(),wd=one?(S.view.right?1150:1200):1220,x=one?(S.view.right?40:690):350,z=wd/1220,y=dodge(x,(sc==='board'?848:sc==='lineup'?690:sc==='side'&&midX()?838:772)+44,wd,186*z);
- box.style.cssText=`--c:${C};--ct:${ct};--gp:${li?ink:'#fff'};--gt:${li?'#fff':ink};--mc:${li?'#FFD21F':ct==='#fff'&&!wn?C:ink}`;
+ box.style.cssText=`--c:${C};--ct:${ct};--gp:${li?S.view.dark||ink:'#fff'};--gt:${li?'#fff':ink};--mc:${li?'#FFD21F':ct==='#fff'&&!wn?C:ink}${!wn&&navy(C)?`;--dk2:${SKY};--dkt:${S.view.dark}`:''}`;
  const RB=quick?[]:[[0,430,`color-mix(in srgb,${C} 62%,#000)`],[50,330,C],[95,540,C],[130,90,li?ink:'#fff'],[170,380,`color-mix(in srgb,${C} 62%,#000)`],[210,260,C],[255,60,wn?'#fff':'#FFD21F'],[290,160,`color-mix(in srgb,${C} 62%,#000)`]];
  box.innerHTML=RB.map(([d,w,c])=>`<i class="rb" style="width:${w}px;background:${c};transform:translateX(-1000px)"></i>`).join('')+(B?`<div class="gw${S.view.bugStyle!=='flat'?' rd':''}" style="left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;font-size:${B.h*.8}px;clip-path:polygon(0 0,0 0,0 0,0 0)">${logo(t,1)?`<b><img src="${esc(logo(t,1))}" alt=""></b>`:''}<span>GOAL</span></div>`:'')+
   `<div class="l3${!wn&&logo(t,1)?' wl':''}" style="left:${x}px;top:${y}px;transform:scale(${z})"><div class="p p3"${H.sub?'':' style="visibility:hidden"'}><div>${H.sub}</div></div><div class="p p1"><div class="nm"></div><div class="tn"></div>${wn?'':crest(t)}<div class="sh"></div></div><div class="p p0">${H.box}</div>${H.score?`<div class="p p4"><div class="num">${H.score}</div></div>`:''}</div>`;
@@ -812,7 +821,7 @@ function castScorer(a){
 async function show(a){
  force={side:a.side,until:Date.now()+skew+12000};turn();
  const t=S.teams[a.side],e=a.event,busyN=Q.length>2;
- const li=txt(t.color)===ink,css=`--c:${t.color};--ct:${txt(t.color)};--gp:${li?ink:'#fff'};--gt:${li?'#fff':ink}`;
+ const li=txt(t.color)===ink,css=`--c:${t.color};--ct:${txt(t.color)};--gp:${li?S.view.dark||ink:'#fff'};--gt:${li?'#fff':ink}`;
  if(fxOf()==='cast'&&(a.kind==='goal'||a.kind==='winners'||a.kind==='scorer')){const q=a.kind==='scorer';await broadcast(a,busyN?3000:q?Math.max(4000,S.view.cardSec*1000):Math.max(4200,S.view.goalSec*1000),q||busyN);await wait(200);return}
  if(a.kind==='goal'||a.kind==='winners'){
   const g=$('#goal'),dir=a.side?1:-1,own=e&&e.kind==='own',pk=e&&e.kind==='pen';
@@ -851,7 +860,7 @@ async function show(a){
 }
 const es=new EventSource('stream');
 let ver='';
-es.addEventListener('state',e=>{const n=JSON.parse(e.data);if(ver&&n.ver!==ver&&!EDIT){const go=()=>busy||Q.length?setTimeout(go,500):location.reload();go()}else ver=n.ver; // 프로그램이 새 버전으로 바뀌면, 나가던 알림이 끝난 뒤 화면도 새로 연다
+es.addEventListener('state',e=>{const n=tint(JSON.parse(e.data));if(ver&&n.ver!==ver&&!EDIT){const go=()=>busy||Q.length?setTimeout(go,500):location.reload();go()}else ver=n.ver; // 프로그램이 새 버전으로 바뀌면, 나가던 알림이 끝난 뒤 화면도 새로 연다
  skew=n.now-Date.now();if(real){real=n;S={...S,view:simView(n.view)}}else S=n;render()});
 function onAlert(a){if(a.kind==='scorer'&&(fillScorer(a)||castScorer(a)||!S?.view.scorerPop))return; // 늦게 안 득점자는 라인업의 공으로만 보인다
  if(a.kind==='goal'&&S&&!busy&&fxOf()==='cast'&&S.view.alerts&&$('#bug').classList.contains('on')&&a.score[a.side]>S.score[a.side])bugHold=[...S.score];if(a.kind==='sub'&&a.event){hold.add(a.event.key);if(S)render()}Q.push(a);run()}

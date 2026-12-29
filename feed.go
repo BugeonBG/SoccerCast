@@ -119,6 +119,11 @@ func (f *Feeder) loop() {
 			}
 			if level != "all" {
 				doneCount = 0
+			} else if a.E.holdAt != 0 { // 중계에서 끝나기를 기다리는 중
+				doneCount = 0
+				if F.Limit >= 1000 {
+					wait = min(wait, 10*time.Second)
+				}
 			} else if s.Status == "FT" || s.Status == "CANC" || s.Status == "PST" {
 				doneCount++
 				if doneCount >= 3 || mode == "demo" {

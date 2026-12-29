@@ -64,6 +64,31 @@ func (e *Engine) cancelLastGoal(side int) {
 	e.M.Offset[side]--
 }
 
+// 멈춘 지 얼마 안 됐는데 화면의 시계가 멈춘 때보다 뒤를 가리키면, 다음 전후반이 시작된 것이 아니라 추가시간이 아직 가고 있는 것이다
+func (e *Engine) sameHalf(ms int64) bool {
+	c := e.M.Clock
+	return !c.Running && nowMs()-c.Anchor < 4*60_000 && ms >= c.BaseMs-15_000
+}
+
+const holdBreak = 25_000
+
+// 데이터가 끝났다고 해도 화면의 시계가 방금까지 가고 있었으면 중계에서 끝날 때까지 기다린다. 오래 기다리지는 않는다
+func (e *Engine) holdStatus(st string) bool {
+	if st != "HT" && st != "FT" && st != "BT" && st != "P" {
+		e.holdAt = 0
+		return false
+	}
+	now := nowMs()
+	if e.holdAt == 0 {
+		e.holdAt = now
+	}
+	if now-e.clkSeen < holdBreak && now-e.holdAt < 5*60_000 {
+		return true
+	}
+	e.holdAt = 0
+	return false
+}
+
 // 화면의 시계는 실제로 흐르고 있을 때만 전달된다
 func (e *Engine) screenClock(sec int) {
 	if e.M.Rate > 1 {
@@ -73,18 +98,23 @@ func (e *Engine) screenClock(sec int) {
 		return
 	}
 	ms := int64(sec) * 1000
+	if e.brk.from != "" && e.M.Status == e.brk.to && e.sameHalf(ms) { // 데이터가 중계보다 먼저 끝났다고 했다. 화면의 시계가 아직 가고 있으면 되돌린다
+		e.setStatus(e.brk.from)
+		e.M.APIStatus = ""
+	}
 	switch st := e.M.Status; {
 	case st == "NS" && sec < 45*60:
 		e.setStatus("1H")
-	case st == "HT" && sec >= 45*60 && sec < 90*60:
+	case st == "HT" && sec >= 45*60 && sec < 90*60 && !e.sameHalf(ms):
 		e.setStatus("2H")
-	case st == "BT" && sec >= 90*60:
+	case st == "BT" && sec >= 90*60 && !e.sameHalf(ms):
 		e.setStatus("ET1")
 	}
 	start, capm := periodBase(e.M.Status)
 	if capm == 0 || !e.M.Clock.Running || sec < start*60 || sec > (capm+25)*60 {
 		return
 	}
+	e.clkSeen = nowMs()
 	if d := e.elapsedMs() - ms; d > 1600 || d < -600 {
 		e.setClock(ms+300, true)
 		e.M.Clock.Touched = true
@@ -110,6 +140,11 @@ func (e *Engine) setScorer(key string, in Event) bool {
 		return true
 	}
 	return false
+}
+
+// 기록에 나온 선수의 한글 이름. 자책골은 상대 팀에서 찾는다
+func (e *Engine) nameOf(n *Names, ev Event, id int, name string) string {
+	return n.playerIn(e.M.Teams[e.playerSide(ev)].Orig, id, name)
 }
 
 // 득점자를 아직 모르는 골 중 가장 최근 것의 시각. 없으면 0. 10분이 지나면 포기한다.
@@ -161,7 +196,7 @@ func (e *Engine) fillScorers(s Snapshot, names *Names) {
 			if in.Player == "" {
 				continue
 			}
-			in.Player, in.Assist = names.player(in.PID, in.Player), names.player(in.AID, in.Assist)
+			in.Player, in.Assist = e.nameOf(names, in, in.PID, in.Player), e.nameOf(names, in, in.AID, in.Assist)
 			switch {
 			case !ev.Manual: // 데이터가 득점자를 고쳤다
 				*ev = in
@@ -177,7 +212,7 @@ func (e *Engine) fillScorers(s Snapshot, names *Names) {
 		// 점수에는 들어 있지만 기록이 없는 골. 경기 도중에 연결한 때다
 		for ; k >= 0; k-- {
 			if in := rest[k]; in.Player != "" && !e.M.Hidden[in.Key] {
-				in.Player, in.Assist = names.player(in.PID, in.Player), names.player(in.AID, in.Assist)
+				in.Player, in.Assist = e.nameOf(names, in, in.PID, in.Player), e.nameOf(names, in, in.AID, in.Assist)
 				e.M.Notified[in.Key] = true
 				e.M.Events = append(e.M.Events, in)
 			}

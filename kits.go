@@ -75,7 +75,7 @@ func (k Kit) valid() (Kit, error) {
 	def(&k.Trim, k.Num)
 	k.GK = upHex(k.GK)
 	switch k.Pat {
-	case "stripes", "pin", "hoops", "hpin", "sash", "half", "center", "check", "zig", "grad":
+	case "stripes", "pin", "hoops", "hpin", "sash", "half", "center", "band", "check", "zig", "grad":
 		def(&k.Col2, k.Num)
 	default:
 		k.Pat, k.Col2 = "", ""

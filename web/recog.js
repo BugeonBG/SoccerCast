@@ -106,6 +106,7 @@ function findBoard(M,px,w,h){
  const{G,D}=glyphs(M,px,w,h,Math.max(7,h*.1),h*.8),W=words(G,D),rel=b=>({x:b.x0/w,y:b.y0/h,w:(b.x1-b.x0)/w,h:(b.y1-b.y0)/h});
  let ck=null;for(const x of W){const v=splitClock(x,D);if(v!=null&&(!ck||x.l.length>ck.x.l.length))ck={v,x}}
  const S=[];for(const x of W){if(ck&&x===ck.x||x.letter)continue;
+  if(ck&&x.x0>ck.x.x0-x.h*.2&&x.x1<ck.x.x1+x.h*.2&&x.y0>ck.x.y0-x.h*.3&&x.y1<ck.x.y1+x.h*.3)continue; // 시계의 숫자 일부
   if(ck&&near(x.l[0],ck.x.l[0])&&Math.abs(x.h-ck.x.h)<ck.x.h*.1&&x.x1>ck.x.x0-x.h&&x.x0<ck.x.x1+x.h)continue;
   if(x.l.length<=2&&num(x.l)!=null)S.push(x);
   if(x.l.length===2){const[a,b]=x.l;if(b.x0-a.x1>x.h*.12)S.push(...x.l.map(g=>({l:[g],...box([g]),h:g.h,cx:g.cx,of:x})))}}

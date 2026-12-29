@@ -42,6 +42,7 @@ func (v View) valid() View {
 	pick(&v.ClockMode, "full", "min")
 	pick(&v.BugStyle, "", "flat")
 	pick(&v.BugColor, "", "team", "one")
+	pick(&v.Pitch, "", "auto", "green", "cl", "custom")
 	for _, c := range []*string{&v.Bg, &v.Accent, &v.Plate, &v.Dark, &v.Tab, &v.Grass} {
 		if !hexColor.MatchString(*c) {
 			*c = ""

@@ -3,7 +3,7 @@
 <style>
 @font-face{font-family:Pret;src:url(fonts/pretendard.woff2) format("woff2");font-weight:45 920}
 @font-face{font-family:Num;src:url(fonts/barlow-700.woff2) format("woff2");font-weight:700}
-:root{color-scheme:light;--bg:#EFE5D3;--p:#FCF8F0;--p2:#EBDFC9;--line:#DCCDB2;--fg:#29241D;--mut:#6B5F4E;--ink:#1A2036;--inkt:#fff;--ink2:#2E385A;--inkm:#C9D0E2;--hv:#DFCFB2;--hd:#E3D4B8;--hdt:#4D4334;--hdi:#1A2036;--hdb:#F6EDDC;--hdh:#fff;--nh:#E5D7BC;--bf:#29241D;--bm:#6B5F4E;--bok:#17713F;--bwarn:#9A5200;--in:#fff;--lk:#1D4FC0;--h:#1D3FBB;--ht:#fff;--a:#C4262E;--at:#fff;--ok:#17713F;--warn:#9A5200;--bad:#B3261E}
+:root{color-scheme:light;--bg:#EFE5D3;--p:#FCF8F0;--p2:#EBDFC9;--line:#DCCDB2;--fg:#29241D;--mut:#6B5F4E;--ink:#1A2036;--inkt:#fff;--ink2:#2E385A;--inkm:#C9D0E2;--hv:#DFCFB2;--hd:#E3D4B8;--hdt:#4D4334;--hdi:#1A2036;--hdb:#F6EDDC;--hdh:#fff;--nh:#E5D7BC;--bf:#29241D;--bm:#6B5F4E;--bok:#17713F;--bwarn:#9A5200;--in:#fff;--lk:#1D4FC0;--h:#1D3FBB;--ht:#fff;--a:#C4262E;--at:#fff;--ok:#17713F;--warn:#9A5200;--bad:#B3261E;--tl:#1B7A43;--ts:#1D4FC0;--ta:#C0392B;--tc:#7B35B0;--td:#0B7285;--tp:#935400}
 @font-face{font-family:Han;src:url(fonts/blackhan-lat.woff2) format("woff2")}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--bf);font:500 16px/1.55 Pret,sans-serif;word-break:keep-all}
@@ -37,6 +37,8 @@ main{display:grid;grid-template-columns:216px minmax(0,1fr) minmax(340px,480px);
 .tab{display:flex;flex-direction:column;gap:16px}.tab[hidden]{display:none}
 .tab>.hd{display:flex;align-items:center;gap:12px;min-height:44px}.tab>.hd h2{font-size:26px;font-weight:800;line-height:1.2;margin-right:auto}
 h3{font-size:18px;font-weight:700;margin-bottom:12px}h3.sp{margin-top:24px}
+[data-tp=l]{color:var(--tl)}[data-tp=s]{color:var(--ts)}[data-tp=a]{color:var(--ta)}[data-tp=c]{color:var(--tc)}[data-tp=d]{color:var(--td)}[data-tp=p]{color:var(--tp)}
+#mcV:empty{display:none}h3[data-tp],summary[data-tp]{font-size:20px;font-weight:800}.lb{font-size:16px;font-weight:700;margin:18px 0 8px}
 aside{position:sticky;top:20px;display:flex;flex-direction:column}aside h3:not(:first-child){margin-top:20px}aside #scene{display:grid;grid-template-columns:repeat(3,1fr)}aside #scene button{padding:11px 6px}
 .hdB{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.hdB h3{margin:0!important}
 #dTest{width:min(1240px,calc(100vw - 32px))}#tsV{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 330px)*16/9));margin:0 auto;border-radius:6px;overflow:hidden}#tsV iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
@@ -137,17 +139,19 @@ a{color:var(--lk)}
 #pl .out,#pl .lose{color:var(--mut);text-decoration:line-through}#pl .win,#pl .now{color:var(--ok);font-weight:700}
 #dcT{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spo{font-size:18px;font-weight:700;min-width:148px;min-height:36px;padding:4px 10px}.spo[aria-expanded=false]{background:#3A3D45;color:#fff;font-size:14px;font-weight:600}.spo[aria-expanded=false]:hover{background:#50545E}.spo[aria-expanded=true]{user-select:text}
 #fbT{display:block;width:100%;font:inherit;line-height:1.6;color:var(--fg);background:var(--in);border:1px solid var(--line);border-radius:6px;padding:12px 13px;resize:vertical;min-height:150px}textarea:focus-visible{outline:3px solid #2F62D9;outline-offset:2px}
-#lsty .hint{margin:14px 0 8px}#lsty .fold{margin-top:18px}#lsty .fold>summary{font-size:16px}#lsty div{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}#lsty button{background:none;padding:6px 4px;display:grid;gap:5px;justify-items:center;font-size:15px}#lsty button:hover{background:var(--p2)}#lsty svg{width:100%;max-width:92px;display:block}#lsty button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
+#lsty .fold{margin-top:18px}#lsty .fold>summary{font-size:16px;font-weight:700}#lsty div{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}#lsty button{background:none;padding:6px 4px;display:grid;gap:5px;justify-items:center;font-size:15px}#lsty button:hover{background:var(--p2)}#lsty svg{width:100%;max-width:92px;display:block}#lsty button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
 /* 패치노트 */
 .nt details{border-top:1px solid var(--line);padding:10px 0}.nt details:first-child{border-top:0;padding-top:0}.nt summary{cursor:pointer;font-weight:700;font-size:17px}.nt summary span,.nt h4 span{font-weight:500;font-size:14px;color:var(--mut);margin-left:10px}
 .nt h4{font-size:18px;font-weight:800;margin-top:18px}.nt h4:first-child{margin-top:0}
 .nt ul{list-style:none;padding:0;margin:10px 0 4px;display:grid;gap:9px}.nt li{display:grid;grid-template-columns:50px 1fr;gap:12px;align-items:start}
 .nt li b{font-size:14px;line-height:24px;text-align:center;border-radius:5px;background:var(--p2);color:var(--fg)}.nt li b.n{background:var(--ink);color:var(--inkt)}
 /* 색상, 설정 저장 */
-#sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
-#sw button{background:none;padding:6px;display:grid;gap:6px;justify-items:center;font-size:15px}#sw button:hover{background:var(--p2)}
-#sw i{display:block;width:100%;height:46px;border-radius:7px;border:1px solid rgba(128,120,105,.5)}
-#sw button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
+#sw,.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+#sw button,.sw button{background:none;padding:6px;display:grid;gap:6px;justify-items:center;font-size:15px}#sw button:hover,.sw button:hover{background:var(--p2)}
+#sw i,.sw i{display:block;width:100%;height:46px;border-radius:7px;border:1px solid rgba(128,120,105,.5)}
+#sw button[aria-pressed=true],.sw button[aria-pressed=true]{background:var(--ink);color:var(--inkt)}
+.ptH{display:flex;gap:14px;align-items:end;margin-top:16px}.ptH input[type=color]{width:74px;height:46px}.ptH input#ptX{text-transform:uppercase;font-variant-numeric:tabular-nums;width:190px}
+.ptR{display:grid;grid-template-columns:18px minmax(0,1fr) 84px;gap:10px 12px;align-items:center;margin-top:14px;font-weight:700;max-width:560px}.ptR input{width:100%}.ptR input[type=range]{accent-color:var(--ink);padding:0;border:0;background:none}#ptC[hidden],#ptG[hidden]{display:none}
 .cl{display:grid;grid-template-columns:minmax(0,1fr) 58px 104px auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.cl:first-of-type{border-top:0}
 .cl b{display:block;font-weight:700}.cl small{display:block;color:var(--mut);font-size:14px}.cl .hx{text-transform:uppercase;font-variant-numeric:tabular-nums}
 #sw+.cl{margin-top:14px;border-top:1px solid var(--line)}
@@ -186,8 +190,8 @@ a{color:var(--lk)}
 <nav id="nav" aria-label="메뉴"><button data-n="test" hidden><b>다시보기 시험</b><small></small></button><button data-n="join" hidden><b>방송 연결</b><small></small></button><div class="g"><h4>경기</h4><button data-n="sched"><b>경기 일정</b><small></small></button><button data-n="game"><b>경기 진행</b><small></small></button><button data-n="lineup"><b>라인업</b><small></small></button><button data-n="kit"><b>유니폼</b><small></small></button><button data-n="pred"><b>승부 예측</b><small></small></button></div><div class="g"><h4>방송</h4><button data-n="alert"><b>골 알림</b><small></small></button><button data-n="look"><b>화면 꾸미기</b><small></small></button><button data-n="obs"><b>OBS 연결</b><small></small></button><button data-n="mgr"><b>매니저</b><small></small></button></div><div class="g"><h4>프로그램</h4><button data-n="set"><b>설정</b><small></small></button><button data-n="ask"><b>문의와 의견</b><small></small></button></div></nav>
 <div id="body">
 <div class="tab" data-t="test" hidden><div class="hd"><h2>다시보기 시험</h2><button id="tCopy">결과 복사</button></div>
- <section class="box"><h3>준비</h3><ol class="ck" id="tc"></ol></section>
- <section class="box"><h3>골 장면</h3><div id="sk" hidden></div><p class="hint">시각 버튼을 누르면 골 직전 상태로 맞춥니다. 처음부터 끝까지 틀어도 됩니다.</p><div id="tg"></div>
+ <section class="box"><h3 data-tp="p">준비</h3><ol class="ck" id="tc"></ol></section>
+ <section class="box"><h3 data-tp="a">골 장면</h3><div id="sk" hidden></div><p class="hint">시각 버튼을 누르면 골 직전 상태로 맞춥니다. 처음부터 끝까지 틀어도 됩니다.</p><div id="tg"></div>
   <div class="row"><button id="t0">킥오프부터</button><span class="hint" id="tn"></span></div></section></div>
 <div class="tab" data-t="game" hidden><div class="hd"><h2>경기 진행</h2></div>
  <section class="box"><div id="ck"><span class="v num"></span><span class="st"></span></div>
@@ -196,13 +200,13 @@ a{color:var(--lk)}
    <label class="row" style="margin:0">추가시간 <select id="add" style="width:88px"></select></label></div>
   </section>
  <section class="box"><div id="sc"></div><div id="penBox" class="row" style="margin-top:14px"></div><div id="off"><span>직접 고친 점수가 있어 데이터와 다릅니다.</span><button onclick="if(confirm('직접 입력한 점수와 기록, 라인업 수정을 지우고 데이터 값으로 맞출까요?'))cmd('resync')">데이터에 맞추기</button></div></section>
- <section class="box"><h3>경기 기록</h3><div id="ev"></div></section></div>
+ <section class="box"><h3 data-tp="a">경기 기록</h3><div id="ev"></div></section></div>
 <div class="tab" data-t="alert" hidden><div class="hd"><h2>골 알림</h2></div>
- <section class="box" id="alertBox"><h3>골을 어떻게 알릴까요?</h3><div class="seg" id="src"><button data-v="screen">중계 화면에서 읽기</button><button data-v="data">데이터로 받기</button></div>
+ <section class="box" id="alertBox"><h3 data-tp="a">골을 어떻게 알릴까요?</h3><div class="seg" id="src"><button data-v="screen">중계 화면에서 읽기</button><button data-v="data">데이터로 받기</button></div>
 <div id="scr" style="margin-top:14px">
    <div id="scOff"><p class="hint" style="margin-bottom:10px">보고 있는 중계 창의 점수 숫자를 읽어 골을 알립니다. 캡처한 영상은 방송에 나가지 않고 이 컴퓨터를 벗어나지 않습니다.</p><div class="row"><button class="pri" onclick="connect()">중계 창 연결</button><button onclick="window.open('practice','practice','popup,width=1000,height=700')">연습용 중계 화면 열기</button></div></div>
    <div id="scOn" hidden><div id="shot"><canvas></canvas><span class="rd num" id="rd"></span><span class="hint num" id="rdC"></span></div><p id="shSt" role="status"></p><div class="row"><button onclick="openScan(1)">점수판 다시 잡기</button><button onclick="disconnect()">연결 끊기</button></div></div>
-   <h3 class="sp">데이터로 받을 것</h3>
+   <h3 data-tp="d" class="sp">데이터로 받을 것</h3>
    <div class="seg" id="lvl"><button data-v="lineup">라인업만</button><button data-v="scorer">라인업과 득점자</button><button data-v="all">카드, 교체까지</button></div>
    <p class="hint" id="lvlT" style="margin-top:8px"></p>
   </div>
@@ -224,68 +228,78 @@ a{color:var(--lk)}
   <div class="row"><button id="pAdd" class="pri">예측 추가</button><button id="pCl"></button><button id="pWin">당첨자 발표</button><button id="pCopy">당첨자 복사</button><button class="txt" id="pClr">모두 지우기</button></div>
   <div id="pl"></div><div class="tst" data-k="pred winners">승부 예측 화면 시험</div></section></div>
 <div class="tab" data-t="look" hidden><div class="hd"><h2>화면 꾸미기</h2></div>
- <section class="box"><h3 id="lookT"></h3><p class="hint" id="lookN"></p><div class="seg" id="lside" style="margin-top:10px"><button data-v="both">양 팀</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
-  <div class="seg" id="steam" style="margin-top:10px"><button data-v="both">양쪽에 한 팀씩</button><button data-v="one">한 경기장에 두 팀</button><button data-v="auto">두 팀 번갈아</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
+ <section class="box"><h3 id="lookT"></h3><p class="hint" id="lookN" style="margin:0"></p>
+  <div class="opts" id="lCam"><label><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label></div></section>
+ <section class="box" id="luG"><h3 data-tp="l">라인업</h3><div class="seg" id="lside"><button data-v="both">양 팀</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
+  <div class="seg" id="steam"><button data-v="both">양쪽에 한 팀씩</button><button data-v="one">한 경기장에 두 팀</button><button data-v="auto">두 팀 번갈아</button><button data-v="home">홈팀만</button><button data-v="away">원정팀만</button></div>
+  <div class="seg" id="sdir" style="margin-top:10px"><button data-v="">세로 경기장</button><button data-v="1">가로 경기장</button></div>
+  <div class="opts" id="sopt"><label id="lRight"><input type="checkbox" id="oRight">오른쪽에 두기</label><label><input type="checkbox" id="oFlip">선수 좌우 뒤집기</label></div>
+  <div class="opts" id="lLogo"><label><input type="checkbox" id="oLogo">라인업에 팀 로고 표시</label></div>
   <div id="lsty"></div>
-  <div class="opts" id="sopt"><label id="lRight"><input type="checkbox" id="oRight">오른쪽에 두기</label><label><input type="checkbox" id="oBug">점수판 함께 표시</label><label><input type="checkbox" id="oFlip">선수 좌우 뒤집기</label></div>
-  <div class="opts"><label id="lLogo"><input type="checkbox" id="oLogo">라인업에 팀 로고 표시</label><label id="lCam"><input type="checkbox" id="oCam">중계 보드에 캠 자리 비우기</label><label id="lBl"><input type="checkbox" id="oBl">점수판 양쪽에 팀 로고 표시</label><label><input type="checkbox" id="oCkD">시계를 점수판 아래에 두기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div><div id="bgB"><p class="hint" style="margin:18px 0 8px">점수판 모양</p><div class="seg" id="bgS"><button data-v="">둥근 띠</button><button data-v="flat">각진 띠</button></div><p class="hint" style="margin:18px 0 8px">점수판 색</p><div class="seg" id="bcS"><button data-v="">자동</button><button data-v="team">팀 유니폼 색</button><button data-v="one">한 가지 색</button></div><p class="hint" style="margin:8px 0 0">자동은 챔피언스리그 경기만 한 가지 색(파랑)이고, 다른 리그는 팀 유니폼 색입니다</p>
+  <div class="row" id="ptL" style="margin-top:12px"><button>라인업 배경색 바꾸기</button></div>
+  <div id="szB"></div></section>
+ <section class="box"><h3 data-tp="s">점수판과 시계</h3><div class="opts" style="margin-top:0"><label id="lBug"><input type="checkbox" id="oBug">점수판 함께 표시</label><label id="lBl"><input type="checkbox" id="oBl">점수판 양쪽에 팀 로고 표시</label><label><input type="checkbox" id="oCkD">시계를 점수판 아래에 두기</label><label><input type="checkbox" id="oMin">시계를 분으로만 표시</label></div><div id="bgB"><p class="lb" data-tp="s">점수판 모양</p><div class="seg" id="bgS"><button data-v="">둥근 띠</button><button data-v="flat">각진 띠</button></div><p class="lb" data-tp="s">점수판 색</p><div class="seg" id="bcS"><button data-v="">자동</button><button data-v="team">팀 유니폼 색</button><button data-v="one">한 가지 색</button></div><p class="hint" style="margin:8px 0 0">자동은 챔피언스리그 경기만 한 가지 색(파랑)이고, 다른 리그는 팀 유니폼 색입니다</p>
    <div class="row" id="mcR" style="margin-top:10px;align-items:center"><span id="mcV"></span><button id="mcP">가운데 그림 고르기</button><button class="txt" id="mcX">그림 빼기</button><input type="file" id="mcF" accept="image/png,image/jpeg,image/webp" hidden></div></div>
-  <div id="szB"></div><div class="row" id="mvR2" style="margin-top:16px"><button id="mvB2">점수판과 시계 옮기기</button></div><div class="tst" data-k="ht added pens">점수판 시험</div></section>
- <section class="box"><h3>알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label><label id="lCr"><input type="checkbox" id="oCr">골 알림에 팀 로고 표시</label><label><input type="checkbox" id="oSp">늦게 확인된 득점자를 따로 알리기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
+  <div class="row" id="mvR2" style="margin-top:16px"><button id="mvB2">점수판과 시계 옮기기</button></div><div class="tst" data-k="ht added pens">점수판 시험</div></section>
+ <section class="box"><h3 data-tp="a">알림</h3><div class="opts" style="margin:0 0 14px"><label><input type="checkbox" id="oAl">골·카드·교체 알림 보이기</label><label id="lCr"><input type="checkbox" id="oCr">골 알림에 팀 로고 표시</label><label><input type="checkbox" id="oSp">늦게 확인된 득점자를 따로 알리기</label></div><div class="row"><label class="fld" style="flex:1"><span>골 알림 표시 시간(초)</span><input type="number" id="gS" min="3" max="20"></label><label class="fld" style="flex:1"><span>카드·교체 알림 표시 시간(초)</span><input type="number" id="cS" min="3" max="20"></label></div>
  <label class="fld" style="display:block;margin-top:14px"><span>골과 당첨자 발표 연출</span><select id="gB"><option value="cast">중계 느낌 (띠가 지나가고 아래에 자막)</option><option value="big">화면 전체 (약 4초 동안 덮은 뒤 아래 띠)</option><option value="small">작게 (아래 띠만)</option></select></label>
  <div class="tst" data-k="goal late own yellow red sub cancel var winners">알림 시험</div></section>
- <section class="box"><h3>제목</h3><label class="fld" style="display:block;"><span>중계 보드 위쪽 제목</span><input id="lgN" maxlength="30"></label>
+ <section class="box"><h3 data-tp="p">제목</h3><label class="fld" style="display:block;"><span>중계 보드 위쪽 제목</span><input id="lgN" maxlength="30"></label>
  </section></div>
 <div class="tab" data-t="color" hidden><div class="hd"><h2>화면 꾸미기</h2></div>
- <section class="box"><h3>프로그램 배경</h3><div id="sw"></div>
+ <section class="box"><h3 data-tp="p">프로그램 배경</h3><div id="sw"></div>
   <div class="cl" data-c="bg"><span><b>직접 고르기</b><small>글자와 칸의 색은 배경에 맞춰 저절로 바뀝니다</small></span><input type="color" aria-label="직접 고르기 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="직접 고르기 색상 코드"><button>기본색</button></div><div class="cl" data-c="accent"><span><b>강조색</b><small>고른 메뉴와 주요 버튼</small></span><input type="color" aria-label="강조색 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="강조색 색상 코드"><button>기본색</button></div></section>
- <section class="box"><h3>방송 화면</h3><div class="opts" style="margin-bottom:10px"><label><input type="checkbox" id="oThm">챔피언스리그 경기는 챔스 색(남색과 파랑)으로 바꾸기</label></div><div class="cl" data-c="plate"><span><b>밝은 칸</b><small>시계, 라인업 위쪽, 중계 보드 제목</small></span><input type="color" aria-label="밝은 칸 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="밝은 칸 색상 코드"><button>기본색</button></div><div class="cl" data-c="dark"><span><b>진한 칸</b><small>점수, 승부 예측 배경</small></span><input type="color" aria-label="진한 칸 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="진한 칸 색상 코드"><button>기본색</button></div><div class="cl" data-c="tab"><span><b>시계 칸</b><small>둥근 점수판의 시계</small></span><input type="color" aria-label="시계 칸 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="시계 칸 색상 코드"><button>기본색</button></div><div class="cl" data-c="grass"><span><b>잔디</b><small>기본, 한 경기장, 전체 라인업의 경기장</small></span><input type="color" aria-label="잔디 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="잔디 색상 코드"><button>기본색</button></div>
+ <section class="box" id="ptB"><h3 data-tp="l">라인업 배경</h3><div class="sw" id="ptS"><button data-v="auto"><i style="background:linear-gradient(120deg,#46A35F 50%,#1D2FA6 50%)"></i>자동</button><button data-v="green"><i style="background:#46A35F"></i>초록 잔디</button><button data-v="cl"><i style="background:#1D2FA6"></i>챔스 파랑</button><button data-v="custom"><i id="ptI"></i>직접 고르기</button></div>
+  <div id="ptC" hidden><div class="ptH"><input type="color" id="ptP" aria-label="라인업 배경 고르기"><label class="fld"><span>색상 코드</span><input id="ptX" maxlength="24" spellcheck="false" placeholder="#46A35F"></label></div>
+   <div class="ptR"><span>R</span><input type="range" min="0" max="255" data-i="0" aria-label="빨강"><input type="number" min="0" max="255" data-i="0" aria-label="빨강 값"><span>G</span><input type="range" min="0" max="255" data-i="1" aria-label="초록"><input type="number" min="0" max="255" data-i="1" aria-label="초록 값"><span>B</span><input type="range" min="0" max="255" data-i="2" aria-label="파랑"><input type="number" min="0" max="255" data-i="2" aria-label="파랑 값"></div></div>
+  <p class="hint" id="ptT" style="margin-top:12px"></p><div class="row" id="ptG" style="margin-top:10px" hidden><button onclick="setView({style:'shirt'})">기본 모양으로 바꾸기</button></div></section>
+ <section class="box"><h3 data-tp="s">방송 화면</h3><div class="opts" style="margin-bottom:10px"><label><input type="checkbox" id="oThm">챔피언스리그 경기는 챔스 색(남색과 파랑)으로 바꾸기</label></div><div class="cl" data-c="plate"><span><b>밝은 칸</b><small>시계, 라인업 위쪽, 중계 보드 제목</small></span><input type="color" aria-label="밝은 칸 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="밝은 칸 색상 코드"><button>기본색</button></div><div class="cl" data-c="dark"><span><b>진한 칸</b><small>점수, 승부 예측 배경</small></span><input type="color" aria-label="진한 칸 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="진한 칸 색상 코드"><button>기본색</button></div><div class="cl" data-c="tab"><span><b>시계 칸</b><small>둥근 점수판의 시계</small></span><input type="color" aria-label="시계 칸 고르기"><input class="hx" maxlength="7" spellcheck="false" aria-label="시계 칸 색상 코드"><button>기본색</button></div>
   <p class="hint" style="margin-top:12px">팀 색은 경기 진행에서 팀 이름 옆의 수정을 눌러 바꿉니다.</p><div class="tst" data-k="goal yellow sub">색 시험</div></section></div>
 <div class="tab" data-t="obs" hidden><div class="hd"><h2>OBS 연결</h2><span class="hint" id="obsS"></span></div>
- <section class="box"><h3>같은 컴퓨터에서 OBS를 쓸 때</h3><ol><li>소스 목록에서 + 를 누르고 브라우저를 고릅니다.</li><li>아래 주소를 URL에 넣고 너비 1920, 높이 1080으로 맞춥니다.</li><li>이 소스를 캐릭터나 캠보다 위에 둡니다. 옆 라인업 화면은 라인업과 점수판 말고는 투명합니다.</li></ol>
+ <section class="box"><h3 data-tp="d">같은 컴퓨터에서 OBS를 쓸 때</h3><ol><li>소스 목록에서 + 를 누르고 브라우저를 고릅니다.</li><li>아래 주소를 URL에 넣고 너비 1920, 높이 1080으로 맞춥니다.</li><li>이 소스를 캐릭터나 캠보다 위에 둡니다. 옆 라인업 화면은 라인업과 점수판 말고는 투명합니다.</li></ol>
  <div class="url"><input readonly id="u1" aria-label="방송 화면 주소"><button onclick="copy('u1')">주소 복사</button></div>
  <div class="tst" data-k="goal yellow sub" data-air="1">OBS에 잘 나오는지 시험</div></section>
- <section class="box"><details class="fold" id="obs2"><summary>컴퓨터 두 대로 방송할 때 (투컴)</summary><p class="hint" style="margin-bottom:8px">OBS가 다른 컴퓨터에 있을 때 켭니다. 두 컴퓨터가 같은 공유기에 연결되어 있어야 합니다. 방송 화면만 보이고 조작판은 열리지 않습니다.</p>
+ <section class="box"><details class="fold" id="obs2"><summary data-tp="s">컴퓨터 두 대로 방송할 때 (투컴)</summary><p class="hint" style="margin-bottom:8px">OBS가 다른 컴퓨터에 있을 때 켭니다. 두 컴퓨터가 같은 공유기에 연결되어 있어야 합니다. 방송 화면만 보이고 조작판은 열리지 않습니다.</p>
  <button id="lanB" style="margin-bottom:10px"></button>
  <div id="lanU" hidden><p class="hint">윈도우 방화벽 창이 뜨면 <b>개인 네트워크</b>에 체크하고 허용을 누르세요. 그다음 방송 컴퓨터의 OBS 브라우저 소스에 아래 주소를 넣습니다.</p><div class="url"><input readonly id="u3" aria-label="다른 컴퓨터용 방송 화면 주소"><button onclick="copy('u3')">주소 복사</button></div><p class="hint" id="lanM" style="margin-bottom:14px"></p></div>
 </details></section>
- <section class="box"><details class="fold"><summary>프릭샷처럼 브라우저 소스가 없을 때</summary><ol><li>아래 초록 배경 주소를 크롬에서 열고 F11로 전체 화면을 만듭니다.</li><li>방송 프로그램에서 그 화면을 추가하고 크로마키로 초록색을 뺍니다.</li></ol>
+ <section class="box"><details class="fold"><summary data-tp="c">프릭샷처럼 브라우저 소스가 없을 때</summary><ol><li>아래 초록 배경 주소를 크롬에서 열고 F11로 전체 화면을 만듭니다.</li><li>방송 프로그램에서 그 화면을 추가하고 크로마키로 초록색을 뺍니다.</li></ol>
  <div class="url"><input readonly id="u2" aria-label="초록 배경 주소"><button onclick="copy('u2')">주소 복사</button></div></details></section></div>
 <div class="tab" data-t="save" hidden><div class="hd"><h2>화면 꾸미기</h2></div>
- <section class="box"><h3>지금 설정 저장하기</h3><p class="hint">색상, 화면 꾸미기, 알림 시간, 골 연출, 데이터로 받을 것을 한 벌로 저장합니다. API 키와 경기 내용은 들어가지 않습니다.</p>
+ <section class="box"><h3 data-tp="l">지금 설정 저장하기</h3><p class="hint">색상, 화면 꾸미기, 알림 시간, 골 연출, 데이터로 받을 것을 한 벌로 저장합니다. API 키와 경기 내용은 들어가지 않습니다.</p>
   <form class="url" id="psF" style="margin:0"><input id="psN" maxlength="20" placeholder="예: 평소 방송" aria-label="저장할 이름"><button class="pri">저장</button></form></section>
- <section class="box"><h3>저장한 설정</h3><div id="ps"></div></section>
- <section class="box"><h3>파일로 옮기기</h3><p class="hint">다른 컴퓨터에서 쓰거나 따로 보관할 때 씁니다.</p><div class="row"><button id="psX">파일로 내보내기</button><button id="psI">파일에서 가져오기</button><input type="file" id="psU" accept=".json,application/json" hidden><button class="txt" id="psR" style="margin-left:auto">처음 설정으로 되돌리기</button></div></section></div>
+ <section class="box"><h3 data-tp="s">저장한 설정</h3><div id="ps"></div></section>
+ <section class="box"><h3 data-tp="p">파일로 옮기기</h3><p class="hint">다른 컴퓨터에서 쓰거나 따로 보관할 때 씁니다.</p><div class="row"><button id="psX">파일로 내보내기</button><button id="psI">파일에서 가져오기</button><input type="file" id="psU" accept=".json,application/json" hidden><button class="txt" id="psR" style="margin-left:auto">처음 설정으로 되돌리기</button></div></section></div>
 <div class="tab" data-t="join" hidden><div class="hd"><h2>방송 연결</h2><span class="hint" id="jnS"></span></div>
  <section class="box" id="jnA"><p style="margin-bottom:14px">방송인에게 받은 초대 코드 8자리를 넣고 연결하세요. 여기서 누른 골, 득점자, 도움, 카드, 교체가 그 방송 화면에 바로 나갑니다.</p>
   <form id="jnF"><label class="fld"><span>초대 코드</span><input id="jnC" autocomplete="off" spellcheck="false" maxlength="12" placeholder="예: K7M24XQ9"></label><label class="fld" style="margin-top:12px"><span>내 이름 (방송인에게 보입니다)</span><input id="jnN" maxlength="12" autocomplete="off" placeholder="매니저"></label><div class="row" style="margin-top:16px"><button class="pri">연결</button></div></form></section>
  <section class="box" id="jnB" hidden><h3 id="jnT"></h3><p id="jnM"></p><div class="row" style="margin-top:14px"><button class="pri" id="jnG">경기 진행으로</button><button id="jnX">연결 끊기</button></div></section>
- <section class="box"><h3>하는 방법</h3><ol class="ck"><li>골이 들어가면 경기 진행에서 팀의 골 버튼을 누릅니다. 득점자를 모르면 바로 알리기부터 누르세요.</li><li>득점자와 도움은 나중에 경기 기록의 득점자 고르기로 넣으면 라인업의 그 선수에게 공이 붙습니다.</li><li>방송이 화면에서 점수를 읽는 중이면 골은 저절로 들어갑니다. 그때는 득점자만 넣으면 됩니다.</li></ol></section></div>
+ <section class="box"><h3 data-tp="d">하는 방법</h3><ol class="ck"><li>골이 들어가면 경기 진행에서 팀의 골 버튼을 누릅니다. 득점자를 모르면 바로 알리기부터 누르세요.</li><li>득점자와 도움은 나중에 경기 기록의 득점자 고르기로 넣으면 라인업의 그 선수에게 공이 붙습니다.</li><li>방송이 화면에서 점수를 읽는 중이면 골은 저절로 들어갑니다. 그때는 득점자만 넣으면 됩니다.</li></ol></section></div>
 <div class="tab" data-t="mgr" hidden><div class="hd"><h2>매니저</h2><span class="hint" id="mgS"></span><button id="mgX">연결 끄기</button></div>
  <section class="box" id="mgF"><p>다른 집에 있는 매니저가 골, 득점자, 도움, 카드, 교체를 대신 띄울 수 있습니다. 켜면 초대 코드가 나옵니다.</p><div class="row" style="margin-top:16px"><button id="mgB" class="pri">매니저 연결 켜기</button></div></section>
- <section class="box" id="mgO" hidden><h3>초대 코드</h3>
+ <section class="box" id="mgO" hidden><h3 data-tp="d">초대 코드</h3>
   <div class="row"><button id="mgC" class="spo"></button><button class="pri" id="mgQ">코드 복사</button><button class="txt" id="mgN">새 코드</button></div>
   <p class="hint" style="margin-top:10px">매니저에게만 보내세요. SoccerCast를 켤 때마다 바뀝니다.</p>
-  <h3 class="sp">들어와 있는 매니저</h3><p id="mgL"></p>
-  <h3 class="sp">매니저 프로그램이 없다면</h3><div class="row"><button id="mgP">받는 주소와 코드 함께 복사</button></div></section>
- <section class="box" id="mgH"><h3>매니저가 한 일</h3><div id="mgE"></div></section>
- <section class="box"><details class="fold"><summary>연결 방식</summary><p class="hint">두 프로그램은 무료 공개 중계 서버 두 곳(EMQX, HiveMQ)을 함께 거쳐 이어집니다. 내용은 초대 코드로 암호화해 보내므로 중계 서버에서는 볼 수 없습니다. 무료 서버라 드물게 느리거나 끊길 수 있고, 그때는 저절로 다시 잇습니다.</p></details></section></div>
+  <h3 data-tp="l" class="sp">들어와 있는 매니저</h3><p id="mgL"></p>
+  <h3 data-tp="p" class="sp">매니저 프로그램이 없다면</h3><div class="row"><button id="mgP">받는 주소와 코드 함께 복사</button></div></section>
+ <section class="box" id="mgH"><h3 data-tp="a">매니저가 한 일</h3><div id="mgE"></div></section>
+ <section class="box"><details class="fold"><summary data-tp="c">연결 방식</summary><p class="hint">두 프로그램은 무료 공개 중계 서버 두 곳(EMQX, HiveMQ)을 함께 거쳐 이어집니다. 내용은 초대 코드로 암호화해 보내므로 중계 서버에서는 볼 수 없습니다. 무료 서버라 드물게 느리거나 끊길 수 있고, 그때는 저절로 다시 잇습니다.</p></details></section></div>
 <div class="tab" data-t="ask" hidden><div class="hd"><h2>문의와 의견</h2></div>
- <section class="box"><h3 id="dcT">문의는 디스코드 아이디: <button id="dcI" class="spo"></button></h3><p class="hint">가려진 곳을 누르면 아이디가 보입니다. 디스코드에서 이 아이디로 친구 추가를 한 뒤 메시지를 보내면 됩니다.</p>
+ <section class="box"><h3 data-tp="d" id="dcT">문의는 디스코드 아이디: <button id="dcI" class="spo"></button></h3><p class="hint">가려진 곳을 누르면 아이디가 보입니다. 디스코드에서 이 아이디로 친구 추가를 한 뒤 메시지를 보내면 됩니다.</p>
   <div class="row"><button id="dcC">아이디 복사</button></div></section>
- <section class="box"><h3>의견 쓰기</h3><p class="hint">있었으면 하는 기능이나 불편한 점을 적어 주세요. 복사한 뒤 디스코드에 붙여넣어 보냅니다.</p>
+ <section class="box"><h3 data-tp="l">의견 쓰기</h3><p class="hint">있었으면 하는 기능이나 불편한 점을 적어 주세요. 복사한 뒤 디스코드에 붙여넣어 보냅니다.</p>
   <div class="seg" id="fbK"><button data-v="기능 요청">기능 요청</button><button data-v="불편한 점">불편한 점</button><button data-v="오류">오류</button><button data-v="기타">기타</button></div>
   <textarea id="fbT" rows="7" maxlength="1500" aria-label="의견" style="margin-top:12px"></textarea>
   <div class="opts" style="margin:8px 0 14px"><label><input type="checkbox" id="fbI" checked>프로그램 버전과 연결 상태 함께 넣기</label><span class="hint" id="fbN" style="margin-left:auto"></span></div>
   <div class="row"><button class="pri" id="fbC">내용 복사</button><button id="fbD">디스코드 열기</button><button class="txt" id="fbX" style="margin-left:auto">지우기</button></div></section></div>
 <div class="tab" data-t="set" hidden><div class="hd"><h2>설정</h2></div>
- <section class="box" id="setK"><h3>API 연결</h3><div id="kS" class="kst" role="status"><i></i><div><b></b><span></span></div><button type="button" id="kC">다시 확인</button></div><form onsubmit="saveKey(event,'k2')"><label class="fld"><span id="kL"></span></label><div class="url"><input id="k2" type="password" autocomplete="off" placeholder="새 API 키" aria-label="새 API 키"><button>키 저장</button></div></form><p id="kG" style="margin:10px 0 18px">키가 없으면 <a target="_blank" rel="noopener">키 발급 사이트</a>에 무료로 가입하고, 로그인한 뒤 Account의 My Access 메뉴에서 복사합니다.</p><label class="fld"><span>경기 중 데이터 갱신 간격 (카드, 교체까지 받을 때만)</span><select id="iv" aria-describedby="ivh"><option value="0">자동 (남은 횟수에 맞춰 조절)</option><option value="5">5초 (유료 요금제)</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option></select></label>
+ <section class="box" id="setK"><h3 data-tp="d">API 연결</h3><div id="kS" class="kst" role="status"><i></i><div><b></b><span></span></div><button type="button" id="kC">다시 확인</button></div><form onsubmit="saveKey(event,'k2')"><label class="fld"><span id="kL"></span></label><div class="url"><input id="k2" type="password" autocomplete="off" placeholder="새 API 키" aria-label="새 API 키"><button>키 저장</button></div></form><p id="kG" style="margin:10px 0 18px">키가 없으면 <a target="_blank" rel="noopener">키 발급 사이트</a>에 무료로 가입하고, 로그인한 뒤 Account의 My Access 메뉴에서 복사합니다.</p><label class="fld"><span>경기 중 데이터 갱신 간격 (카드, 교체까지 받을 때만)</span><select id="iv" aria-describedby="ivh"><option value="0">자동 (남은 횟수에 맞춰 조절)</option><option value="5">5초 (유료 요금제)</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option></select></label>
  <p class="hint" style="margin:6px 0 16px">무료 요금제는 하루 100번까지 조회할 수 있어 자동을 권합니다. 5초는 유료 요금제에서만 되고, 경기 하나에 1,300번쯤 조회합니다. 무료 키로 고르면 15초로 움직입니다.</p>
 </section>
- <section class="box"><h3>프로그램</h3><p id="verT"></p><div class="opts" id="upO"><label><input type="checkbox" id="oUp">켤 때 새 버전이 있으면 자동으로 업데이트</label></div><div class="row" id="upR" style="margin-top:12px;align-items:center"><button id="upC">새 버전 확인</button><span id="upT" role="status"></span></div>
+ <section class="box"><h3 data-tp="p">프로그램</h3><p id="verT"></p><div class="opts" id="upO"><label><input type="checkbox" id="oUp">켤 때 새 버전이 있으면 자동으로 업데이트</label></div><div class="row" id="upR" style="margin-top:12px;align-items:center"><button id="upC">새 버전 확인</button><span id="upT" role="status"></span></div>
  <div class="row" style="margin-top:14px"><button onclick="quit()">프로그램 끝내기</button></div></section>
- <section class="box"><h3>설명서</h3><p>켜는 법부터 문제 해결까지 그림과 함께 들어 있습니다.</p><div class="row" style="margin-top:12px"><button onclick="manual()">설명서 보기</button><button onclick="manPdf()">PDF로 받기</button></div></section>
- <section class="box"><h3>패치노트</h3><div id="ntL" class="nt"></div></section></div>
+ <section class="box"><h3 data-tp="s">설명서</h3><p>켜는 법부터 문제 해결까지 그림과 함께 들어 있습니다.</p><div class="row" style="margin-top:12px"><button onclick="manual()">설명서 보기</button><button onclick="manPdf()">PDF로 받기</button></div></section>
+ <section class="box"><h3 data-tp="c">패치노트</h3><div id="ntL" class="nt"></div></section></div>
 </div>
 <aside id="asd"><div class="hdB"><h3>방송에 나가는 화면</h3><span class="row"><button id="tsB">크게 보기</button><button id="mvB">점수판 옮기기</button></span></div><div id="pv"><iframe src="overlay?preview" title="방송 화면 미리보기" tabindex="-1"></iframe></div>
  <section id="cap" hidden><div class="ch"><i></i><b role="status"></b><button id="capB"></button></div><div class="cb"><canvas aria-label="지금 읽고 있는 점수판"></canvas><div><span>읽은 점수</span><strong class="num" id="capR"></strong></div><div><span>방송 점수</span><strong class="num" id="capS"></strong></div></div><p id="capM"></p></section>
@@ -345,7 +359,7 @@ $$('dialog').forEach(d=>d.addEventListener('mousedown',e=>{if(e.target===d){cons
 function txt(c){const n=parseInt(c.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return 1.05/(.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)+.05)>=3?'#fff':'#1A2036'}
 // 색. 배경색 하나를 고르면 칸, 버튼, 글자색을 잘 보이게 맞춘다
 const SW=[['베이지',''],['흰색','#F3F4F6'],['하늘','#D9E8F5'],['민트','#D8EDE1'],['분홍','#F8DFE6'],['라벤더','#E5DFF4'],['회색','#C9CDD3'],['남색','#18223F'],['검정','#17181C']];
-const DEF={bg:'#EFE5D3',accent:'#1A2036',plate:'#FFFFFF',dark:'#1A2036',tab:'#270029',grass:'#46A35F'},CLC={plate:'#0A1250',dark:'#0A1250',tab:'#1B34DC',grass:'#1D2FA6'},dfc=k=>S?.theme==='cl'&&CLC[k]||DEF[k];
+const DEF={bg:'#EFE5D3',accent:'#1A2036',plate:'#FFFFFF',dark:'#1A2036',tab:'#270029'},CLC={plate:'#0A1250',dark:'#0A1250',tab:'#1B34DC'},dfc=k=>S?.theme==='cl'&&CLC[k]||DEF[k];
 const rgb=c=>{const n=parseInt(c.slice(1),16);return[n>>16&255,n>>8&255,n&255]},hex=a=>'#'+a.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('').toUpperCase();
 const mix=(a,b,k)=>{a=rgb(a);b=rgb(b);return hex(a.map((x,i)=>x+(b[i]-x)*k))},lum=c=>{const[r,g,b]=rgb(c).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
 const con=(a,b)=>{a=lum(a);b=lum(b);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)},on=c=>con('#FFFFFF',c)>=con('#14110D',c)?'#FFFFFF':'#14110D';
@@ -354,12 +368,12 @@ function fit(c,b,k){const to=on(b);for(let i=0;i<=20;i++){const x=mix(c,to,i/20)
 let thK='',picking=false;
 function theme(bg,ac){const k=(bg||'')+'|'+(ac||'');if(k===thK)return;thK=k;try{localStorage.theme=k}catch{}
  const st=document.documentElement.style,set=o=>{for(const x in o)st.setProperty('--'+x,o[x])};
- for(const x of['bg','p','p2','line','fg','mut','ok','warn','bad','hv','hd','hdt','hdi','hdb','hdh','hbad','nh','bf','bm','bok','bwarn','in','lk','ink','inkt','ink2','inkm'])st.removeProperty('--'+x);
+ for(const x of['bg','p','p2','line','fg','mut','ok','warn','bad','hv','hd','hdt','hdi','hdb','hdh','hbad','nh','bf','bm','bok','bwarn','in','lk','tl','ts','ta','tc','td','tp','ink','inkt','ink2','inkm'])st.removeProperty('--'+x);
  let p='#FCF8F0',b=DEF.bg;st.colorScheme='light';
  if(bg){b=bg;const dk=on(bg)==='#FFFFFF',W='#FFFFFF',K='#000000';st.colorScheme=dk?'dark':'light';
   p=dk?(lum(bg)>.05?mix(bg,K,.42):mix(bg,W,.08)):mix(bg,W,.78);const fg=dk?mix(p,W,.92):mix(bg,'#14110D',.92),p2=dk?mix(p,W,.13):mix(p,bg,lum(bg)>.85?1:.72),hd=dk?mix(bg,K,.22):mix(bg,K,.07),f=fit(mix(bg,on(bg),.88),bg,4.5);
   set({bg,p,p2:lum(bg)>.85&&!dk?mix(bg,K,.05):p2,line:dk?mix(p,W,.18):mix(bg,K,.1),fg,mut:fit(mix(fg,p,.35),dk?p2:p,4.6),hv:dk?mix(p,W,.22):mix(p2,K,.09),hd,hdt:fit(mix(hd,on(hd),.75),hd,4.6),hdi:on(hd),hdb:dk?mix(hd,W,.14):mix(hd,W,.6),hdh:dk?mix(hd,W,.24):W,hbad:fit('#B3261E',hd,4.5),nh:dk?mix(bg,W,.12):mix(bg,K,.08),bf:f,bm:fit(mix(f,bg,.3),bg,4.6),
-   bok:fit('#17713F',bg,4.6),bwarn:fit('#9A5200',bg,4.6),ok:fit('#17713F',p,4.6),warn:fit('#9A5200',p,4.6),bad:fit('#B3261E',p,4.6),in:dk?mix(p,K,.3):W,lk:fit('#1D4FC0',p,4.6)})}
+   bok:fit('#17713F',bg,4.6),bwarn:fit('#9A5200',bg,4.6),ok:fit('#17713F',p,4.6),warn:fit('#9A5200',p,4.6),bad:fit('#B3261E',p,4.6),in:dk?mix(p,K,.3):W,lk:fit('#1D4FC0',p,4.6),tl:fit('#1B7A43',p,4.6),ts:fit('#1D4FC0',p,4.6),ta:fit('#C0392B',p,4.6),tc:fit('#7B35B0',p,4.6),td:fit('#0B7285',p,4.6),tp:fit('#935400',p,4.6)})}
  if(bg||ac){let a=ac||(on(b)==='#FFFFFF'?'#E9DFC8':DEF.accent);a=fit(fit(a,b,1.6),p,1.6);const t=on(a);set({ink:a,inkt:t,ink2:mix(a,t,.14),inkm:fit(mix(t,a,.22),a,4.5)})}
  $('meta[name=theme-color]').content=bg?getComputedStyle(document.documentElement).getPropertyValue('--hd').trim():'#E3D4B8'}
 try{const[a,b]=(localStorage.theme||'|').split('|');if(/^(#[0-9A-F]{6})?$/i.test(a)&&/^(#[0-9A-F]{6})?$/i.test(b))theme(a,b)}catch{}
@@ -434,9 +448,9 @@ function render(){
  $$('#scene button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v.scene));
  $$('#lside button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v.lineup));
  $('#lside').style.display=v.scene==='lineup'?'':'none';
- $$('#lsty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.style||'shirt')));$('#steam').style.display=v.scene==='side'?'':'none';$$('#steam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.sideTeam||'both')));$('#lRight').style.display=v.sideTeam==='both'?'none':'';
+ $$('#lsty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.style||'shirt')));$('#steam').style.display=v.scene==='side'?'':'none';$$('#steam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.sideTeam||'both')));$('#lRight').style.display=v.sideTeam==='both'?'none':'';$('#sdir').style.display=v.scene==='side'&&v.sideTeam==='one'?'':'none';$$('#sdir button').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.v===!!v.wide));
  if(first){$('#lsO').open=!!$('#lsO [aria-pressed=true]');$('#obs2').open=S.lan.on}
- $('#sopt').style.display=v.scene==='side'?'':'none';$('#lCam').style.display=v.scene==='board'?'':'none';$('#lLogo').style.display=LOGOS&&(v.scene==='side'||v.scene==='lineup')?'':'none';$('#oRight').checked=v.right;$('#oBug').checked=!v.hideBug;$('#oLogo').checked=!v.hideLogo;$('#oFlip').checked=v.flip;
+ $('#luG').style.display=v.scene==='side'||v.scene==='lineup'?'':'none';$('#sopt').style.display=$('#lBug').style.display=v.scene==='side'?'':'none';$('#lCam').style.display=v.scene==='board'?'':'none';$('#lLogo').style.display=LOGOS&&(v.scene==='side'||v.scene==='lineup')?'':'none';$('#oRight').checked=v.right;$('#oBug').checked=!v.hideBug;$('#oLogo').checked=!v.hideLogo;$('#oFlip').checked=v.flip;
  $('#oCam').checked=v.cam;$('#oAl').checked=v.alerts;$('#oSp').checked=!!v.scorerPop;$('#oCr').checked=!v.noCrest;$('#oBl').checked=!!v.bugLogo;$('#lBl').style.display=LOGOS&&hasBug()?'':'none';$('#lCr').style.display=LOGOS?'':'none';$('#oMin').checked=v.clockMode==='min';szDraw(v);bgDraw(v);$('#oCkD').checked=!v.clockSide&&!v.spot?.[v.scene]?.clk;{const h=!hasBug();$('#mvB').hidden=$('#mvR2').hidden=h||!!S.admin;if($('#dMove').open&&mvSc!==v.scene){$('#dMove').close();toast('화면이 바뀌어 옮기기 창을 닫았습니다')}}
  $('#ck .st').textContent=ST[S.status]||'';
  $('#per').innerHTML=(NEXT[S.status]||[]).map(([s,l],i)=>`<button class="${i?'':'pri'}" data-s="${s}">${l}</button>`).join('')+(S.mode==='api'?'<button data-r="1">지금 갱신</button>':'');
@@ -463,13 +477,13 @@ function render(){
 // 화면 설정
 // 라인업 크기와 경기장 밝기. 밀면 방송 화면에 바로 나간다
 const SZ=[['lineSize','라인업 크기',50,120],['kitSize','유니폼 크기',70,160],['nameSize','이름 크기',70,160],['lit','경기장 밝기',50,150]];
-$('#szB').innerHTML='<p class="hint" style="margin:18px 0 8px">크기와 밝기</p>'+SZ.map(([k,n,a,b])=>`<label class="sz" data-k="${k}"><span>${n}</span><input type="range" min="${a}" max="${b}" step="1"><output class="num"></output></label>`).join('')+'<button type="button" class="txt" id="szR">처음 크기로</button>';
+$('#szB').innerHTML='<p class="lb" data-tp="l">크기와 밝기</p>'+SZ.map(([k,n,a,b])=>`<label class="sz" data-k="${k}"><span>${n}</span><input type="range" min="${a}" max="${b}" step="1"><output class="num"></output></label>`).join('')+'<button type="button" class="txt" id="szR">처음 크기로</button>';
 let szT=0,szQ=null;
 const szGo=()=>{szT=0;if(szQ){const q=szQ;szQ=null;setView(q);szT=setTimeout(szGo,150)}};
 $$('.sz input').forEach(e=>{const k=e.parentNode.dataset.k;e.oninput=()=>{let v=+e.value;if(e._on&&Math.abs(v-100)<3)v=100;e.nextSibling.textContent=v+'%';szQ={...szQ,[k]:v===100?0:v};if(!szT)szGo()};e.onpointerdown=()=>e._on=1;e.onpointerup=e.onpointercancel=()=>{e._on=0};e.onchange=()=>{e._on=0}});
 $('#szR').onclick=()=>setView(Object.fromEntries(SZ.map(x=>[x[0],0])));
 function szDraw(v){const sc=v.scene,st=v.style||'shirt';$('#szB').style.display=sc==='side'||sc==='lineup'?'':'none';let any=false;
- for(const l of $$('.sz')){const k=l.dataset.k,e=$('input',l),n=v[k]||100;any||=n!==100;l.hidden=k==='lineSize'&&sc!=='side'||k==='kitSize'&&st==='list'&&!(sc==='side'&&v.sideTeam==='one')||k==='lit'&&st==='clear'&&sc==='side'&&v.sideTeam!=='one';if(k==='lineSize')e.max=v.sideTeam==='one'||st==='band'?104:118;if(!e._on&&!szQ){e.value=n;$('output',l).textContent=n+'%'}}
+ for(const l of $$('.sz')){const k=l.dataset.k,e=$('input',l),n=v[k]||100;any||=n!==100;l.hidden=k==='lineSize'&&sc!=='side'||k==='kitSize'&&st==='list'&&!(sc==='side'&&v.sideTeam==='one')||k==='lit'&&st==='clear'&&sc==='side'&&v.sideTeam!=='one';if(k==='lineSize')e.max=v.sideTeam==='one'&&v.wide?120:v.sideTeam==='one'||st==='band'?104:118;if(!e._on&&!szQ){e.value=n;$('output',l).textContent=n+'%'}}
  $('#szR').disabled=!any}
 // 점수판 모양과 가운데 그림. 그림은 이 컴퓨터에만 저장된다
 $$('#bgS button').forEach(b=>b.onclick=()=>setView({bugStyle:b.dataset.v}));$$('#bcS button').forEach(b=>b.onclick=()=>setView({bugColor:b.dataset.v}));
@@ -514,8 +528,8 @@ $$('#lside button').forEach(b=>b.onclick=()=>setView({lineup:b.dataset.v}));
   ['neon','네온',wrap(pitch('#FF5A66')+dot((x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#FF5A66" opacity=".22"/><circle cx="${x}" cy="${y}" r="5" fill="#0A0B14" stroke="#FF5A66" stroke-width="1.600"/>`),'<rect x="4" y="5" width="82" height="86" fill="#0A0B14"/>')],
   ['clear','투명',wrap(dot((x,y)=>`<circle cx="${x}" cy="${y-1}" r="5" fill="${R}" stroke="#fff" stroke-width="1.300"/><rect x="${x-7}" y="${y+4.500}" width="14" height="3.500" rx="1" fill="#1A2036"/>`),'<rect x="4" y="5" width="82" height="86" fill="none" stroke="#9C8F78" stroke-dasharray="4 4"/>')],
   ['band','사선 띠',wrap(dot((x,y)=>{const X=x*.72+22-y*.13;return`<rect x="${X-2}" y="${y-4}" width="4" height="5" fill="#fff"/><rect x="${X-5}" y="${y+3}" width="10" height="2" fill="#fff"/>`}),`<path d="M20 5H86L72 91H6Z" fill="${R}"/>`)]];
- const B=l=>l.map(([k,n,g])=>`<button data-v="${k}">${g}<span>${n}</span></button>`).join(''),z=T.indexOf(0);$('#lsty').innerHTML=`<p class="hint">유니폼 라인업</p><div>${B(T.slice(0,z))}</div><details class="fold" id="lsO"><summary>다른 모양</summary><div>${B(T.slice(z+1))}</div></details>`}
-$$('#lsty button').forEach(b=>b.onclick=()=>setView({style:b.dataset.v}));$$('#steam button').forEach(b=>b.onclick=()=>{setView({sideTeam:b.dataset.v});mvTip()});$('#oRight').onchange=e=>{setView({right:e.target.checked});mvTip()};$('#oBug').onchange=e=>setView({hideBug:!e.target.checked});$('#oLogo').onchange=e=>setView({hideLogo:!e.target.checked});$('#oFlip').onchange=e=>setView({flip:e.target.checked});
+ const B=l=>l.map(([k,n,g])=>`<button data-v="${k}">${g}<span>${n}</span></button>`).join(''),z=T.indexOf(0);$('#lsty').innerHTML=`<p class="lb" data-tp="l">유니폼 라인업</p><div>${B(T.slice(0,z))}</div><details class="fold" id="lsO"><summary data-tp="l">다른 모양</summary><div>${B(T.slice(z+1))}</div></details>`}
+$$('#lsty button').forEach(b=>b.onclick=()=>setView({style:b.dataset.v}));$$('#steam button').forEach(b=>b.onclick=()=>{setView({sideTeam:b.dataset.v});mvTip()});$$('#sdir button').forEach(b=>b.onclick=()=>{setView({wide:!!b.dataset.v});mvTip()});$('#oRight').onchange=e=>{setView({right:e.target.checked});mvTip()};$('#oBug').onchange=e=>setView({hideBug:!e.target.checked});$('#oLogo').onchange=e=>setView({hideLogo:!e.target.checked});$('#oFlip').onchange=e=>setView({flip:e.target.checked});
 $('#oCam').onchange=e=>setView({cam:e.target.checked});$('#oSp').onchange=e=>setView({scorerPop:e.target.checked});$('#oBl').onchange=e=>setView({bugLogo:e.target.checked});$('#oCr').onchange=e=>setView({noCrest:!e.target.checked});$('#oAl').onchange=e=>setView({alerts:e.target.checked});$('#oCkD').onchange=e=>{const spot={};for(const k in S.view.spot||{})spot[k]={...S.view.spot[k],clk:undefined};setView({clockSide:!e.target.checked,spot})}; // 따로 떼어 둔 시계도 다시 붙인다
 $('#oMin').onchange=e=>setView({clockMode:e.target.checked?'min':'full'});
 
@@ -772,8 +786,21 @@ $$('.cl').forEach(d=>{const k=d.dataset.c,[pk,hx]=$$('input',d);
  pk.onchange=()=>go(pk.value.toUpperCase());
  hx.onchange=()=>{let v=hx.value.trim().toUpperCase();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9A-F]{3}$/.test(v))v='#'+[...v.slice(1)].map(x=>x+x).join('');if(!/^#[0-9A-F]{6}$/.test(v)){hx.value=S.view[k]||dfc(k);return toast('색상 코드는 #1A2036처럼 적으세요',1)}hx.value=v;go(v)};
  $('button',d).onclick=()=>go('')});
+// 라인업 배경. 코드로 적거나 RGB 값을 움직여 고르고, 움직이는 동안에도 방송 화면에 바로 보인다
+const PT={green:'#46A35F',cl:'#1D2FA6'},ptMode=()=>S.view.pitch||(S.view.grass?'custom':'auto'),toRGB=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),toHex=a=>'#'+a.map(x=>Math.min(255,Math.max(0,Math.round(x)||0)).toString(16).padStart(2,'0')).join('').toUpperCase();
+let ptc='',ptT=0,ptAt=0;
+function ptShow(c){ptc=c;const a=toRGB(c),f=document.activeElement;$('#ptI').style.background=c;if($('#ptP').value.toUpperCase()!==c)$('#ptP').value=c;if(f!==$('#ptX'))$('#ptX').value=c;$$('.ptR input').forEach(e=>{if(e!==f||e.type==='range')e.value=a[e.dataset.i]})}
+function ptGo(c,end){ptShow(c);clearTimeout(ptT);const go=()=>{ptAt=Date.now();ptT=0;setView({pitch:'custom',grass:c})},w=ptAt+140-Date.now();if(end||w<=0)go();else ptT=setTimeout(go,w)}
+$$('#ptS button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;setView(v==='custom'?{pitch:v,grass:S.view.grass||PT[ptMode()]||(S.theme==='cl'?PT.cl:PT.green)}:{pitch:v})});
+$('#ptP').oninput=e=>ptGo(e.target.value.toUpperCase());$('#ptP').onchange=e=>ptGo(e.target.value.toUpperCase(),1);
+$('#ptX').onchange=e=>{let v=e.target.value.trim().toUpperCase();const m=v.match(/^(?:RGB\()?\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*\)?$/);if(m)v=toHex(m.slice(1).map(Number));if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9A-F]{3}$/.test(v))v='#'+[...v.slice(1)].map(x=>x+x).join('');if(!/^#[0-9A-F]{6}$/.test(v)){e.target.value=ptc;return toast('#46A35F 또는 70, 163, 95처럼 적으세요',1)}e.target.value=v;ptGo(v,1)};
+$$('.ptR input').forEach(e=>{const f=end=>{if(e.value==='')return;const a=toRGB(ptc);a[e.dataset.i]=+e.value;ptGo(toHex(a),end)};e.oninput=()=>f();e.onchange=()=>{if(e.value==='')e.value=toRGB(ptc)[e.dataset.i];f(1);if(e.type==='number')e.value=toRGB(ptc)[e.dataset.i]}});
+$('#ptL button').onclick=()=>{nav('color');$('#ptB').scrollIntoView({block:'start'})};
+function renderPitch(){const v=S.view,m=ptMode(),one=v.scene==='side'&&v.sideTeam==='one',st=v.style||'shirt',own=one?st==='chalk':v.scene==='lineup'?['chalk','neon','white'].includes(st):!['shirt','night'].includes(st);
+ $$('#ptS button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('#ptC').hidden=m!=='custom';if(!ptT&&Date.now()-ptAt>400||!ptc)ptShow((v.grass||PT.green).toUpperCase());
+ $('#ptT').textContent=own?'지금 고른 라인업 모양은 바탕이 따로 있어서 이 색이 보이지 않습니다. 기본, 야간 경기장, 한 경기장에 두 팀, 전체 라인업에서 보입니다.':m==='auto'?v.noTheme?'챔스 색으로 바꾸기를 꺼 두어서 모든 경기가 초록입니다.':'챔피언스리그 경기는 파랑, 다른 경기는 초록입니다.':m==='custom'?'모든 경기에 이 색을 씁니다. 바탕이 밝으면 선수 이름과 선이 어두운 색으로 바뀝니다.':'모든 경기에 이 색을 씁니다.';$('#ptG').hidden=!own}
 $('#oThm').onchange=e=>setView({noTheme:!e.target.checked});
-function renderColor(){const v=S.view;$('#oThm').checked=!v.noTheme;$$('#sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.bg||'').toUpperCase()));
+function renderColor(){const v=S.view;renderPitch();$('#oThm').checked=!v.noTheme;$$('#sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v.bg||'').toUpperCase()));
  $$('.cl').forEach(d=>{const k=d.dataset.c,[pk,hx]=$$('input',d),c=(v[k]||k==='accent'&&getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||dfc(k)).toUpperCase();if(document.activeElement!==pk||!picking)pk.value=c;if(document.activeElement!==hx)hx.value=c;$('button',d).disabled=!v[k]})}
 // 경기 일정
 let EP=null,epR=0,epT='',epB=0,epL='',epC={},epQ=0;const lgOf=k=>/^(es|cl):/.exec(k||'')?.[1]||'en';const WD='일월화수목금토';

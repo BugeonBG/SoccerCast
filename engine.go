@@ -113,18 +113,20 @@ type View struct {
 	Right     bool   `json:"right"`   // 세로 라인업을 오른쪽에
 	HideBug   bool   `json:"hideBug"` // 세로 라인업에서 점수판 숨김
 	HideLogo  bool   `json:"hideLogo"`
-	SmallGoal bool   `json:"smallGoal"` // 이전 버전의 설정
-	GoalFx    string `json:"goalFx"`    // 골 연출: cast(중계 느낌), big(화면 전체), small(아래 띠만)
-	Flip      bool   `json:"flip"`      // 선수 좌우 뒤집기
-	SideTeam  string `json:"sideTeam"`  // 옆 라인업에 보일 팀: auto(번갈아), home, away, both
-	Style     string `json:"style"`     // 라인업 모양: 유니폼 shirt(기본), night(야간 경기장), vivid(팀 컬러), white(화이트), locker(라커룸), sticker(스티커), 그 밖에 list(명단), card(선수 카드), chalk(전술판), neon(네온), clear(투명), band(사선 띠)
+	SmallGoal bool   `json:"smallGoal"`      // 이전 버전의 설정
+	GoalFx    string `json:"goalFx"`         // 골 연출: cast(중계 느낌), big(화면 전체), small(아래 띠만)
+	Flip      bool   `json:"flip"`           // 선수 좌우 뒤집기
+	SideTeam  string `json:"sideTeam"`       // 옆 라인업에 보일 팀: auto(번갈아), home, away, both
+	Wide      bool   `json:"wide,omitempty"` // 한 경기장에 두 팀을 가로로 눕힌다
+	Style     string `json:"style"`          // 라인업 모양: 유니폼 shirt(기본), night(야간 경기장), vivid(팀 컬러), white(화이트), locker(라커룸), sticker(스티커), 그 밖에 list(명단), card(선수 카드), chalk(전술판), neon(네온), clear(투명), band(사선 띠)
 	// 색. 비어 있으면 기본색
 	Bg         string `json:"bg"`                   // 프로그램 배경
 	Accent     string `json:"accent"`               // 프로그램의 고른 메뉴와 주요 버튼
 	Plate      string `json:"plate"`                // 방송 화면의 밝은 칸
 	Dark       string `json:"dark"`                 // 방송 화면의 진한 칸
 	Tab        string `json:"tab,omitempty"`        // 둥근 점수판의 시계 칸
-	Grass      string `json:"grass"`                // 전체 라인업의 잔디
+	Grass      string `json:"grass"`                // 직접 고른 라인업 배경색
+	Pitch      string `json:"pitch,omitempty"`      // 라인업 배경: auto(챔피언스리그만 파랑), green, cl, custom(Grass). 빈 값은 Grass가 있으면 custom, 없으면 auto
 	ScorerPop  bool   `json:"scorerPop,omitempty"`  // 골 알림이 사라진 뒤에 알게 된 득점자를 따로 한 번 더 알린다
 	BugStyle   string `json:"bugStyle,omitempty"`   // 점수판 모양: 빈 값(둥근 띠), flat(각진 띠)
 	BugColor   string `json:"bugColor,omitempty"`   // 점수판 색: 빈 값(챔피언스리그만 한 가지 색), team(팀 색), one(한 가지 색)

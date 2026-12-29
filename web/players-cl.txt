@@ -1,0 +1,161 @@
+# 챔피언스리그 팀 선수와 감독의 한글 이름 (2026-27, 12월 29일 명단)
+# [팀] 아래에 "성=한글 이름" 을 쉼표로 나눠 적는다. 한 팀에 성이 같은 선수가 있으면 "이름 첫 글자 + 성" 으로 적는다
+# 프로그램이 이 파일을 인터넷에서 새로 받으므로, 여기에 적어 올리면 업데이트 없이 반영된다
+# 잉글랜드 팀은 players.txt 에 있다
+
+[AEK Athens FC]
+strakosha=스트라코샤, brignoli=브리뇰리, balamotis=발라모티스, argyriou=아르기리우, moukoudi=무쿠디, pilios=필리오스, alexiou=알렉시우, rota=로타, vida=비다, lykogiannis=리코기아니스, relvas=헬바스, karargyris=카라르기리스
+kairinen=카이리넨, kutesa=쿠테사, gacinovic=가치노비치, majer=마예르, georgiev=게오르기에프, arriaga=아리아가, kaloskamis=칼로스카미스, marin=마린, mantalos=만탈로스, joao mario=주앙 마리우, vitalis=비탈리시, sahabo=사하보, christakopoulos=흐리스타코풀로스
+jovic=요비치, zubkov=주브코우, koita=코이타, varga=버르거, zini=지니, nikolic=니콜리치
+
+[AS Roma]
+svilar=스빌라르, gollini=골리니, vasquez=바스케스, kilvinger=킬빙게르, rensch=렌스, koulierakis=쿨리에라키스, ndicka=은디카, molina=몰리나, hermoso=에르모소, mancini=만치니, balerdi=발레르디, ghilardi=길라르디, wesley=웨슬리, lulli=룰리
+cristante=크리스탄테, pellegrini=펠레그리니, de roon=더론, roon=더론, kone=코네, soule=소울레, pisilli=피실리, mora=모라, di nunzio=디눈치오, maccaroni=마카로니
+castro=카스트로, malen=말런, dybala=디발라, arena=아레나, de marzi=데마르치, paratici=파라티치, camara=카마라, gasperini=가스페리니
+
+[Atletico Madrid]
+oblak=오블락, musso=무소, esquivel=에스키벨, hancko=한츠코, pubill=푸빌, romero=로메로, grimaldo=그리말도, le normand=르노르망, normand=르노르망, llorente=요렌테, martinez=마르티네스
+vargas=바르가스, mendoza=멘도사, cardoso=카르도주, koke=코케, kang-in=이강인, lee=이강인, barrios=바리오스, baena=바에나, hjulmand=율만, ortiz=오르티스
+sorloth=쇠를로트, lookman=루크먼, david=데이비드, alvarez=알바레스, simeone=시메오네
+
+[Barcelona]
+joan garcia=주안 가르시아, j garcia=주안 가르시아, eric garcia=에릭 가르시아, e garcia=에릭 가르시아, szczesny=슈쳉스니, livakovic=리바코비치
+cancelo=칸셀루, balde=발데, farinas=파리냐스, cubarsi=쿠바르시, christensen=크리스텐센, martin=마르틴, kounde=쿤데, espart=에스파르트
+gavi=가비, fermin=페르민, lopez=페르민, pedri=페드리, rodri=로드리, olmo=올모, de jong=더용, bernal=베르날
+jesus=제주스, yamal=야말, raphinha=하피냐, adeyemi=아데예미, gordon=고든, bardghji=바르다지, bisiwu=비시우, abdelkarim=압델카림, flick=플리크
+
+[Bayern München]
+neuer=노이어, ulreich=울라이히, urbig=우르비히, upamecano=우파메카노, min-jae=김민재, kim=김민재, tah=타, davies=데이비스, ito=이토, boey=보에이, stanisic=스타니시치, brown=브라운
+kimmich=키미히, bischof=비쇼프, laimer=라이머, pavlovic=파블로비치, karl=카를, saibari=사이바리, ndiaye=은디아예, daiber=다이버
+gnabry=그나브리, kane=케인, musiala=무시알라, diaz=디아스, olise=올리세, kompany=콤파니
+
+[Bodo/Glimt]
+haikin=하이킨, faye lund=파예 룬, lund=파예 룬, sjong=숑, nielsen=닐센, bjortuft=비에르투프트, aleesami=알레사미, gundersen=군데르센, bjorkan=비에르칸, maatta=매태, solhaug=솔헤우그
+berg=베르그, auklend=에우클렌, saltnes=살트네스, kitolano=키톨라노, brunstad fet=페트, fet=페트, sjovold=셰볼, evjen=에비엔, kornvig=코른비그, andersen=안데르센, sanyang=사냥
+helmersen=헬메르센, hauge=하우게, blomberg=블롬베르그, brynhildsen=브륀힐드센, mvuka=음부카, riisnaes=리스네스, mikkelsen=미켈센, knutsen=크누트센
+
+[Borussia Dortmund]
+kobel=코벨, drewes=드레베스, meyer=마이어, anton=안톤, schlotterbeck=슐로터베크, bensebaini=벤세바이니, gadou=가두, svensson=스벤손, ryerson=뤼에르손, mane=마네, riedl=리들, reggiani=레자니, prates=프라치스
+bellingham=조브 벨링엄, nmecha=은메차, chukwuemeka=추쿠에메카, nwaneri=은와네리, sabitzer=자비처, can=엠레 잔, veerman=페이르만, lerma=레르마, konstantelias=콘스탄텔리아스, kaba=카바, inacio=이나시우
+guirassy=기라시, beier=바이어, karetsas=카레차스, silva=파비우 실바, albert=앨버트, dos santos=두스산투스, kovac=코바치
+
+[Club Brugge KV]
+sommer=좀머, jackers=야커스, dams=담스, vanden driessche=판덴드리스허, driessche=판덴드리스허, han-beom=이한범, lee=이한범, ordonez=오르도녜스, siquet=시케, mechele=메헬러, spileers=스필레이르스, sabbe=사버, seys=세이스, koren=코렌
+potts=포츠, vetlesen=베틀레센, vanaken=파나컨, audoor=아우도르, coulibaly=쿨리발리, lemarechal=르마레샬, granados=그라나도스, tsawa=차와
+tresoldi=트레솔디, forbs=포르브스, virgili=비르질리, vermant=페르만트, mike=마이크, diakhon=디아콘, vasovic=바소비치, okon=오콘, leko=레코
+
+[Como]
+butez=부테즈, sanchez=산체스, vigorito=비고리토, ginelli=지넬리, kempf=켐프, valle=바예, ramon=라몬, dossena=도세나, goldaniga=골다니가, couto=코투, smolcic=스몰치치, kambwala=캄브왈라, chalobah=찰로바, bruno=카이키, kaiki=카이키
+perrone=페로네, milla=미야, da cunha=다쿠냐, cunha=다쿠냐, caqueret=카크레, paz=니코 파스, baturina=바투리나, ricci=리치, lahdo=라흐도, liberali=리베랄리
+douvikas=두비카스, diao=디아오, rodriguez=로드리게스, addai=아다이, kean=킨, cassano=카사노, grilli=그릴리, papaccioli=파파치올리, de paoli=데파올리, fustini=푸스티니, mazzara=마차라, kennedy=케네디, broggian=브로잔, fabregas=파브레가스
+
+[FC Porto]
+diogo costa=디오구 코스타, d costa=디오구 코스타, claudio ramos=하무스, ramos=하무스, joao costa=주앙 코스타, j costa=주앙 코스타, alberto costa=알베르투, a costa=알베르투, joao afonso=아폰수, afonso=아폰수
+kiwior=키비오르, bednarek=베드나레크, smalling=스몰링, sanusi=사누시, zaidu=자이두, perez=페레스, fernandes=마르팀, moura=모우라, souza=소우자
+froholdt=프로홀트, veiga=베이가, rosario=로사리오, sousa=소자, in-beom=황인범, hwang=황인범, varela=바렐라, mec=메크, fofana=포파나
+william gomes=윌리앙, gomes=윌리앙, samu=사무, aghehowa=사무, pepe=페페, sainz=사인스, silva=안드레 실바, gimenez=히메네스, pietuszewski=피에투셰프스키, veron=베론, farioli=파리올리
+
+[Fenerbahçe]
+ederson=에데르송, gunok=귀노크, cetin=체틴, brown=브라운, ake=아케, muldur=뮐뒤르, oppong=오퐁, mercan=메르잔, oosterwolde=오스터볼더, semedo=세메두, skriniar=슈크리니아르, demir=데미르
+yuksek=윅세크, guendouzi=겐두지, asensio=아센시오, kahveci=카흐베지, elmaz=엘마즈, kante=캉테, mimovic=미모비치
+akturkoglu=악튀르콜루, lukaku=루카쿠, greenwood=그린우드, muriqi=무리치, diouf=디우프, nene=네네, aydin=아이든, fall=팔, amoh=아모, belozoglu=벨뢰졸루
+
+[Feyenoord]
+ernst=에른스트, kastenmeier=카스텐마이어, bossin=보신, nieuwkoop=니우코프, beelen=베일런, watanabe=와타나베, smal=스말, st juste=신트위스터, juste=신트위스터, bos=보스, lopez=로페스, deijl=데일, read=레아드, marmol=마르몰, berger=베르허르
+moder=모데르, zechiel=제히엘, valente=발렌테, steijn=스테인, van den elshout=판덴엘스하우트, elshout=판덴엘스하우트, kraaijeveld=크라이예벌트, targhalline=타르갈린, wessels=베설스, vanhoutte=판하우터
+borges=보르지스, nelson=넬슨, ferri=페리, hadj moussa=하지 무사, moussa=하지 무사, diarra=디아라, van persie=판페르시, persie=판페르시, schaken=스하컨, jansen=얀선
+
+[Galatasaray]
+cakir=차크르, guvenc=귀벤치, jankat yilmaz=잔카트 이을마즈, j yilmaz=잔카트 이을마즈, bitshiabu=비치아부, jakobs=야콥스, sanchez=산체스, elmali=엘말르, ayhan=아이한, bardakci=바르다크즈, singo=생고, unyay=위냐이, lus=루슈
+sara=사라, ugochukwu=우고추쿠, gundogan=귄도안, torreira=토레이라, lemina=르미나, e aydin=아이든, aydin=아이든, nhaga=냐가, batrakov=바트라코프, buyuk=뷔윅, karatas=카라타슈
+sallai=셜러이, sane=자네, akgun=아크귄, gul=귈, leao=레앙, guner=귀네르, osimhen=오시멘, baris yilmaz=바르슈, baris alper yilmaz=바르슈, baris=바르슈, b yilmaz=바르슈, arda yilmaz=아르다 이을마즈, a yilmaz=아르다 이을마즈, yuzgec=위즈게치, buruk=부루크
+
+[Inter]
+josep martinez=마르티네스, j martinez=마르티네스, di gennaro=디젠나로, gennaro=디젠나로, provedel=프로베델, stones=스톤스, akanji=아칸지, pavard=파바르, carlos augusto=아우구스투, augusto=아우구스투, bisseck=비세크, dimarco=디마르코, bastoni=바스토니, spence=스펜스
+stankovic=스탄코비치, zielinski=지엘린스키, sucic=수치치, luis henrique=엔히키, henrique=엔히키, diouf=디우프, calhanoglu=찰하놀루, jones=존스, mkhitaryan=미키타리안, barella=바렐라
+thuram=튀랑, lautaro=라우타로, lautaro martinez=라우타로, l martinez=라우타로, bonny=보니, esposito=에스포시토, chivu=키부
+
+[LASK Linz]
+jungwirth=융비르트, schutzenauer=쉬체나우어, bello=벨로, freckleton=프레클턴, mbuyamba=음부얌바, bogarde=보가르더, andrade=안드라데, alemao=알레망, verhaeghe=페르하허, dibango=디방고, kebe=케베
+smakaj=스마카이, danek=다녜크, ljubicic=류비치치, sanogo=사노고, schopf=쇠프, jorgensen=예르겐센, harakate=아라카테, elfadli=엘파들리, horvath=호르바트, flecker=플레커, schillinger=실링거
+adeniran=아데니런, usor=우소르, kalajdzic=칼라이지치, lang=랑, perovic=페로비치, kane=카네, kuhbauer=퀴바우어
+
+[Lens]
+gurtner=귀르트네르, gorgelin=고르줄랭, risser=리세르, jourdren=주르드랑, aguilar=아길라르, nawrocki=나브로츠키, celik=첼리크, baidoo=바이두, chavez=차베스, udol=위돌, todibo=토디보, abdulhamid=압둘하미드, gradit=그라디트, ganiou=가니우, sagnan=사냥, antonio=앙토니오
+bulatovic=불라토비치, titraoui=티트라위, hazard=아자르, haidara=아이다라, cuisance=퀴장스, mesloub=메슬루브
+sotoca=소토카, thauvin=토뱅, edouard=에두아르, sima=시마, skoras=스쿠라시, kadile=카딜, ivanovic=이바노비치, digard=디가르
+
+[Lille]
+ozer=외제르, cossier=코시에, srdanovic=스르다노비치, ngoy=응고이, alexsandro=알렉산드루, perraud=페로, santos=산투스, nianzou=니안주, verdonk=페르동크, goffi=고피
+bentaleb=벤탈렙, mbappe=에탕 음바페, haraldsson=하랄드손, kjaergaard=키에르고르, mukau=무카우, andre=앙드레, onal=외날, perrin=페랭
+bakwa=바크와, giroud=지루, sahraoui=사라위, gill=힐, ueda=우에다, igamane=이가만, diaoune=디아우네, ancelotti=다비데 안첼로티
+
+[Napoli]
+meret=메레트, contini=콘티니, milinkovic-savic=밀린코비치사비치, savic=밀린코비치사비치, buongiorno=부온조르노, badiashile=바디아실, rrahmani=라흐마니, marin=라파 마린, olivera=올리베라, di lorenzo=디로렌초, beukema=뵈케마, marianucci=마리아누치, spinazzola=스피나촐라, favasuli=파바술리
+gilmour=길모어, mctominay=맥토미니, de bruyne=더브라위너, bruyne=더브라위너, lobotka=로보트카, anguissa=앙기사, zambo=앙기사, vergara=베르가라, barido=바리도, pereyra=페레이라, lieto=리에토, spinelli=스피넬리, melnyk=멜니크, chiummariello=키움마리엘로, pugliese=풀리에세
+neres=네리스, hojlund=호일룬, lucca=루카, politano=폴리타노, giovane=지오바니, alisson santos=알리송, santos=알리송, lang=랑, allegri=알레그리
+
+[PSV Eindhoven]
+olij=올레이, kovar=코바르시, smolenaars=스몰레나르스, geertruida=헤이르트라위다, gasiorowski=가시오로프스키, obispo=오비스포, flamingo=플라밍고, dest=데스트, sildillia=실디야, nagalo=나갈로, mauro junior=마우루, mauro=마우루, junior=마우루, merien=메리엔, cornecion=코르네시온
+wanner=바너, til=틸, schouten=스하우턴, sano=사노, mijnans=메이난스, fernandez=페르난데스, santos=산투스, bro hansen=한센, hansen=한센
+perisic=페리시치, van bommel=판보멀, bommel=판보멀, pepi=페피, ouaissa=우아이사, plea=플레아, kostic=코스티치, bajraktarevic=바이락타레비치, man=만, lammers=라머르스, bouhamdi=부함디, bosz=보스
+
+[Paris Saint Germain]
+chevalier=슈발리에, safonov=사포노프, longoni=롱고니, hakimi=하키미, beraldo=베라우두, marquinhos=마르키뉴스, zabarnyi=자바르니, zabarny=자바르니, digne=디뉴, hernandez=에르난데스, mendes=누누 멘데스, nuno mendes=누누 멘데스, pacho=파초
+ruiz=파비안, fabian=파비안, vitinha=비티냐, mayulu=마율루, zaire-emery=자이르에메리, emery=자이르에메리, joao neves=주앙 네베스, neves=주앙 네베스, dro=드로, fernandez=드로
+kvaratskhelia=흐비차, khvicha=흐비차, torres=페란, ferran=페란, dembele=뎀벨레, akliouche=아클리우슈, doue=두에, godts=호츠, ndjantou=은잔투, luis enrique=루이스 엔리케, enrique=루이스 엔리케
+
+[RB Leipzig]
+nyland=뉠란, vandevoordt=판더보르트, zingerle=칭걸레, esteve=에스테브, orban=오르반, klostermann=클로스터만, baku=바쿠, raum=라움, lukeba=뤼케바, finkgrafe=핑크그레페, henrichs=헨릭스, kone=코네, kaltefleiter=칼테플라이터
+banzuzi=반주지, ouedraogo=우에드라오고, seiwald=자이발트, baumgartner=바움가르트너, reitz=라이츠, el aynaoui=엘아이나위, aynaoui=엘아이나위, maksimovic=막시모비치, konate=코나테, gebel=게벨
+nusa=누사, guiu=기우, gruda=그루다, bakayoko=바카요코, gomis=고미스, nkunku=은쿤쿠, romulo=호물루, demichelis=데미첼리스
+
+[Real Betis]
+valles=바예스, conde=콘데, bellerin=베예린, llorente=요렌테, natan=나탕, bartra=바르트라, garcia=가르시아, ortiz=오르티스, gomez=고메스, firpo=피르포, ruibal=루이발
+bernal=베르날, fornals=포르날스, fidalgo=피달고, deossa=데오사, lo celso=로셀소, celso=로셀소, roca=로카, isco=이스코, ceballos=세바요스, losada=로사다
+antony=안토니, cucho=쿠초, hernandez=쿠초, ezzalzouli=에잘줄리, abde=에잘줄리, riquelme=리켈메, parrott=패럿, pellegrini=페예그리니
+
+[Real Madrid]
+courtois=쿠르투아, lunin=루닌, asencio=아센시오, militao=밀리탕, huijsen=하위선, alexander-arnold=아놀드, arnold=아놀드, konate=코나테, cucurella=쿠쿠레야, carreras=카레라스, rudiger=뤼디거, mendy=멘디, dumfries=둠프리스
+bellingham=벨링엄, camavinga=카마빙가, valverde=발베르데, tchouameni=추아메니, guler=귈러, bernardo silva=베르나르두, silva=베르나르두, pitarch=피타르치
+vinicius=비니시우스, vinicius junior=비니시우스, mbappe=음바페, endrick=엔드릭, rodrygo=호드리구, brahim=브라힘, diaz=브라힘, espi=에스피, diomande=디오망데, mourinho=모리뉴
+
+[Sabah FA]
+pokatilov=포카틸로프, mukhtarov=무흐타로프, ibrahimov=이브라히모프, ramazanov=라마자노프, solvet=솔베, mccarthy=매카시, dashdamirov=다시다미로프, puchacz=푸하치, zedadka=제다드카, dungus=둥구스, lepinjica=레피니차, almeida=알메이다
+khaybulayev=하이불라예프, rakhmonaliev=라흐모날리예프, aliyev=알리예프, isayev=이사예프, rustamli=루스탐리, mutallimov=무탈리모프, ould khaled=울드 칼레드, khaled=울드 칼레드, lachaab=라샤브, du queiroz=두 케이로스, queiroz=두 케이로스, fernandes=페르난드스, mirzammadov=미르자마도프
+nwachukwu=은와추쿠, parris=패리스, carlos eduardo=에두아르두, eduardo=에두아르두, mickels=미켈스, simic=시미치, severina=세베리나, mbina=음비나, dambrauskas=담브라우스카스
+
+[Shakhtar Donetsk]
+riznyk=리즈니크, fesyun=페슌, fesiun=페슌, tvardovskyi=트바르도우스키, bondar=본다르, azarovi=아자로비, tobias=토비아스, ghram=그람, karavayev=카라바예우, karavaev=카라바예우, karavaiev=카라바예우, matviyenko=마트비옌코, matvienko=마트비옌코, matviienko=마트비옌코, matturro=마투로, pedro henrique=엔히키, henrique=엔히키
+marlon santos=산투스, m santos=산투스, santos=산투스, marlon gomes=고메스, gomes=고메스, kryskiv=크리스키우, pedrinho=페드리뉴, isaque=이자키, ocheretko=오체레트코, nazaryna=나자리나, carvalho=카르발류, tsukanov=추카노우, bruninho=브루니뉴
+traore=트라오레, eguinaldo=에기나우두, elias=엘리아스, newerton=네베르통, alisson=알리송, ferreira=페레이라, meirelles=메이렐리스, obah=오바, roberto=호베르투, mendoza=멘도사, turan=투란
+
+[Slavia Praha]
+kolar=콜라르, markovic=마르코비치, chaloupek=할로우페크, holes=홀레시, zima=지마, ogbu=오그부, isife=이시페, diakite=디아키테, vlcek=블체크, konecny=코네치니, jurasek=유라세크, moses=모지스
+kubiak=쿠비아크, provod=프로보트, sadilek=사딜레크, nowak=노바크, domchak=돔차크, ouanda=완다, sturm=슈투름, pitak=피타크
+n'guessan=은게상, chytil=히틸, suleiman=술레이만, ayaosi=아야오시, schranz=슈란츠, kacor=카초르, trpisovsky=트르피쇼프스키
+
+[Slovan Bratislava]
+popovic=포포비치, takac=타카치, macik=마치크, kozlovsky=코즐로프스키, wimmer=비머, hofstadter=호프슈테터, bajric=바이리치, medvedev=메드베데프, blackman=블랙맨, cruz=크루스, sahmkou camara=카마라, camara=카마라
+pokorny=포코르니, ibrahim=이브라힘, gajdos=가이도시, mustafic=무스타피치, tomasko=토마시코, ihnatenko=이흐나텐코, matsuoka=마쓰오카, markovic=마르코비치, kianga=키앙가, maros=마로시, martinez=마르티네스
+kukharevych=쿠하레비치, marcelli=마르첼리, barseghyan=바르세갼, cerepkai=체레프카이, yirajang=이라장, sporar=슈포라르, toure=야야 투레
+
+[Sporting CP]
+rui silva=후이 실바, r silva=후이 실바, silva=후이 실바, francisco silva=프란시스쿠 실바, f silva=프란시스쿠 실바, callai=칼라이, debast=데바스트, vagiannidis=바이아니디스, fresneda=프레스네다, inacio=이나시우, quaresma=쿠아레즈마, araujo=아라우호, lima=리마, dias=디아스, ba=바, zekri=제크리, pereira=페레이라
+andersen=안데르센, altimira=알티미라, simoes=시몽이스, doumbia=둠비아, zalazar=살라사르, goncalves=곤살베스, felicissimo=펠리시시무
+ioannidis=요아니디스, nel=넬, catamo=카타무, santos=누누 산투스, irankunda=이란쿤다, derry=데리, guilherme=길례르미, suarez=수아레스, fonseca=폰세카
+
+[VfB Stuttgart]
+bredlow=브레들로, seimen=자이멘, funk=풍크, drljaca=드를랴차, al-dakhil=알다킬, dakhil=알다킬, hendriks=헨드릭스, vagnoman=바그노만, mittelstadt=미텔슈테트, jaquez=자케스, stergiou=슈테르기우, assignon=아시뇽, zagadou=자가두, chabot=샤보, jeltsch=옐치
+stiller=슈틸러, fuhrich=퓌리히, el khannouss=엘카누스, khannouss=엘카누스, karazor=카라초어, promel=프뢰멜, nartey=나르테이, malanga=말랑가, spalt=슈팔트
+tomas=토마스, demirovic=데미로비치, pejcinovic=페이치노비치, leweling=레벨링, undav=운다브, diehl=딜, yigit=이이트, sauer=자우어, hoeness=회네스
+
+[Viking]
+ostbo=외스트뵈, belko=벨코, herman haugen=H. 헤우겐, h haugen=H. 헤우겐, kristoffer haugen=K. 헤우겐, k haugen=K. 헤우겐, haugen=헤우겐, vevatne=베바트네, roseth=로세트, heggheim=헤그헤임, stensness=스텐스네스, bjorshol=비에르스홀, falchener=팔케네르, daland=달란, frimpong=프림퐁, baertelsen=베르텔센
+askildsen=아스킬센, bell=벨, jacobsen=야콥센, bjordal=비에르달, bassey=배시, moi=모이, hansen=한센, auklend=에우클렌, fuglestad=푸글레스타드
+d'agostino=다고스티노, tripic=트리피치, postema=포스테마, berisha=베리샤, cosic=초시치, christiansen=크리스티안센, botheim=보트헤임, kvia-egeskog=크비아에게스코그, egeskog=크비아에게스코그, aarsheim=오르스헤임, jensen=옌센
+
+[Villarreal]
+luiz junior=루이스 주니오르, junior=루이스 주니오르, gulacsi=굴라치, r gomez=고메스, gomez=고메스, costa=코스타, freeman=프리먼, foyth=포이스, veiga=베이가, mourino=모우리뇨, romero=로메로, cardona=카르도나, navarro=나바로
+diatta=디아타, moleiro=몰레이로, comesana=코메사냐, gueye=게예, saliba=살리바
+moreno=모레노, mikautadze=미카우타제, akhomach=아호마시, buchanan=뷰캐넌, pepe=페페, oluwaseyi=올루와세이, perez=아요세, macia=마시아, inigo perez=이니고 페레스, i perez=이니고 페레스

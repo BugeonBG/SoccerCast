@@ -70,7 +70,7 @@ func (e *Engine) sameHalf(ms int64) bool {
 	return !c.Running && nowMs()-c.Anchor < 4*60_000 && ms >= c.BaseMs-15_000
 }
 
-const holdBreak = 25_000
+const holdBreak = 12_000
 
 // 데이터가 끝났다고 해도 화면의 시계가 방금까지 가고 있었으면 중계에서 끝날 때까지 기다린다. 오래 기다리지는 않는다
 func (e *Engine) holdStatus(st string) bool {
